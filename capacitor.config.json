@@ -1,0 +1,20 @@
+{
+  "appId": "com.tuantuan.feeding",
+  "appName": "宝宝喂养记录",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#007AFF",
+      "sound": "default"
+    }
+  }
+}

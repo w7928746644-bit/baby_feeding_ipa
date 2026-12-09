@@ -1,0 +1,19 @@
+{
+  "name": "baby-feeding-app",
+  "version": "1.1.0",
+  "description": "宝宝喂养记录 iOS & Android 原生打包工程",
+  "scripts": {
+    "cap:sync": "npx cap sync",
+    "cap:sync:ios": "npx cap sync ios",
+    "cap:sync:android": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
