@@ -713,18 +713,19 @@
               <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-xl flex items-center justify-center">👨‍👩‍👧</span>
               <div>
                 <h2 class="text-base font-bold">家庭云双向同步</h2>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">已内置云端通道 · 爸妈同口令毫秒互通</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">需先创建 Supabase 云端与新家庭口令 · 爸妈同口令互通</p>
               </div>
             </div>
-            <span id="settings-sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">🟢 已连接家庭云</span>
+            <span id="settings-sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-500/15 text-zinc-500 dark:text-zinc-400">⚪ 未配置云端</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <div>
               <label class="text-[11px] font-semibold text-zinc-500 block mb-1">当前家庭口令</label>
-              <div class="flex gap-1.5">
-                <input type="text" id="input-family-code" value="888888" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono font-bold" />
-                <button id="btn-save-family-code" type="button" class="ios-btn px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shrink-0">应用</button>
+              <div class="flex gap-1">
+                <input type="text" id="input-family-code" value="" placeholder="设置新口令" class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono font-bold" />
+                <button id="btn-random-family-code" type="button" title="随机生成6位口令" class="ios-btn px-2 py-2 rounded-xl bg-zinc-200/80 dark:bg-[#3A3A3C] text-xs font-bold shrink-0">🎲</button>
+                <button id="btn-save-family-code" type="button" class="ios-btn px-2.5 py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shrink-0">应用</button>
               </div>
             </div>
             <div>
@@ -747,26 +748,26 @@
           <div class="pt-2.5 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
             <div class="flex items-center justify-between">
               <button id="btn-toggle-custom-cloud" type="button" class="ios-btn text-xs font-bold text-ios-blue flex items-center gap-1">
-                <span>☁️ 更换云端存储 (使用自己的 Supabase)</span>
-                <span id="custom-cloud-arrow">▾</span>
+                <span>☁️ 配置 Supabase 云端存储</span>
+                <span id="custom-cloud-arrow">▴</span>
               </button>
-              <span id="custom-cloud-mode-tag" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">默认云端</span>
+              <span id="custom-cloud-mode-tag" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">未配置</span>
             </div>
 
-            <div id="custom-cloud-panel" class="hidden space-y-2.5 pt-1">
+            <div id="custom-cloud-panel" class="space-y-2.5 pt-1">
               <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                如果要分享给其他家庭独立使用，可免费注册 <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" class="text-ios-blue underline">Supabase</a> 后，复制下方 SQL 到 SQL Editor 一键建表，再填入自己的 URL 和 Key 即可。
+                原有默认云端与口令已清空。请免费注册 <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" class="text-ios-blue underline">Supabase</a>，复制下方 SQL 到 SQL Editor 一键建表，填入自己的 Project URL 和 Anon Key 并设置新家庭口令即可。
               </p>
               <div>
                 <label class="text-[11px] font-semibold text-zinc-500 block mb-1">Supabase Project URL</label>
-                <input type="url" id="input-custom-supa-url" placeholder="https://你的项目ID.supabase.co（留空用默认）" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
+                <input type="url" id="input-custom-supa-url" placeholder="https://你的项目ID.supabase.co" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
               </div>
               <div>
                 <label class="text-[11px] font-semibold text-zinc-500 block mb-1">Supabase Anon Public Key</label>
-                <input type="text" id="input-custom-supa-key" placeholder="eyJ...（留空用默认）" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
+                <input type="text" id="input-custom-supa-key" placeholder="eyJ...（粘贴 anon public key）" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="btn-reset-default-cloud" type="button" class="ios-btn py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-600 dark:text-zinc-300">恢复默认云端</button>
+                <button id="btn-reset-default-cloud" type="button" class="ios-btn py-2 rounded-xl bg-red-500/10 text-xs font-semibold text-red-500">清空云端与口令</button>
                 <button id="btn-save-custom-cloud" type="button" class="ios-btn py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shadow-xs">保存并连接云端</button>
               </div>
               <button id="btn-copy-supabase-sql" type="button" class="ios-btn w-full py-2 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
@@ -841,18 +842,6 @@
           </button>
         </div>
 
-        <!-- 📱 iOS 桌面安装与通知中心推送指引卡片 -->
-        <div class="bg-blue-500/8 dark:bg-blue-500/12 rounded-2xl p-4 border border-blue-500/20 space-y-2">
-          <div class="flex items-center gap-2 text-sm font-bold text-ios-blue">
-            <span>📱</span>
-            <span>iPhone 添加到桌面 & 通知中心推送说明</span>
-          </div>
-          <ol class="text-xs text-zinc-600 dark:text-zinc-300 space-y-1.5 list-decimal list-inside leading-relaxed">
-            <li>使用 iPhone 自带 <strong>Safari 浏览器</strong>打开本网页链接（勿在微信内直接打开）。</li>
-            <li>点击底部工具栏正中间的 <strong>“分享”按钮</strong>，选择 <strong>“添加到主屏幕”</strong>。</li>
-            <li>从桌面图标启动后，开启<strong>“喂养定时通知推送”</strong>并允许通知，iOS 即可将喂奶提醒直接推送到系统通知中心与锁屏！</li>
-          </ol>
-        </div>
       </section>
 
     </main>
@@ -1304,9 +1293,9 @@
       'use strict';
 
       // ==================== Supabase 云端配置（支持默认通道 + 他人自定义独立云端） ====================
-      const DEFAULT_SUPABASE_URL = 'https://anflgvttiirymphnkqcg.supabase.co';
-      const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFuZmxndnR0aWlyeW1waG5rcWNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5MDg3NDYsImV4cCI6MjExMDQ4NDc0Nn0.8_GMkXmXMIxeGvRqfTgLNrBl2bqntD0T20FMj0DjCiA';
-      const DEFAULT_FAMILY_CODE = '888888';
+      const DEFAULT_SUPABASE_URL = '';
+      const DEFAULT_SUPABASE_ANON_KEY = '';
+      const DEFAULT_FAMILY_CODE = '';
 
       const SUPABASE_INIT_SQL = `-- 在 Supabase SQL Editor 中一键粘贴运行即可创建家庭云同步表
 CREATE TABLE IF NOT EXISTS public.baby_records (
@@ -1337,6 +1326,10 @@ CREATE POLICY "Allow anon access to baby_records"
       function getSupabaseAnonKey() {
         const custom = (state && state.settings && state.settings.customSupabaseKey || '').trim();
         return custom || DEFAULT_SUPABASE_ANON_KEY;
+      }
+
+      function isCloudConfigured() {
+        return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
       const STORAGE_RECORDS_KEY = 'tuantuan_records_v3';
@@ -1952,20 +1945,7 @@ CREATE POLICY "Allow anon access to baby_records"
           try {
             const perm = await LN.requestPermissions();
             const granted = perm && perm.display === 'granted';
-            const isCustomCloud = Boolean((state.settings.customSupabaseUrl || '').trim() && (state.settings.customSupabaseKey || '').trim());
-        const cloudTag = document.getElementById('custom-cloud-mode-tag');
-        if (cloudTag) {
-          cloudTag.textContent = isCustomCloud ? '已用自定义云端' : '默认云端';
-          cloudTag.className = isCustomCloud
-            ? 'text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-ios-blue font-bold'
-            : 'text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500';
-        }
-        const urlIn = document.getElementById('input-custom-supa-url');
-        const keyIn = document.getElementById('input-custom-supa-key');
-        if (urlIn && document.activeElement !== urlIn) urlIn.value = state.settings.customSupabaseUrl || '';
-        if (keyIn && document.activeElement !== keyIn) keyIn.value = state.settings.customSupabaseKey || '';
-
-        updateNotificationPermissionUI();
+            updateNotificationPermissionUI();
             if (granted) syncNativeLocalNotifications(true);
             return granted;
           } catch (e) {}
@@ -2252,7 +2232,7 @@ CREATE POLICY "Allow anon access to baby_records"
             state.settings = {
               ...state.settings,
               ...s,
-              familyCode: (s.familyCode || DEFAULT_FAMILY_CODE).trim()
+              familyCode: (!s.customSupabaseUrl && s.familyCode === '888888') ? '' : (s.familyCode || '').trim()
             };
           }
         } catch (e) {}
@@ -2369,6 +2349,14 @@ CREATE POLICY "Allow anon access to baby_records"
             badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400';
             badge.textContent = '🟡 同步中...';
           }
+        } else if (mode === 'unconfigured') {
+          dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+          islandDot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+          label.textContent = customLabel || '仅本地存储';
+          if (badge) {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-500/15 text-zinc-500 dark:text-zinc-400';
+            badge.textContent = '⚪ 未配置云端';
+          }
         } else {
           dot.className = 'w-2 h-2 rounded-full bg-red-500';
           islandDot.className = 'w-2 h-2 rounded-full bg-red-500';
@@ -2382,6 +2370,7 @@ CREATE POLICY "Allow anon access to baby_records"
 
       // 推送单条记录（POST + Prefer: resolution=merge-duplicates）
       async function pushRecordToCloud(record) {
+        if (!isCloudConfigured()) { updateSyncStatusUI('unconfigured'); return false; }
         const cleanPayload = { ...record };
         delete cleanPayload._synced;
 
@@ -2414,6 +2403,7 @@ CREATE POLICY "Allow anon access to baby_records"
 
       // 从云端删除单条记录
       async function deleteRecordFromCloud(recordId) {
+        if (!isCloudConfigured()) return false;
         const code = encodeURIComponent(state.settings.familyCode);
         const id = encodeURIComponent(recordId);
         const url = `${getSupabaseUrl()}/rest/v1/baby_records?id=eq.${id}&family_code=eq.${code}`;
@@ -2452,6 +2442,7 @@ CREATE POLICY "Allow anon access to baby_records"
       }
 
       async function pushFamilyConfigToCloud() {
+        if (!isCloudConfigured()) return false;
         const cfgPayload = buildFamilyConfigPayload();
         const url = `${getSupabaseUrl()}/rest/v1/baby_records?on_conflict=id`;
         try {
@@ -2483,6 +2474,11 @@ CREATE POLICY "Allow anon access to baby_records"
       // 双向智能增量同步
       let isSyncRunning = false;
       async function syncWithFamilyCloud(isManual = false) {
+        if (!isCloudConfigured()) {
+          updateSyncStatusUI('unconfigured');
+          if (isManual) showToast('请先填写 Supabase 云端配置与家庭口令', '☁️');
+          return;
+        }
         if (isSyncRunning) return;
         isSyncRunning = true;
         if (isManual) updateSyncStatusUI('syncing', '同步中...');
@@ -4128,6 +4124,20 @@ CREATE POLICY "Allow anon access to baby_records"
             ? 'rem-preset-btn ios-btn py-2 rounded-xl text-xs font-bold bg-orange-500/15 text-ios-orange border border-orange-500/30'
             : 'rem-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]';
         });
+        const hasCloudCreds = Boolean((state.settings.customSupabaseUrl || '').trim() && (state.settings.customSupabaseKey || '').trim());
+        const hasFullCloud = isCloudConfigured();
+        const cloudTag = document.getElementById('custom-cloud-mode-tag');
+        if (cloudTag) {
+          cloudTag.textContent = hasFullCloud ? '已配置云端' : (hasCloudCreds ? '待设置口令' : '未配置');
+          cloudTag.className = hasFullCloud
+            ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold'
+            : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold';
+        }
+        const urlIn = document.getElementById('input-custom-supa-url');
+        const keyIn = document.getElementById('input-custom-supa-key');
+        if (urlIn && document.activeElement !== urlIn) urlIn.value = state.settings.customSupabaseUrl || '';
+        if (keyIn && document.activeElement !== keyIn) keyIn.value = state.settings.customSupabaseKey || '';
+
         updateNotificationPermissionUI();
       }
 
@@ -5067,6 +5077,12 @@ CREATE POLICY "Allow anon access to baby_records"
           showToast('当前身份设为：👨 爸爸', '👨');
         });
 
+        document.getElementById('btn-random-family-code').addEventListener('click', () => {
+          const rnd = String(Math.floor(100000 + Math.random() * 900000));
+          document.getElementById('input-family-code').value = rnd;
+          showToast(`已生成新口令：${rnd}，请点“应用”保存`, '🎲');
+        });
+
         document.getElementById('btn-save-family-code').addEventListener('click', () => {
           const newCode = document.getElementById('input-family-code').value.trim();
           if (!newCode) {
@@ -5076,8 +5092,9 @@ CREATE POLICY "Allow anon access to baby_records"
           state.settings.familyCode = newCode;
           state.records.forEach(r => { r._synced = false; });
           saveLocalState();
+          applyRoleAndBabyUI();
           syncWithFamilyCloud(true);
-          showToast(`已切换至家庭口令：${newCode}`, '👨‍👩‍👧');
+          showToast(`已设置新家庭口令：${newCode}`, '👨‍👩‍👧');
         });
 
         document.getElementById('btn-manual-sync').addEventListener('click', () => {
@@ -5113,11 +5130,15 @@ CREATE POLICY "Allow anon access to baby_records"
         document.getElementById('btn-reset-default-cloud').addEventListener('click', () => {
           state.settings.customSupabaseUrl = '';
           state.settings.customSupabaseKey = '';
+          state.settings.familyCode = '';
           state.records.forEach(r => { r._synced = false; });
           saveLocalState();
+          document.getElementById('input-family-code').value = '';
+          document.getElementById('input-custom-supa-url').value = '';
+          document.getElementById('input-custom-supa-key').value = '';
           applyRoleAndBabyUI();
-          syncWithFamilyCloud(true);
-          showToast('已恢复默认内置云端', '☁️');
+          updateSyncStatusUI('unconfigured');
+          showToast('已清空云端配置与家庭口令，请重新创建', '🗑️');
         });
 
         document.getElementById('btn-copy-supabase-sql').addEventListener('click', () => {
