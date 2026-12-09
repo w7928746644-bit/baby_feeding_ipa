@@ -79,7 +79,7 @@ CREATE POLICY "Allow anon access to baby_records"
 
 - **iOS 安装包（`.ipa`）**
   - 工作流：`.github/workflows/build-ipa.yml`（运行于 `macos-latest`）
-  - 构建产物：`TuantuanFeeding-unsigned-ipa`（未签名 `.ipa`，可使用爱思助手、TrollStore、AltStore 或自签工具安装）。
+  - 构建产物：`BabyFeeding-unsigned-ipa`（未签名 `.ipa`，可使用爱思助手、TrollStore、AltStore 或自签工具安装）。
 - **Android 安装包（`.apk`）**
   - 工作流：`.github/workflows/build-apk.yml`（运行于 `ubuntu-latest`）
   - 构建产物：`BabyFeeding-Android-apk`（解压后得到 `BabyFeeding-Android.apk`，安卓手机可直接安装）。
