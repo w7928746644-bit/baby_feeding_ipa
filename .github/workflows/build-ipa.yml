@@ -66,5 +66,5 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TuantuanFeeding-unsigned-ipa
-          path: TuantuanFeeding-unsigned.ipa
+          name: BabyFeeding-unsigned-ipa
+          path: BabyFeeding-unsigned.ipa
