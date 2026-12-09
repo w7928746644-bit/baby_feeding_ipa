@@ -755,24 +755,38 @@
             </div>
 
             <div id="custom-cloud-panel" class="space-y-2.5 pt-1">
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                原有默认云端与口令已清空。请免费注册 <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" class="text-ios-blue underline">Supabase</a>，复制下方 SQL 到 SQL Editor 一键建表，填入自己的 Project URL 和 Anon Key 并设置新家庭口令即可。
-              </p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btn-open-supa-dash" type="button" class="ios-btn py-2 px-1.5 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold text-center leading-tight">
+                  🌐 登录/注册<br><span class="text-[10px] font-normal opacity-80">Supabase</span>
+                </button>
+                <button id="btn-open-supa-keys" type="button" class="ios-btn py-2 px-1.5 rounded-xl bg-blue-500/12 text-ios-blue text-[11px] font-bold text-center leading-tight">
+                  🔑 查看密钥<br><span class="text-[10px] font-normal opacity-80">API & URL</span>
+                </button>
+                <button id="btn-open-supa-sql" type="button" class="ios-btn py-2 px-1.5 rounded-xl bg-purple-500/12 text-ios-purple text-[11px] font-bold text-center leading-tight">
+                  🗄️ 打开建表<br><span class="text-[10px] font-normal opacity-80">SQL Editor</span>
+                </button>
+              </div>
               <div>
                 <label class="text-[11px] font-semibold text-zinc-500 block mb-1">Supabase Project URL</label>
                 <input type="url" id="input-custom-supa-url" placeholder="https://你的项目ID.supabase.co" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
               </div>
               <div>
-                <label class="text-[11px] font-semibold text-zinc-500 block mb-1">Supabase Anon Public Key</label>
-                <input type="text" id="input-custom-supa-key" placeholder="eyJ...（粘贴 anon public key）" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
+                <label class="text-[11px] font-semibold text-zinc-500 block mb-1">Supabase Key（支持新版 sb_publishable_... 或旧版 eyJ...）</label>
+                <input type="text" id="input-custom-supa-key" placeholder="粘贴 sb_publishable_... 或 eyJ... 密钥" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-mono" />
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button id="btn-reset-default-cloud" type="button" class="ios-btn py-2 rounded-xl bg-red-500/10 text-xs font-semibold text-red-500">清空云端与口令</button>
                 <button id="btn-save-custom-cloud" type="button" class="ios-btn py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shadow-xs">保存并连接云端</button>
               </div>
-              <button id="btn-copy-supabase-sql" type="button" class="ios-btn w-full py-2 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-                📋 一键复制 Supabase 建表 SQL 代码
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-copy-supabase-sql" type="button" class="ios-btn py-2 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                  📋 一键复制建表 SQL
+                </button>
+                <button id="btn-test-cloud-conn" type="button" class="ios-btn py-2 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 text-xs font-bold">
+                  🧪 一键诊断连接
+                </button>
+              </div>
+              <div id="cloud-diag-box" class="hidden rounded-xl p-3 text-xs leading-relaxed border"></div>
             </div>
           </div>
         </div>
@@ -1319,7 +1333,8 @@ CREATE POLICY "Allow anon access to baby_records"
   WITH CHECK (true);`;
 
       function getSupabaseUrl() {
-        const custom = (state && state.settings && state.settings.customSupabaseUrl || '').trim().replace(/\/+$/, '');
+        let custom = (state && state.settings && state.settings.customSupabaseUrl || '').trim().replace(/\/+$/, '');
+        custom = custom.replace(/\/rest\/v1.*$/i, '');
         return custom || DEFAULT_SUPABASE_URL;
       }
 
@@ -2302,13 +2317,86 @@ CREATE POLICY "Allow anon access to baby_records"
       }
 
       // ==================== 原生 fetch 直连 Supabase PostgREST ====================
-      function getSupabaseHeaders(extra = {}) {
+      function extractSupabaseProjectId(url) {
+        const m = String(url || '').match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+        return m ? m[1] : '';
+      }
+
+      function extractJwtProjectRef(key) {
+        try {
+          if (!key || !key.startsWith('eyJ')) return '';
+          const parts = key.split('.');
+          if (parts.length < 2) return '';
+          const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+          const payload = JSON.parse(atob(padded));
+          return payload && payload.ref ? String(payload.ref) : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function renderCloudDiagnostic(level, code, reason, solution) {
+        const box = document.getElementById('cloud-diag-box');
+        if (!box) return;
+        if (level === 'hide') {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        if (level === 'ok') {
+          box.className = 'rounded-xl p-3 text-xs leading-relaxed border bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300 space-y-1';
+          box.innerHTML = `<div class="font-bold">✅ 连接成功（${escapeHtml(code)}）</div><div>${escapeHtml(reason)}</div>`;
+          return;
+        }
+        box.className = 'rounded-xl p-3 text-xs leading-relaxed border bg-red-500/10 border-red-500/25 text-red-600 dark:text-red-300 space-y-1';
+        box.innerHTML = `<div class="font-bold">❌ 错误码：${escapeHtml(code)}</div>`
+          + `<div><strong>原因：</strong>${escapeHtml(reason)}</div>`
+          + `<div><strong>解决方法：</strong>${escapeHtml(solution)}</div>`;
+      }
+
+      function diagnoseHttpError(status, detailText) {
+        const low = String(detailText || '').toLowerCase();
+        if (status === 404 || low.includes('could not find the table') || low.includes('does not exist')) {
+          return {
+            code: `HTTP ${status} (未建表)`,
+            reason: '当前 Supabase 项目里还没有创建 baby_records 数据表。',
+            solution: '点击上方“📋 一键复制建表 SQL”，再点“🗄️ 打开建表”粘贴运行一次即可。'
+          };
+        }
+        if (status === 401 || low.includes('invalid api key') || low.includes('jwt')) {
+          return {
+            code: `HTTP ${status} (密钥无效)`,
+            reason: '填写的 Key 不正确，或与当前 Project URL 不属于同一个 Supabase 项目。',
+            solution: '点击“🔑 查看密钥”确认项目名称一致后，用右侧 Copy 按钮重新复制 sb_publishable_... 或 eyJ... 密钥。'
+          };
+        }
+        if (status === 403 || low.includes('permission denied') || low.includes('row-level security')) {
+          return {
+            code: `HTTP ${status} (权限未放行)`,
+            reason: '数据表的 RLS 访问策略未配置或不允许匿名读写。',
+            solution: '请复制完整建表 SQL（包含 CREATE POLICY 部分）到 SQL Editor 重新运行。'
+          };
+        }
         return {
-          'apikey': getSupabaseAnonKey(),
-          'Authorization': `Bearer ${getSupabaseAnonKey()}`,
+          code: `HTTP ${status || 'ERR'}`,
+          reason: detailText ? detailText.slice(0, 120) : 'Supabase 返回异常状态。',
+          solution: '请检查 Project URL 与 Key 是否匹配，或点击“🧪 一键诊断连接”查看详情。'
+        };
+      }
+
+      function getSupabaseHeaders(extra = {}) {
+        const key = getSupabaseAnonKey();
+        const headers = {
+          'apikey': key,
           'Content-Type': 'application/json',
           ...extra
         };
+        if (key.startsWith('eyJ')) {
+          headers['Authorization'] = `Bearer ${key}`;
+        }
+        return headers;
       }
 
       function updateSyncStatusUI(mode, customLabel) {
@@ -2476,7 +2564,18 @@ CREATE POLICY "Allow anon access to baby_records"
       async function syncWithFamilyCloud(isManual = false) {
         if (!isCloudConfigured()) {
           updateSyncStatusUI('unconfigured');
-          if (isManual) showToast('请先填写 Supabase 云端配置与家庭口令', '☁️');
+          if (isManual) {
+            renderCloudDiagnostic('err', 'CONFIG_EMPTY', '尚未完整填写 Project URL、Key 或家庭口令。', '请依次填写 URL、Key 并保存，再输入家庭口令点“应用”。');
+            showToast('请先填写 Supabase 云端配置与家庭口令', '☁️');
+          }
+          return;
+        }
+        const urlProjId = extractSupabaseProjectId(getSupabaseUrl());
+        const keyProjRef = extractJwtProjectRef(getSupabaseAnonKey());
+        if (urlProjId && keyProjRef && urlProjId !== keyProjRef) {
+          updateSyncStatusUI('offline');
+          renderCloudDiagnostic('err', 'PROJECT_MISMATCH', `URL 项目(${urlProjId})与密钥所属项目(${keyProjRef})不是同一个项目！`, '请在同一个 Supabase 项目里点击“🔑 查看密钥”重新复制 URL 和 Key。');
+          if (isManual) showToast('URL 与密钥不是同一个项目，请看下方错误提示', '⚠️');
           return;
         }
         if (isSyncRunning) return;
@@ -2488,7 +2587,7 @@ CREATE POLICY "Allow anon access to baby_records"
 
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5000);
+          const timer = setTimeout(() => controller.abort(), 10000);
           const res = await fetch(url, {
             method: 'GET',
             headers: getSupabaseHeaders(),
@@ -2496,7 +2595,14 @@ CREATE POLICY "Allow anon access to baby_records"
           });
           clearTimeout(timer);
 
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          if (!res.ok) {
+            let errDetail = '';
+            try { errDetail = await res.text(); } catch (e) {}
+            const err = new Error(`HTTP ${res.status}`);
+            err.status = res.status;
+            err.detail = errDetail;
+            throw err;
+          }
           const rows = await res.json();
 
           for (const delId of Array.from(state.deletedIds)) {
@@ -2578,10 +2684,29 @@ CREATE POLICY "Allow anon access to baby_records"
           }
 
           updateSyncStatusUI('connected');
+          renderCloudDiagnostic('ok', 'HTTP 200', `已成功连接项目 ${urlProjId || 'Supabase'}，共 ${state.records.length} 条记录。`, '');
           if (isManual) showToast(`双向同步完成（共 ${state.records.length} 条）`, '🟢');
         } catch (err) {
           updateSyncStatusUI('offline');
-          if (isManual) showToast('当前离线，数据已安全保存在本机', '📡');
+          const st = err && err.status;
+          let diag;
+          if (st) {
+            diag = diagnoseHttpError(st, err.detail || err.message);
+          } else if (err && err.name === 'AbortError') {
+            diag = {
+              code: 'TIMEOUT (10s)',
+              reason: '连接 Supabase 超过 10 秒未响应。',
+              solution: '请检查手机网络是否畅通，国内网络可尝试切换 Wi-Fi 或开启代理。'
+            };
+          } else {
+            diag = {
+              code: 'NETWORK_ERR',
+              reason: (err && err.message) ? err.message : '网络请求被系统拦截或无法解析域名。',
+              solution: '1) 去手机“设置 → 宝宝喂养记录 → 无线数据”开启“WLAN与蜂窝网络”；2) 检查 Project URL 拼写是否正确。'
+            };
+          }
+          renderCloudDiagnostic('err', diag.code, diag.reason, diag.solution);
+          if (isManual) showToast(`${diag.code}，详情见下方提示`, '❌');
         } finally {
           isSyncRunning = false;
         }
@@ -5108,15 +5233,43 @@ CREATE POLICY "Allow anon access to baby_records"
           if (arrow) arrow.textContent = p.classList.contains('hidden') ? '▾' : '▴';
         });
 
+        function openSupabasePage(subPath) {
+          const rawUrl = (document.getElementById('input-custom-supa-url').value || state.settings.customSupabaseUrl || '').trim();
+          const pid = extractSupabaseProjectId(rawUrl.replace(/\/rest\/v1.*$/i, ''));
+          const target = pid ? `https://supabase.com/dashboard/project/${pid}/${subPath}` : 'https://supabase.com/dashboard/projects';
+          window.open(target, '_blank', 'noopener,noreferrer');
+        }
+
+        document.getElementById('btn-open-supa-dash').addEventListener('click', () => {
+          window.open('https://supabase.com/dashboard/projects', '_blank', 'noopener,noreferrer');
+        });
+        document.getElementById('btn-open-supa-keys').addEventListener('click', () => openSupabasePage('settings/api-keys'));
+        document.getElementById('btn-open-supa-sql').addEventListener('click', () => openSupabasePage('sql/new'));
+
+        document.getElementById('btn-test-cloud-conn').addEventListener('click', () => {
+          syncWithFamilyCloud(true);
+        });
+
         document.getElementById('btn-save-custom-cloud').addEventListener('click', () => {
-          const u = document.getElementById('input-custom-supa-url').value.trim().replace(/\/+$/, '');
-          const k = document.getElementById('input-custom-supa-key').value.trim();
+          let u = document.getElementById('input-custom-supa-url').value.replace(/[\s"']+/g, '').replace(/\/+$/, '').replace(/\/rest\/v1.*$/i, '');
+          const k = document.getElementById('input-custom-supa-key').value.replace(/[\s"']+/g, '');
+          document.getElementById('input-custom-supa-url').value = u;
+          document.getElementById('input-custom-supa-key').value = k;
           if ((u && !k) || (!u && k)) {
-            showToast('请同时填写 Supabase URL 和 Anon Key', '⚠️');
+            renderCloudDiagnostic('err', 'MISSING_FIELD', 'URL 和 Key 必须同时填写。', '请补全 Project URL 与 Key 后再保存。');
+            showToast('请同时填写 Supabase URL 和 Key', '⚠️');
             return;
           }
           if (u && !u.startsWith('https://')) {
+            renderCloudDiagnostic('err', 'INVALID_URL', 'Project URL 格式不正确。', '必须以 https:// 开头，例如 https://xxxx.supabase.co');
             showToast('Supabase URL 必须以 https:// 开头', '⚠️');
+            return;
+          }
+          const urlPid = extractSupabaseProjectId(u);
+          const keyRef = extractJwtProjectRef(k);
+          if (urlPid && keyRef && urlPid !== keyRef) {
+            renderCloudDiagnostic('err', 'PROJECT_MISMATCH', `URL 属于项目 ${urlPid}，但密钥属于项目 ${keyRef}！`, '请点击“🔑 查看密钥”进入当前项目重新复制匹配的密钥。');
+            showToast('URL 与密钥不属于同一个项目', '⚠️');
             return;
           }
           state.settings.customSupabaseUrl = u;
@@ -5138,6 +5291,7 @@ CREATE POLICY "Allow anon access to baby_records"
           document.getElementById('input-custom-supa-key').value = '';
           applyRoleAndBabyUI();
           updateSyncStatusUI('unconfigured');
+          renderCloudDiagnostic('hide');
           showToast('已清空云端配置与家庭口令，请重新创建', '🗑️');
         });
 
