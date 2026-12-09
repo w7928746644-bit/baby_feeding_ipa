@@ -1,0 +1,116 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add and sync Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Set Android App Icon & App Name
+        run: |
+          python3 -m pip install --quiet pillow || true
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import re
+
+          res_dir = Path("android/app/src/main/res")
+          icon_src = Path("assets/icon-only.png")
+
+          strings_xml = res_dir / "values" / "strings.xml"
+          if strings_xml.exists():
+              txt = strings_xml.read_text(encoding="utf-8")
+              txt = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">宝宝喂养记录</string>', txt)
+              txt = re.sub(r'<string name="title_activity_main">.*?</string>', '<string name="title_activity_main">宝宝喂养记录</string>', txt)
+              strings_xml.write_text(txt, encoding="utf-8")
+
+          if icon_src.exists():
+              try:
+                  from PIL import Image
+                  img = Image.open(icon_src).convert("RGBA")
+                  sizes = {
+                      "mipmap-mdpi": 48,
+                      "mipmap-hdpi": 72,
+                      "mipmap-xhdpi": 96,
+                      "mipmap-xxhdpi": 144,
+                      "mipmap-xxxhdpi": 192,
+                  }
+                  for folder, sz in sizes.items():
+                      d = res_dir / folder
+                      d.mkdir(parents=True, exist_ok=True)
+                      resized = img.resize((sz, sz), Image.LANCZOS)
+                      resized.save(d / "ic_launcher.png")
+                      resized.save(d / "ic_launcher_round.png")
+                  for v26 in ["mipmap-anydpi-v26/ic_launcher.xml", "mipmap-anydpi-v26/ic_launcher_round.xml"]:
+                      p = res_dir / v26
+                      if p.exists():
+                          p.unlink()
+              except Exception as e:
+                  print("Icon resize fallback:", e)
+          PYEOF
+
+      - name: Configure AndroidManifest permissions
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          txt = manifest.read_text(encoding="utf-8")
+          perms = [
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.SCHEDULE_EXACT_ALARM",
+              "android.permission.USE_EXACT_ALARM",
+              "android.permission.RECEIVE_BOOT_COMPLETED",
+              "android.permission.WAKE_LOCK",
+              "android.permission.VIBRATE"
+          ]
+          inject = ""
+          for p in perms:
+              if p not in txt:
+                  inject += f'    <uses-permission android:name="{p}" />\n'
+          if inject:
+              txt = txt.replace("<application", inject + "    <application", 1)
+              manifest.write_text(txt, encoding="utf-8")
+          PYEOF
+
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK artifact
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk BabyFeeding-Android.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BabyFeeding-Android-apk
+          path: BabyFeeding-Android.apk
