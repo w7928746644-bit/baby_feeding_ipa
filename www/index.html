@@ -1328,9 +1328,12 @@ DROP POLICY IF EXISTS "Allow anon access to baby_records" ON public.baby_records
 CREATE POLICY "Allow anon access to baby_records"
   ON public.baby_records
   FOR ALL
-  TO anon
+  TO anon, authenticated
   USING (true)
-  WITH CHECK (true);`;
+  WITH CHECK (true);
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       function getSupabaseUrl() {
         let custom = (state && state.settings && state.settings.customSupabaseUrl || '').trim().replace(/\/+$/, '');
@@ -2334,6 +2337,15 @@ CREATE POLICY "Allow anon access to baby_records"
         } catch (e) {
           return '';
         }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function renderCloudDiagnostic(level, code, reason, solution) {
@@ -4260,8 +4272,8 @@ CREATE POLICY "Allow anon access to baby_records"
         }
         const urlIn = document.getElementById('input-custom-supa-url');
         const keyIn = document.getElementById('input-custom-supa-key');
-        if (urlIn && document.activeElement !== urlIn) urlIn.value = state.settings.customSupabaseUrl || '';
-        if (keyIn && document.activeElement !== keyIn) keyIn.value = state.settings.customSupabaseKey || '';
+        if (urlIn && !urlIn.value && state.settings.customSupabaseUrl) urlIn.value = state.settings.customSupabaseUrl;
+        if (keyIn && !keyIn.value && state.settings.customSupabaseKey) keyIn.value = state.settings.customSupabaseKey;
 
         updateNotificationPermissionUI();
       }
@@ -5272,6 +5284,9 @@ CREATE POLICY "Allow anon access to baby_records"
             showToast('URL 与密钥不属于同一个项目', '⚠️');
             return;
           }
+          const fcInput = document.getElementById('input-family-code');
+          const fcVal = fcInput ? fcInput.value.trim() : '';
+          if (fcVal) state.settings.familyCode = fcVal;
           state.settings.customSupabaseUrl = u;
           state.settings.customSupabaseKey = k;
           state.records.forEach(r => { r._synced = false; });
