@@ -701,14 +701,14 @@
           </div>
         </div>
 
-        <!-- ⏰ 提醒方式、提示音与定时通知整合设置 -->
-        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 space-y-3.5">
+        <!-- ⏰ 提醒方式与提示音（精简版） -->
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-xl bg-orange-500/15 text-xl flex items-center justify-center">⏰</span>
               <div>
                 <h2 class="text-base font-bold">提醒方式与提示音</h2>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">统一控制所有喂养、护理与固定闹钟的提醒形式</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400">喂奶每5秒推1次共10次 · 自定义按钮可折叠管理</p>
               </div>
             </div>
             <button id="btn-toggle-reminder-switch" type="button" class="ios-btn px-3 py-1.5 rounded-full text-xs font-bold bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
@@ -716,8 +716,11 @@
             </button>
           </div>
 
-          <div>
-            <div class="text-[11px] font-semibold text-zinc-500 mb-1.5">喂奶默认提醒间隔</div>
+          <!-- 1. 喂奶间隔、自定义时长与推送目标（通知中心 / 闹钟，云端互通） -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-zinc-500">🍼 喂奶定时时长（可自定义分钟 · 到点每5s推1次共10次）</span>
+            </div>
             <div class="grid grid-cols-5 gap-1.5">
               <button type="button" data-rem-min="120" class="rem-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">2小时</button>
               <button type="button" data-rem-min="150" class="rem-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">2.5h</button>
@@ -725,92 +728,64 @@
               <button type="button" data-rem-min="210" class="rem-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">3.5h</button>
               <button type="button" data-rem-min="240" class="rem-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">4小时</button>
             </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-zinc-500 shrink-0">自定义时长(分钟):</span>
+              <input type="number" id="input-feed-rem-minutes" min="1" max="1440" value="180" class="w-full px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-bold tabular-nums" />
+              <button id="btn-apply-feed-rem-min" type="button" class="ios-btn px-3 py-1.5 rounded-xl bg-ios-blue text-white text-xs font-bold shrink-0">应用</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+              <button type="button" data-feed-push="notification" class="feed-push-target-btn ios-btn py-2 rounded-xl text-xs font-bold bg-ios-orange text-white">🔔 推送通知中心</button>
+              <button type="button" data-feed-push="system_alarm" class="feed-push-target-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">⏰ 推送+系统闹钟</button>
+            </div>
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] text-zinc-500">喂奶通知内容（可修改 · ☁️ 多身份互通）</span>
+            </div>
+            <input type="text" id="input-feed-notif-text" maxlength="80" placeholder="留空使用默认：宝宝喂奶时间到啦，请准备喂奶并打卡记录。" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs" />
           </div>
 
-          <!-- 1. 三种提醒方式手动选择 -->
-          <div class="pt-1 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
+          <!-- 2. 提醒模式 & 提示音（精简紧凑） -->
+          <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-zinc-500">所有提醒触发方式（手动选择）</span>
-              <span id="alert-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/12 text-ios-orange">闹钟</span>
+              <span class="text-[11px] font-semibold text-zinc-500">提醒形式</span>
+              <span id="alert-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/12 text-ios-orange">通知栏长提醒+响铃</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-alert-mode="popup" class="alert-mode-btn ios-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center gap-0.5">
-                <span>💬 弹窗</span>
-                <span class="text-[10px] opacity-75 font-normal">8秒轻弹窗</span>
-              </button>
-              <button type="button" data-alert-mode="long_popup_sound" class="alert-mode-btn ios-btn py-2.5 px-1.5 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center gap-0.5">
-                <span>🔔 长弹窗+长音</span>
-                <span class="text-[10px] opacity-75 font-normal">持续响铃</span>
-              </button>
-              <button type="button" data-alert-mode="alarm" class="alert-mode-btn ios-btn py-2.5 px-1.5 rounded-xl text-xs font-bold bg-ios-orange text-white flex flex-col items-center gap-0.5">
-                <span>⏰ 闹钟</span>
-                <span class="text-[10px] opacity-85 font-normal">通知+响铃</span>
-              </button>
+              <button type="button" data-alert-mode="popup" class="alert-mode-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">💬 弹窗</button>
+              <button type="button" data-alert-mode="long_popup_sound" class="alert-mode-btn ios-btn py-2 rounded-xl text-xs font-bold bg-ios-orange text-white">🔔 长提醒+铃</button>
+              <button type="button" data-alert-mode="alarm" class="alert-mode-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">⏰ 闹钟</button>
             </div>
-            <p id="alert-mode-desc" class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              当前模式：到点推送系统通知中心/锁屏闹钟，App 在前台时同步弹窗并播放长提示音。
-            </p>
-          </div>
-
-          <!-- 2. 提示音选择与试听 -->
-          <div class="pt-1 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-zinc-500">提示音色选择（点击即试听）</span>
+            <p id="alert-mode-desc" class="hidden"></p>
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] font-semibold text-zinc-500">提示音色</span>
               <div class="flex items-center gap-1.5">
                 <button id="btn-preview-alarm-tone" type="button" class="ios-btn px-2 py-0.5 rounded-lg bg-blue-500/12 text-ios-blue text-[11px] font-bold">🔊 试听</button>
                 <button id="btn-stop-alarm-tone" type="button" class="ios-btn px-2 py-0.5 rounded-lg bg-zinc-200/80 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-[11px] font-semibold">⏹ 停止</button>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-tone="chime" class="alarm-tone-btn ios-btn py-2 rounded-xl text-xs font-bold bg-ios-orange text-white">🎐 清脆风铃</button>
-              <button type="button" data-tone="musicbox" class="alarm-tone-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">🎵 柔和八音盒</button>
-              <button type="button" data-tone="pulse" class="alarm-tone-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">🔔 经典双响</button>
-              <button type="button" data-tone="alarm_ring" class="alarm-tone-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">⏰ 响亮闹钟</button>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-tone="chime" class="alarm-tone-btn ios-btn py-1.5 rounded-xl text-[11px] font-bold bg-ios-orange text-white">🎐 风铃</button>
+              <button type="button" data-tone="musicbox" class="alarm-tone-btn ios-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">🎵 八音盒</button>
+              <button type="button" data-tone="pulse" class="alarm-tone-btn ios-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">🔔 双响</button>
+              <button type="button" data-tone="alarm_ring" class="alarm-tone-btn ios-btn py-1.5 rounded-xl text-[11px] font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">⏰ 闹钟</button>
             </div>
           </div>
 
-          <!-- 3. 喂奶主提醒通知内容自定义 -->
-          <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-semibold text-zinc-500">🍼 喂奶主闹钟通知内容（锁屏可见 · 可修改）</span>
-              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">☁️ 多身份互通</span>
-            </div>
-            <input type="text" id="input-feed-notif-text" maxlength="80" placeholder="留空使用默认：宝宝喂奶时间到啦，请准备喂奶并打卡记录。" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs" />
-          </div>
-
-          <!-- 4. 所有独立按钮闹钟提醒（可折叠展开 + 迁移原闹钟中心入口） -->
+          <!-- 3. 自定义按钮提醒设置（默认折叠，创建按钮后自动同步至此） -->
           <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <button id="btn-toggle-all-buttons-collapse" type="button" class="ios-btn flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-left">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-sm">🎛️</span>
-                  <span class="text-xs font-bold text-zinc-800 dark:text-zinc-100 truncate">所有独立按钮闹钟设置</span>
-                  <span id="all-buttons-collapse-count" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-orange-500/12 text-ios-orange shrink-0">0 已开</span>
-                </div>
-                <span id="all-buttons-collapse-chevron" class="text-xs text-zinc-500 font-bold ml-2 shrink-0">▸ 展开</span>
-              </button>
-              <button id="btn-open-alarm-center" type="button" class="ios-btn px-2.5 py-2 rounded-xl bg-orange-500/12 text-ios-orange text-[11px] font-bold shrink-0">
-                ⏰ 闹钟中心
-              </button>
-            </div>
+            <button id="btn-toggle-all-buttons-collapse" type="button" class="ios-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm">✨</span>
+                <span class="text-xs font-bold text-zinc-800 dark:text-zinc-100 truncate">自定义按钮提醒设置</span>
+                <span id="all-buttons-collapse-count" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-orange-500/12 text-ios-orange shrink-0">0 个</span>
+              </div>
+              <span id="all-buttons-collapse-chevron" class="text-xs text-zinc-500 font-bold ml-2 shrink-0">▸ 展开</span>
+            </button>
             <div id="settings-all-buttons-collapse-body" class="hidden space-y-2 pt-1">
               <p class="text-[10px] text-zinc-400 leading-relaxed">
-                所有已开启的按钮提醒（含自定义按钮）均会在长时间锁屏时同步推送至手机通知中心；点击单项可展开/折叠详细设置。
+                在今日打卡创建的自定义按钮会自动同步至此；可为每个按钮选择推送到通知中心的次数（1次 / 5次 / 10次，每5秒1次）及自定义推送内容。
               </p>
               <div id="settings-all-buttons-alarm-list" class="space-y-2"></div>
             </div>
-          </div>
-
-          <!-- 5. 每日固定时间闹钟整合管理 -->
-          <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80 space-y-2">
-            <div class="text-[11px] font-semibold text-zinc-500">📅 每日固定时间闹钟（如吃D3 / 辅食）</div>
-            <div class="grid grid-cols-12 gap-1.5">
-              <input type="time" id="settings-fixed-time" value="09:00" class="col-span-4 px-2 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs font-bold tabular-nums" />
-              <input type="text" id="settings-fixed-label" placeholder="闹钟名称" class="col-span-5 px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs" />
-              <button id="btn-settings-add-fixed" type="button" class="col-span-3 ios-btn py-1.5 rounded-xl bg-ios-purple text-white text-xs font-bold">+ 添加</button>
-            </div>
-            <input type="text" id="settings-fixed-notif" placeholder="可选：自定义通知中心推送内容" class="w-full px-2.5 py-1.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs" />
-            <div id="settings-fixed-alarms-list" class="space-y-2"></div>
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/80">
@@ -1523,13 +1498,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       const STORAGE_SETTINGS_KEY = 'tuantuan_settings_v3';
       const STORAGE_TIMER_KEY = 'tuantuan_active_timer_v3';
 
-      const BUTTON_REMINDER_META = {
-        breast: { icon: '🤱', name: '母乳亲喂', defaultMin: 180 },
-        formula: { icon: '🍼', name: '奶粉喂养', defaultMin: 180 },
-        diaper_change: { icon: '🩲', name: '更换尿不湿', defaultMin: 180 },
-        pee: { icon: '💧', name: '小便打卡', defaultMin: 240 },
-        poop: { icon: '💩', name: '大便打卡', defaultMin: 720 }
-      };
+      const BUTTON_REMINDER_META = {};
 
       // ==================== WHO 0-24月龄生长标准参考曲线数据 (P3 / P15 / P50 / P85 / P97) ====================
       const WHO_STANDARDS = {
@@ -1865,6 +1834,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           babyName: '',
           appHeaderTitle: '宝宝喂养记录',
           feedNotifText: '',
+          feedPushTarget: 'notification', // 'notification' | 'system_alarm'
           babyBirthday: getTodayStr(-65), // 默认约 2 个月大，用户可在设置页修改
           babyGender: 'boy',
           reminderEnabled: false,
@@ -2028,25 +1998,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         osc.stop(now + duration + 0.02);
       }
 
-      function showTopSoundPill(title, sub, persistent = true) {
+      function showTopSoundPill() {
         const banner = document.getElementById('feed-alarm-banner');
-        const titleEl = document.getElementById('feed-alarm-title');
-        const subEl = document.getElementById('feed-alarm-sub');
-        const iconEl = document.getElementById('feed-alarm-icon');
-        if (!banner) return;
-        if (titleEl) titleEl.textContent = title || '提醒通知';
-        if (subEl) subEl.textContent = sub || '';
-        if (iconEl) {
-          iconEl.textContent = persistent ? '🔊' : '💬';
-          iconEl.classList.toggle('animate-pulse', Boolean(persistent));
-        }
-        clearTimeout(bannerAutoHideTimer);
-        banner.classList.remove('hidden');
-        if (!persistent) {
-          bannerAutoHideTimer = setTimeout(() => {
-            banner.classList.add('hidden');
-          }, 8000);
-        }
+        if (banner) banner.classList.add('hidden');
       }
 
       function playAlarmOnce(toneOverride) {
@@ -2097,7 +2051,32 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }, 600000);
       }
 
+      let notifBurstTimer = null;
+      function stopNotifBurst() {
+        if (notifBurstTimer) {
+          clearInterval(notifBurstTimer);
+          notifBurstTimer = null;
+        }
+      }
+
+      function startNotifBurst(title, body, tag, count = 1) {
+        stopNotifBurst();
+        const total = Math.max(1, Math.min(10, Number(count) || 1));
+        dispatchSystemNotification(title, body, tag);
+        if (total <= 1) return;
+        let sent = 1;
+        notifBurstTimer = setInterval(() => {
+          sent++;
+          if (sent > total) {
+            stopNotifBurst();
+            return;
+          }
+          dispatchSystemNotification(title, `${body}（第${sent}/${total}次提醒）`, `${tag}-${sent}`);
+        }, 5000);
+      }
+
       function stopAlarmRingtone() {
+        stopNotifBurst();
         if (alarmLoopTimer) {
           clearInterval(alarmLoopTimer);
           alarmLoopTimer = null;
@@ -2162,26 +2141,28 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const notificationsToSchedule = [];
         const now = Date.now();
 
-        // 1. 收集所有单次倒计时闹钟（喂奶主闹钟 + 5个核心按钮 + 自定义按钮，全部支持长时间锁屏推送）
+        // 1. 收集倒计时闹钟（喂奶主闹钟 5s×10次 + 自定义按钮 1/5/10次）
         const activeItems = getActiveNextAlarmsList();
         activeItems.forEach((item) => {
           if (item.targetTs <= now + 2000) return;
           const baseId = 10000 + (hashStringToInt(item.key) % 50000);
           const customBody = (item.notifText || '').trim();
-          const primaryBody = customBody || `时间到啦（${formatHHMM(item.targetTs)}），锁屏通知已送达，请处理后关闭提醒`;
-          // 长时间锁屏持续提醒：在目标时间点及 +15s / +30s / +60s 连续推送
-          [0, 15000, 30000, 60000].forEach((offsetMs, nagIdx) => {
+          const primaryBody = customBody || `时间到啦（${formatHHMM(item.targetTs)}），请及时处理`;
+          const count = item.key === 'feed'
+            ? 10
+            : ([1, 5, 10].includes(Number(item.repeatCount)) ? Number(item.repeatCount) : 1);
+          for (let i = 0; i < count; i++) {
             notificationsToSchedule.push({
-              id: baseId + nagIdx,
+              id: baseId + i,
               title: `${item.icon} ${item.label}`,
-              body: nagIdx === 0 ? primaryBody : `⏰ 提醒未关闭：${customBody || item.label}（第${nagIdx + 1}次提醒）`,
-              schedule: { at: new Date(item.targetTs + offsetMs), allowWhileIdle: true },
+              body: i === 0 ? primaryBody : `${primaryBody}（第${i + 1}/${count}次提醒）`,
+              schedule: { at: new Date(item.targetTs + i * 5000), allowWhileIdle: true },
               sound: 'default',
               channelId: 'baby_feeding_alarm',
-              threadIdentifier: `tuantuan-${item.key}-${baseId + nagIdx}`,
+              threadIdentifier: `tuantuan-${item.key}-${baseId + i}`,
               extra: { alarmKey: item.key, baseId }
             });
-          });
+          }
         });
 
         // 2. 收集每日固定时间闹钟（fixedAlarms）
@@ -2201,20 +2182,39 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           }
         });
 
-        // 3. 收集每日定时自定义按钮（customButtons daily）
+        // 3. 收集每日定时自定义按钮（支持 1次 / 5次 / 10次 每5秒推送）
         (state.settings.customButtons || []).forEach(btn => {
           if (!btn.alarmDisabled && btn.reminderMode === 'daily' && btn.dailyTime) {
             const [hh, mm] = btn.dailyTime.split(':').map(Number);
             const baseId = 75000 + (hashStringToInt(btn.id) % 9000);
-            notificationsToSchedule.push({
-              id: baseId,
-              title: `${btn.icon || '✨'} ${btn.name} 定时提醒`,
-              body: (btn.notifText || '').trim() || `每日 ${btn.dailyTime} 提醒：${btn.name}`,
-              schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true },
-              sound: 'default',
-              channelId: 'baby_feeding_alarm',
-              extra: { alarmKey: btn.id }
-            });
+            const count = [1, 5, 10].includes(Number(btn.repeatCount)) ? Number(btn.repeatCount) : 1;
+            const bodyTxt = (btn.notifText || '').trim() || `每日 ${btn.dailyTime} 提醒：${btn.name}`;
+            if (count === 1) {
+              notificationsToSchedule.push({
+                id: baseId,
+                title: `${btn.icon || '✨'} ${btn.name} 定时提醒`,
+                body: bodyTxt,
+                schedule: { on: { hour: hh, minute: mm }, repeats: true, allowWhileIdle: true },
+                sound: 'default',
+                channelId: 'baby_feeding_alarm',
+                extra: { alarmKey: btn.id }
+              });
+            } else {
+              const target = new Date();
+              target.setHours(hh, mm, 0, 0);
+              if (target.getTime() <= now + 2000) target.setDate(target.getDate() + 1);
+              for (let i = 0; i < count; i++) {
+                notificationsToSchedule.push({
+                  id: baseId + i,
+                  title: `${btn.icon || '✨'} ${btn.name} 定时提醒`,
+                  body: i === 0 ? bodyTxt : `${bodyTxt}（第${i + 1}/${count}次提醒）`,
+                  schedule: { at: new Date(target.getTime() + i * 5000), allowWhileIdle: true },
+                  sound: 'default',
+                  channelId: 'baby_feeding_alarm',
+                  extra: { alarmKey: btn.id }
+                });
+              }
+            }
           }
         });
 
@@ -2277,7 +2277,6 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             const perm = await LN.requestPermissions();
             const granted = perm && perm.display === 'granted';
             renderSettingsAllButtonsAlarms();
-        renderSettingsFixedAlarms();
         updateNotificationPermissionUI();
             if (granted) syncNativeLocalNotifications(true);
             return granted;
@@ -2355,22 +2354,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       function triggerReminderAlert(title, sub, notifBody, tag, options = {}) {
-        const rawMode = options.alertMode;
-        const mode = (rawMode === 'popup' || rawMode === 'long_popup_sound' || rawMode === 'alarm')
-          ? rawMode
-          : getActiveReminderAlertMode();
-        if (mode === 'popup') {
-          stopAlarmRingtone();
-          showTopSoundPill(title, sub || notifBody, false);
-        } else {
-          // 'long_popup_sound' or 'alarm'
-          showTopSoundPill(title, sub || notifBody, true);
-          startAlarmRingtone();
+        // 所有提醒全部推送到系统通知中心，App 内不弹窗
+        const banner = document.getElementById('feed-alarm-banner');
+        if (banner) banner.classList.add('hidden');
+        const count = Number(options.repeatCount || 1);
+        if (count > 1) {
+          startNotifBurst(title, notifBody || sub, tag, count);
+          return { mode: 'notification_center', ok: true, count };
         }
-        if (!options.skipNotificationCenter) {
-          return dispatchSystemNotification(title, notifBody || sub, tag);
-        }
-        return { mode, ok: true };
+        return dispatchSystemNotification(title, notifBody || sub, tag);
       }
 
       function triggerBannerAlarm(title, sub, notifBody, tag, options = {}) {
@@ -2489,7 +2481,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               customFeedBody || `距上次喂奶已过 ${formatDurationHuman(Date.now() - lastFeedTs)}`,
               feedBody,
               'tuantuan-feed-reminder',
-              { alertMode: getActiveReminderAlertMode() }
+              { alertMode: getActiveReminderAlertMode(), repeatCount: 10 }
             );
           }
         }
@@ -2510,7 +2502,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             if (!state.firedAlarmKeys.has(key)) {
               state.firedAlarmKeys.add(key);
               const body = customTxt || `${btn.name} 时间到（${btn.dailyTime}）`;
-              triggerReminderAlert(`${btn.icon || '✨'} ${btn.name} 提醒`, customTxt || `每日 ${btn.dailyTime} 定时提醒`, body, `tuantuan-custom-${btn.id}`, { alertMode: btnMode });
+              triggerReminderAlert(`${btn.icon || '✨'} ${btn.name} 提醒`, customTxt || `每日 ${btn.dailyTime} 定时提醒`, body, `tuantuan-custom-${btn.id}`, { alertMode: btnMode, repeatCount: btn.repeatCount || 1 });
             }
           } else if (btn.reminderMode === 'interval' && btn.intervalMinutes > 0) {
             const last = state.records.filter(r => r.type === 'custom' && r.customId === btn.id).sort((a, b) => b.timestamp - a.timestamp)[0];
@@ -2522,7 +2514,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                 if (!state.firedAlarmKeys.has(key)) {
                   state.firedAlarmKeys.add(key);
                   const body = customTxt || `${btn.name} 已到间隔时间（${btn.intervalMinutes}分钟）`;
-                  triggerReminderAlert(`${btn.icon || '✨'} ${btn.name} 提醒`, customTxt || `已达间隔 ${btn.intervalMinutes} 分钟`, body, `tuantuan-custom-int-${btn.id}`, { alertMode: btnMode });
+                  triggerReminderAlert(`${btn.icon || '✨'} ${btn.name} 提醒`, customTxt || `已达间隔 ${btn.intervalMinutes} 分钟`, body, `tuantuan-custom-int-${btn.id}`, { alertMode: btnMode, repeatCount: btn.repeatCount || 1 });
                 }
               }
             }
@@ -2887,6 +2879,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           babyName: state.settings.babyName || '',
           appHeaderTitle: state.settings.appHeaderTitle || '宝宝喂养记录',
           feedNotifText: state.settings.feedNotifText || '',
+          feedPushTarget: state.settings.feedPushTarget || 'notification',
           babyBirthday: state.settings.babyBirthday || '',
           babyGender: state.settings.babyGender || 'boy',
           customButtonsInitialized: Boolean(state.settings.customButtonsInitialized),
@@ -3033,6 +3026,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               if (typeof cloudConfig.babyName === 'string') state.settings.babyName = cloudConfig.babyName;
               if (typeof cloudConfig.appHeaderTitle === 'string' && cloudConfig.appHeaderTitle.trim()) state.settings.appHeaderTitle = cloudConfig.appHeaderTitle.trim();
               if (typeof cloudConfig.feedNotifText === 'string') state.settings.feedNotifText = cloudConfig.feedNotifText;
+              if (cloudConfig.feedPushTarget === 'notification' || cloudConfig.feedPushTarget === 'system_alarm') state.settings.feedPushTarget = cloudConfig.feedPushTarget;
               if (cloudConfig.babyBirthday) state.settings.babyBirthday = cloudConfig.babyBirthday;
               if (cloudConfig.babyGender) state.settings.babyGender = cloudConfig.babyGender;
               if (cloudConfig.buttonReminders && typeof cloudConfig.buttonReminders === 'object') {
@@ -3183,7 +3177,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             state.settings.reminderEnabled = true;
           }
           document.getElementById('feed-alarm-banner').classList.add('hidden');
-          if (state.settings.reminderEnabled && state.settings.autoSystemAlarmMode && state.settings.autoSystemAlarmMode !== 'off' && !payload.skipAutoAlarm) {
+          if (state.settings.reminderEnabled && (state.settings.feedPushTarget === 'system_alarm' || (state.settings.autoSystemAlarmMode && state.settings.autoSystemAlarmMode !== 'off')) && !payload.skipAutoAlarm) {
             setTimeout(() => triggerNextFeedSystemAlarm(record.timestamp), 350);
           }
         }
@@ -3200,6 +3194,22 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                 `距上次${meta.name}已满 ${btnCfg.intervalMin} 分钟`,
                 targetTs,
                 `btn-${record.type}`
+              );
+            }, 400);
+          }
+        }
+        if (record.type === 'custom' && record.customId) {
+          delete state.settings.nextAlarmOverrides[record.customId];
+          const cbtn = (state.settings.customButtons || []).find(b => b.id === record.customId);
+          if (cbtn && !cbtn.alarmDisabled && cbtn.reminderMode === 'interval' && cbtn.autoSetOnLog !== false && cbtn.pushTarget === 'system_alarm' && !payload.skipAutoAlarm) {
+            const targetTs = record.timestamp + Number(cbtn.intervalMinutes || 180) * 60000;
+            setTimeout(() => {
+              triggerSystemAlarmForTarget(
+                `${cbtn.icon || '✨'} ${cbtn.name}`,
+                `间隔 ${cbtn.intervalMinutes || 180} 分钟`,
+                targetTs,
+                `custom-${cbtn.id}`,
+                'ios_shortcut'
               );
             }, 400);
           }
@@ -3712,6 +3722,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                 icon: btn.icon || '✨',
                 label: `下一次${btn.name}`,
                 notifText: btn.notifText || '',
+                repeatCount: btn.repeatCount || 1,
                 targetTs,
                 isEdited: Boolean(ov && ov > last.timestamp),
                 isCustom: true
@@ -3770,43 +3781,34 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       function renderAllButtonsReminderList() {
         const el = document.getElementById('all-buttons-reminder-list');
-        if (!el) return;
-        const rems = state.settings.buttonReminders || {};
-        const coreHtml = Object.keys(BUTTON_REMINDER_META).map(key => {
-          const meta = BUTTON_REMINDER_META[key];
-          const cfg = rems[key] || { enabled: false, intervalMin: meta.defaultMin };
-          const statusTxt = cfg.enabled ? `每 ${cfg.intervalMin} 分钟` : '未开启';
-          return `
-            <div class="px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-700 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <span>${meta.icon}</span>
-                <span class="font-semibold">${meta.name}</span>
-                <span class="text-[11px] ${cfg.enabled ? 'text-ios-green font-bold' : 'text-zinc-400'}">${statusTxt}</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-toggle-core-rem="${key}" class="toggle-core-rem-btn ios-btn px-2 py-1 rounded-lg text-[11px] font-bold ${cfg.enabled ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-600 text-zinc-500'}">${cfg.enabled ? '已开启' : '已关闭'}</button>
-                <button type="button" data-btn-rem="${key}" class="btn-rem-trigger ios-btn px-2 py-1 rounded-lg bg-blue-500/12 text-ios-blue text-[11px] font-semibold">设置</button>
-              </div>
-            </div>`;
-        }).join('');
-
-        const customHtml = (state.settings.customButtons || []).filter(b => b.reminderMode && b.reminderMode !== 'none').map(btn => {
-          const on = !btn.alarmDisabled;
-          const desc = btn.reminderMode === 'daily' ? `每日 ${btn.dailyTime || ''}` : `每 ${btn.intervalMinutes || 60} 分钟`;
-          return `
-            <div class="px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-700 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2 min-w-0">
-                <span>${btn.icon || '✨'}</span>
-                <span class="font-semibold truncate">${btn.name}</span>
-                <span class="text-[11px] ${on ? 'text-ios-green font-bold' : 'text-zinc-400'}">${desc} · 仅App内</span>
-              </div>
-              <button type="button" data-toggle-custom-rem="${btn.id}" class="toggle-custom-rem-btn ios-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 ${on ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-600 text-zinc-500'}">${on ? '已开启' : '已关闭'}</button>
-            </div>`;
-        }).join('');
-
-        el.innerHTML = coreHtml + customHtml;
+        if (el) {
+          const buttons = state.settings.customButtons || [];
+          if (buttons.length === 0) {
+            el.innerHTML = `<div class="text-[11px] text-zinc-400 py-1">暂无自定义按钮，在今日打卡「+ 自定义」添加后将自动同步至此</div>`;
+          } else {
+            el.innerHTML = buttons.map(btn => {
+              const hasSchedule = btn.reminderMode && btn.reminderMode !== 'none';
+              const on = hasSchedule && !btn.alarmDisabled;
+              const desc = btn.reminderMode === 'daily'
+                ? `每日 ${btn.dailyTime || '09:00'}`
+                : (btn.reminderMode === 'interval' ? `每 ${btn.intervalMinutes || 180} 分钟` : '未设间隔');
+              const targetTxt = btn.pushTarget === 'system_alarm' ? '系统闹钟' : '通知中心';
+              const repTxt = `${btn.repeatCount || 1}次`;
+              return `
+                <div class="px-2.5 py-2 rounded-xl bg-white dark:bg-zinc-700 flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span>${btn.icon || '✨'}</span>
+                    <div class="min-w-0">
+                      <div class="font-semibold truncate">${escapeHtml(btn.name)}</div>
+                      <div class="text-[10px] text-zinc-400 truncate">${desc} · ${targetTxt} · ${repTxt}</div>
+                    </div>
+                  </div>
+                  <button type="button" data-toggle-custom-rem="${escapeHtml(btn.id)}" class="toggle-custom-rem-btn ios-btn px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 ${on ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-600 text-zinc-500'}">${on ? '已开启' : '已关闭'}</button>
+                </div>`;
+            }).join('');
+          }
+        }
         renderSettingsAllButtonsAlarms();
-        renderSettingsFixedAlarms();
       }
 
       const expandedAlarmCards = new Set();
@@ -3814,55 +3816,35 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       function renderSettingsAllButtonsAlarms() {
         const container = document.getElementById('settings-all-buttons-alarm-list');
         if (!container) return;
-        const rems = state.settings.buttonReminders || {};
+        const buttons = state.settings.customButtons || [];
         let enabledCount = 0;
 
-        const modeBtnsHtml = (kind, id, activeMode) => {
-          const modes = [
-            { val: 'popup', label: '💬 弹窗' },
-            { val: 'long_popup_sound', label: '🔔 长提醒+铃' },
-            { val: 'alarm', label: '⏰ 闹钟' }
-          ];
-          return `<div class="grid grid-cols-3 gap-1">${modes.map(m => {
-            const on = activeMode === m.val;
-            return `<button type="button" data-btn-kind="${kind}" data-btn-id="${escapeHtml(id)}" data-mode-val="${m.val}" class="per-btn-mode-opt ios-btn py-1 rounded-lg text-[10px] ${on ? 'bg-ios-orange text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">${m.label}</button>`;
-          }).join('')}</div>`;
-        };
+        if (buttons.length === 0) {
+          container.innerHTML = `<div class="text-[11px] text-zinc-400 py-2 text-center">暂无自定义按钮，在「今日打卡 → + 自定义」创建后会自动同步到这里</div>`;
+          const cntEl = document.getElementById('all-buttons-collapse-count');
+          if (cntEl) cntEl.textContent = '0 已开';
+          return;
+        }
 
-        const coreCards = Object.keys(BUTTON_REMINDER_META).map(key => {
-          const meta = BUTTON_REMINDER_META[key];
-          const cfg = rems[key] || { enabled: false, intervalMin: meta.defaultMin };
-          if (cfg.enabled) enabledCount++;
-          const mode = cfg.alertMode || getActiveReminderAlertMode();
-          const notif = cfg.notifText || '';
-          const isOpen = expandedAlarmCards.has(`core_${key}`);
-          return `
-            <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <button type="button" data-collapse-item="core_${key}" class="collapse-alarm-item-btn flex-1 flex items-center gap-1.5 min-w-0 text-left">
-                  <span class="text-[10px] text-zinc-400">${isOpen ? '▾' : '▸'}</span>
-                  <span>${meta.icon}</span>
-                  <span class="font-bold truncate">${meta.name}</span>
-                  <span class="text-[10px] text-zinc-500 shrink-0">${Number(cfg.intervalMin || meta.defaultMin)}分</span>
-                </button>
-                <button type="button" data-toggle-core-rem="${key}" class="toggle-core-rem-btn ios-btn px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${cfg.enabled ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500'}">${cfg.enabled ? '已开启' : '已关闭'}</button>
-              </div>
-              <div class="${isOpen ? '' : 'hidden '}mt-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-700/70 space-y-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] text-zinc-500 shrink-0">间隔(分钟):</span>
-                  <input type="number" min="1" max="2880" data-core-interval="${key}" value="${Number(cfg.intervalMin || meta.defaultMin)}" class="core-interval-input w-20 px-2 py-1 rounded-lg bg-white dark:bg-zinc-700 text-[11px] font-bold text-center tabular-nums" />
-                </div>
-                ${modeBtnsHtml('core', key, mode)}
-                <input type="text" data-core-notif="${key}" value="${escapeHtml(notif)}" placeholder="自定义通知内容（默认：宝宝该进行「${meta.name}」啦！）" class="core-notif-input w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px]" />
-              </div>
-            </div>`;
-        }).join('');
+        const repeatOpts = [
+          { val: 1, label: '1次' },
+          { val: 5, label: '5次(每5s)' },
+          { val: 10, label: '10次(每5s)' }
+        ];
+        const alertOpts = [
+          { val: 'popup', label: '💬 弹窗' },
+          { val: 'long_popup_sound', label: '🔔 长提醒+铃' },
+          { val: 'alarm', label: '⏰ 闹钟' }
+        ];
 
-        const customCards = (state.settings.customButtons || []).map(btn => {
+        container.innerHTML = buttons.map(btn => {
           const hasSchedule = btn.reminderMode && btn.reminderMode !== 'none';
           const on = hasSchedule && !btn.alarmDisabled;
           if (on) enabledCount++;
-          const mode = btn.alertMode || getActiveReminderAlertMode();
+          const repeatCount = [1, 5, 10].includes(Number(btn.repeatCount)) ? Number(btn.repeatCount) : 1;
+          const pushTarget = btn.pushTarget === 'system_alarm' ? 'system_alarm' : 'notification';
+          const alertMode = btn.alertMode || getActiveReminderAlertMode();
+          const autoSet = btn.autoSetOnLog !== false;
           const notif = btn.notifText || '';
           const isOpen = expandedAlarmCards.has(`custom_${btn.id}`);
           const schedTxt = btn.reminderMode === 'daily'
@@ -3875,55 +3857,49 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                   <span class="text-[10px] text-zinc-400">${isOpen ? '▾' : '▸'}</span>
                   <span>${btn.icon || '✨'}</span>
                   <span class="font-bold truncate">${escapeHtml(btn.name)}</span>
-                  <span class="text-[10px] text-zinc-500 shrink-0">${schedTxt}</span>
+                  <span class="text-[10px] text-zinc-500 shrink-0">${schedTxt} · ${pushTarget === 'system_alarm' ? '闹钟' : repeatCount + '次'}</span>
                 </button>
                 <button type="button" data-toggle-custom-rem="${escapeHtml(btn.id)}" class="toggle-custom-rem-btn ios-btn px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${on ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500'}">${on ? '已开启' : '已关闭'}</button>
               </div>
-              <div class="${isOpen ? '' : 'hidden '}mt-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-700/70 space-y-2">
-                ${modeBtnsHtml('custom', btn.id, mode)}
-                <input type="text" data-custom-notif="${escapeHtml(btn.id)}" value="${escapeHtml(notif)}" placeholder="自定义通知内容（默认：${escapeHtml(btn.name)} 提醒时间到）" class="custom-notif-input w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px]" />
+              <div class="${isOpen ? '' : 'hidden '}mt-2.5 pt-2.5 border-t border-zinc-200/70 dark:border-zinc-700/70 space-y-2">
+                <!-- 定时类型与自定义时长/时间 -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select data-custom-rem-mode="${escapeHtml(btn.id)}" class="custom-rem-mode-sel px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px] font-semibold">
+                    <option value="none" ${(!btn.reminderMode || btn.reminderMode === 'none') ? 'selected' : ''}>不设定时</option>
+                    <option value="interval" ${btn.reminderMode === 'interval' ? 'selected' : ''}>按间隔(分钟)</option>
+                    <option value="daily" ${btn.reminderMode === 'daily' ? 'selected' : ''}>每日固定时间</option>
+                  </select>
+                  ${btn.reminderMode === 'daily'
+                    ? `<input type="time" data-custom-daily="${escapeHtml(btn.id)}" value="${escapeHtml(btn.dailyTime || '09:00')}" class="custom-daily-input px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px] font-bold tabular-nums" />`
+                    : `<input type="number" min="1" max="2880" data-custom-interval="${escapeHtml(btn.id)}" value="${Number(btn.intervalMinutes || 180)}" class="custom-interval-input px-2 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px] font-bold tabular-nums" placeholder="分钟" />`
+                  }
+                </div>
+                <!-- 推送目标：通知中心 vs 系统闹钟（对应高级） -->
+                <div class="grid grid-cols-2 gap-1">
+                  <button type="button" data-custom-push-id="${escapeHtml(btn.id)}" data-push-val="notification" class="custom-push-btn ios-btn py-1 rounded-lg text-[10px] ${pushTarget === 'notification' ? 'bg-ios-blue text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">🔔 推送通知中心</button>
+                  <button type="button" data-custom-push-id="${escapeHtml(btn.id)}" data-push-val="system_alarm" class="custom-push-btn ios-btn py-1 rounded-lg text-[10px] ${pushTarget === 'system_alarm' ? 'bg-ios-blue text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">⏰ 推送+系统闹钟</button>
+                </div>
+                <!-- 通知中心推送次数（1次/5次/10次） -->
+                <div class="grid grid-cols-3 gap-1">
+                  ${repeatOpts.map(o => `<button type="button" data-custom-repeat-id="${escapeHtml(btn.id)}" data-repeat-val="${o.val}" class="custom-repeat-btn ios-btn py-1 rounded-lg text-[10px] ${repeatCount === o.val ? 'bg-ios-orange text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">${o.label}</button>`).join('')}
+                </div>
+                <!-- 提醒形式（弹窗/长提醒+铃/闹钟） -->
+                <div class="grid grid-cols-3 gap-1">
+                  ${alertOpts.map(a => `<button type="button" data-btn-kind="custom" data-btn-id="${escapeHtml(btn.id)}" data-mode-val="${a.val}" class="per-btn-mode-opt ios-btn py-1 rounded-lg text-[10px] ${alertMode === a.val ? 'bg-ios-purple text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">${a.label}</button>`).join('')}
+                </div>
+                <!-- 打卡后自动设闹钟开关 -->
+                <label class="flex items-center justify-between px-2 py-1 rounded-lg bg-white/70 dark:bg-zinc-800/70 text-[10px] cursor-pointer">
+                  <span class="text-zinc-600 dark:text-zinc-300 font-semibold">打卡后自动重设下次提醒</span>
+                  <input type="checkbox" data-custom-autoset="${escapeHtml(btn.id)}" class="custom-autoset-chk w-3.5 h-3.5 accent-ios-blue" ${autoSet ? 'checked' : ''} />
+                </label>
+                <!-- 自定义推送内容 -->
+                <input type="text" data-custom-notif="${escapeHtml(btn.id)}" value="${escapeHtml(notif)}" placeholder="自定义推送内容（默认：${escapeHtml(btn.name)} 提醒时间到）" class="custom-notif-input w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px]" />
               </div>
             </div>`;
         }).join('');
 
-        container.innerHTML = coreCards + customCards;
         const cntEl = document.getElementById('all-buttons-collapse-count');
-        if (cntEl) cntEl.textContent = `${enabledCount} 已开`;
-      }
-
-      function renderSettingsFixedAlarms() {
-        const listEl = document.getElementById('settings-fixed-alarms-list');
-        if (!listEl) return;
-        const alarms = state.settings.fixedAlarms || [];
-        if (alarms.length === 0) {
-          listEl.innerHTML = `<div class="text-[11px] text-zinc-400 py-1">暂无每日固定闹钟，可在上方添加</div>`;
-          return;
-        }
-        const modes = [
-          { val: 'popup', label: '💬 弹窗' },
-          { val: 'long_popup_sound', label: '🔔 长弹窗+长音' },
-          { val: 'alarm', label: '⏰ 闹钟' }
-        ];
-        listEl.innerHTML = alarms.map(al => {
-          const activeMode = al.alertMode || getActiveReminderAlertMode();
-          return `
-            <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] space-y-2 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="font-mono font-bold text-ios-purple tabular-nums">${al.time}</span>
-                  <span class="font-bold truncate">${escapeHtml(al.label || '喂养提醒')}</span>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" data-toggle-fixed="${al.id}" class="toggle-fixed-alarm-btn ios-btn px-2 py-0.5 rounded-lg text-[10px] font-bold ${al.enabled ? 'bg-ios-green text-white' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500'}">${al.enabled ? '已开启' : '已暂停'}</button>
-                  <button type="button" data-del-fixed="${al.id}" class="del-fixed-alarm-btn ios-btn px-1.5 py-0.5 rounded-lg bg-red-500/12 text-red-500 text-[10px]">✕</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-1">
-                ${modes.map(m => `<button type="button" data-btn-kind="fixed" data-btn-id="${al.id}" data-mode-val="${m.val}" class="per-btn-mode-opt ios-btn py-1 rounded-lg text-[10px] ${activeMode === m.val ? 'bg-ios-orange text-white font-bold' : 'bg-white dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold'}">${m.label}</button>`).join('')}
-              </div>
-              <input type="text" data-fixed-notif="${al.id}" value="${escapeHtml(al.notifText || '')}" placeholder="自定义通知内容（默认：每日 ${al.time} ${escapeHtml(al.label || '喂养提醒')}）" class="fixed-notif-input w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-700 text-[11px]" />
-            </div>`;
-        }).join('');
+        if (cntEl) cntEl.textContent = `${buttons.length}个 · ${enabledCount}已开`;
       }
 
       function renderArchiveView() {
@@ -4761,6 +4737,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           renderArchiveView();
         } else if (tabName === 'guide') {
           renderScientificGuideView();
+        } else if (tabName === 'settings') {
+          applyRoleAndBabyUI();
+          renderSettingsAllButtonsAlarms();
         }
       }
 
@@ -4832,6 +4811,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
         // 提醒预设按钮高亮
         const remMin = Number(state.settings.reminderIntervalMin || 180);
+        const feedRemIn = document.getElementById('input-feed-rem-minutes');
+        if (feedRemIn && document.activeElement !== feedRemIn) feedRemIn.value = remMin;
+        const feedPush = state.settings.feedPushTarget === 'system_alarm' ? 'system_alarm' : 'notification';
+        document.querySelectorAll('.feed-push-target-btn').forEach(b => {
+          const active = b.getAttribute('data-feed-push') === feedPush;
+          b.className = active
+            ? 'feed-push-target-btn ios-btn py-2 rounded-xl text-xs font-bold bg-ios-orange text-white shadow-xs'
+            : 'feed-push-target-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]';
+        });
         document.querySelectorAll('.rem-preset-btn').forEach(btn => {
           const val = Number(btn.getAttribute('data-rem-min'));
           btn.className = val === remMin
@@ -5246,6 +5234,38 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           showToast('已更新顶部标题并同步云端', '✏️');
         });
 
+        const applyFeedRemMin = async (mins) => {
+          const valid = Math.max(1, Math.min(1440, parseInt(mins, 10) || 180));
+          state.settings.reminderIntervalMin = valid;
+          state.settings.reminderEnabled = true;
+          state.alarmTriggeredForTs = null;
+          markFamilyConfigDirtyAndSync();
+          applyRoleAndBabyUI();
+          checkFeedingReminderTick();
+          syncNativeLocalNotifications(true);
+          await requestNotificationPermissionIfNeeded();
+          showToast(`喂养提醒时长已设为 ${valid} 分钟`, '⏰');
+        };
+        document.getElementById('btn-apply-feed-rem-min').addEventListener('click', () => {
+          applyFeedRemMin(document.getElementById('input-feed-rem-minutes').value);
+        });
+        document.getElementById('input-feed-rem-minutes').addEventListener('change', (e) => {
+          applyFeedRemMin(e.target.value);
+        });
+        document.querySelectorAll('.feed-push-target-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const target = btn.getAttribute('data-feed-push');
+            state.settings.feedPushTarget = target;
+            if (target === 'system_alarm') state.settings.autoSystemAlarmMode = 'ios_shortcut';
+            else state.settings.autoSystemAlarmMode = 'off';
+            markFamilyConfigDirtyAndSync();
+            applyRoleAndBabyUI();
+            syncNativeLocalNotifications(true);
+            if (target === 'notification') await requestNotificationPermissionIfNeeded();
+            showToast(target === 'system_alarm' ? '喂奶提醒已设为：通知中心 + 系统闹钟' : '喂奶提醒已设为：推送通知中心（每5s×10次）', '⏰');
+          });
+        });
+
         document.getElementById('input-feed-notif-text').addEventListener('change', (e) => {
           state.settings.feedNotifText = e.target.value.trim();
           markFamilyConfigDirtyAndSync();
@@ -5264,6 +5284,34 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         });
 
         document.getElementById('settings-all-buttons-alarm-list').addEventListener('click', async (e) => {
+          const pushBtn = e.target.closest('.custom-push-btn');
+          if (pushBtn) {
+            const id = pushBtn.getAttribute('data-custom-push-id');
+            const val = pushBtn.getAttribute('data-push-val');
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.pushTarget = val;
+              markFamilyConfigDirtyAndSync();
+              renderAllButtonsReminderList();
+              syncNativeLocalNotifications(true);
+              showToast(`「${btn.name}」已设为${val === 'system_alarm' ? '通知+系统闹钟' : '推送通知中心'}`, '⏰');
+            }
+            return;
+          }
+          const repBtn = e.target.closest('.custom-repeat-btn');
+          if (repBtn) {
+            const id = repBtn.getAttribute('data-custom-repeat-id');
+            const val = Number(repBtn.getAttribute('data-repeat-val')) || 1;
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.repeatCount = val;
+              markFamilyConfigDirtyAndSync();
+              renderSettingsAllButtonsAlarms();
+              syncNativeLocalNotifications(true);
+              showToast(`已设置「${btn.name}」通知中心提醒 ${val} 次`, '🔔');
+            }
+            return;
+          }
           const colBtn = e.target.closest('.collapse-alarm-item-btn');
           if (colBtn) {
             const key = colBtn.getAttribute('data-collapse-item');
@@ -5322,6 +5370,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               markFamilyConfigDirtyAndSync();
               renderAllButtonsReminderList();
               renderCustomButtonsGrid();
+          renderSettingsAllButtonsAlarms();
+          syncNativeLocalNotifications(true);
               checkCustomAndFixedAlarmsTick();
               if (!btn.alarmDisabled) await requestNotificationPermissionIfNeeded();
               syncNativeLocalNotifications(true);
@@ -5359,6 +5409,57 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             }
             return;
           }
+          const modeSel = e.target.closest('.custom-rem-mode-sel');
+          if (modeSel) {
+            const id = modeSel.getAttribute('data-custom-rem-mode');
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.reminderMode = modeSel.value;
+              if (btn.reminderMode !== 'none') btn.alarmDisabled = false;
+              markFamilyConfigDirtyAndSync();
+              renderAllButtonsReminderList();
+              renderCustomButtonsGrid();
+              syncNativeLocalNotifications(true);
+            }
+            return;
+          }
+          const cIntIn = e.target.closest('.custom-interval-input');
+          if (cIntIn) {
+            const id = cIntIn.getAttribute('data-custom-interval');
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.intervalMinutes = Math.max(1, Math.min(2880, parseInt(cIntIn.value, 10) || 180));
+              markFamilyConfigDirtyAndSync();
+              renderAllButtonsReminderList();
+              syncNativeLocalNotifications(true);
+              showToast(`「${btn.name}」间隔已设为 ${btn.intervalMinutes} 分钟`, '⏰');
+            }
+            return;
+          }
+          const dailyIn = e.target.closest('.custom-daily-input');
+          if (dailyIn) {
+            const id = dailyIn.getAttribute('data-custom-daily');
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.dailyTime = dailyIn.value || '09:00';
+              markFamilyConfigDirtyAndSync();
+              renderAllButtonsReminderList();
+              syncNativeLocalNotifications(true);
+              showToast(`「${btn.name}」每日时间已设为 ${btn.dailyTime}`, '⏰');
+            }
+            return;
+          }
+          const autoChk = e.target.closest('.custom-autoset-chk');
+          if (autoChk) {
+            const id = autoChk.getAttribute('data-custom-autoset');
+            const btn = (state.settings.customButtons || []).find(b => b.id === id);
+            if (btn) {
+              btn.autoSetOnLog = autoChk.checked;
+              markFamilyConfigDirtyAndSync();
+              showToast(`「${btn.name}」打卡自动设闹钟已${btn.autoSetOnLog ? '开启' : '关闭'}`, '⏰');
+            }
+            return;
+          }
           const customNotifIn = e.target.closest('.custom-notif-input');
           if (customNotifIn) {
             const id = customNotifIn.getAttribute('data-custom-notif');
@@ -5372,107 +5473,17 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           }
         });
 
-        // 设置页固定闹钟管理
-        document.getElementById('btn-settings-add-fixed').addEventListener('click', async () => {
-          const time = document.getElementById('settings-fixed-time').value;
-          const label = document.getElementById('settings-fixed-label').value.trim() || '喂养提醒';
-          const notifText = document.getElementById('settings-fixed-notif').value.trim();
-          if (!time) return;
-          if (!Array.isArray(state.settings.fixedAlarms)) state.settings.fixedAlarms = [];
-          state.settings.fixedAlarms.push({
-            id: 'fa_' + Date.now(),
-            time,
-            label,
-            notifText,
-            alertMode: getActiveReminderAlertMode(),
-            enabled: true
-          });
-          document.getElementById('settings-fixed-label').value = '';
-          document.getElementById('settings-fixed-notif').value = '';
-          markFamilyConfigDirtyAndSync();
-          renderFixedAlarmsList();
-          renderSettingsFixedAlarms();
-          renderCustomButtonsGrid();
-          await requestNotificationPermissionIfNeeded();
-          syncNativeLocalNotifications(true);
-          showToast(`已添加每日 ${time} 闹钟：${label}`, '⏰');
-        });
-
-        document.getElementById('settings-fixed-alarms-list').addEventListener('click', (e) => {
-          const modeBtn = e.target.closest('.per-btn-mode-opt');
-          if (modeBtn && modeBtn.getAttribute('data-btn-kind') === 'fixed') {
-            const id = modeBtn.getAttribute('data-btn-id');
-            const val = modeBtn.getAttribute('data-mode-val');
-            const al = (state.settings.fixedAlarms || []).find(a => a.id === id);
-            if (al) {
-              al.alertMode = val;
-              markFamilyConfigDirtyAndSync();
-              renderSettingsFixedAlarms();
-              syncNativeLocalNotifications(true);
-              showToast(`已切换为「${(ALERT_MODE_META[val] || ALERT_MODE_META.alarm).label}」`, '⏰');
-            }
-            return;
-          }
-          const tBtn = e.target.closest('.toggle-fixed-alarm-btn');
-          if (tBtn) {
-            const id = tBtn.getAttribute('data-toggle-fixed');
-            const item = (state.settings.fixedAlarms || []).find(a => a.id === id);
-            if (item) {
-              item.enabled = !item.enabled;
-              markFamilyConfigDirtyAndSync();
-              renderFixedAlarmsList();
-              renderSettingsFixedAlarms();
-              syncNativeLocalNotifications(true);
-            }
-            return;
-          }
-          const dBtn = e.target.closest('.del-fixed-alarm-btn');
-          if (dBtn) {
-            const id = dBtn.getAttribute('data-del-fixed');
-            state.settings.fixedAlarms = (state.settings.fixedAlarms || []).filter(a => a.id !== id);
-            markFamilyConfigDirtyAndSync();
-            renderFixedAlarmsList();
-            renderSettingsFixedAlarms();
-            syncNativeLocalNotifications(true);
-          }
-        });
-
-        document.getElementById('settings-fixed-alarms-list').addEventListener('change', (e) => {
-          const fNotif = e.target.closest('.fixed-notif-input');
-          if (fNotif) {
-            const id = fNotif.getAttribute('data-fixed-notif');
-            const al = (state.settings.fixedAlarms || []).find(a => a.id === id);
-            if (al) {
-              al.notifText = fNotif.value.trim();
-              markFamilyConfigDirtyAndSync();
-              syncNativeLocalNotifications(true);
-              showToast('已保存固定闹钟通知内容并同步', '🔔');
-            }
-          }
-        });
-
         document.getElementById('btn-test-notification').addEventListener('click', async () => {
-          const mode = getActiveReminderAlertMode();
-          if (mode === 'popup') {
-            triggerReminderAlert('🍼 弹窗提醒测试', '当前为「弹窗」模式（8秒后自动收起，无长提示音）', '', 'tuantuan-test');
-            showToast('已触发顶部弹窗测试 💬', '💬');
-            return;
-          }
-          if (mode === 'long_popup_sound') {
-            triggerReminderAlert('🔔 长弹窗 + 长提示音测试', '持续循环播放所选提示音，点击右侧「关闭」停止', '', 'tuantuan-test');
-            showToast('已触发长弹窗与长提示音，点击顶部「关闭」可停止 🔔', '🔔');
-            return;
-          }
           const granted = await requestNotificationPermissionIfNeeded();
-          const res = await triggerReminderAlert('🍼 宝宝闹钟提醒测试', '闹钟模式：系统通知 + 弹窗响铃已就绪', '到点后将通过闹钟方式向您推送提醒！', 'tuantuan-test');
+          const res = await dispatchSystemNotification('🍼 宝宝喂养通知测试', '所有提醒将直接推送到您的系统通知中心，App 内不弹窗！', 'tuantuan-test');
           if (res && res.ok && res.mode === 'native') {
-            showToast('已预约 3 秒后推送，并同步触发前台响铃 🔔', '🔔');
+            showToast('已预约 3 秒后推送至系统通知中心 🔔', '🔔');
           } else if (res && res.ok && res.mode === 'web') {
-            showToast('已发送闹钟通知并触发前台响铃 🔔', '🔔');
+            showToast('已发送测试通知到系统通知中心 🔔', '🔔');
           } else if (!granted || (res && res.reason === 'denied')) {
-            showToast('前台闹钟已响铃；系统通知权限未开启，可在手机设置中允许通知', '⚠️');
+            showToast('通知权限未开启：请到手机“设置 → 宝宝喂养记录 → 通知”允许通知', '⚠️');
           } else {
-            showToast('前台闹钟弹窗与响铃已触发 ⏰', '⏰');
+            showToast('当前环境不支持系统通知中心推送，请使用打包版 App 或添加到主屏幕', 'ℹ️');
           }
         });
 
@@ -5525,10 +5536,6 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           applyWakeLockSetting();
         };
 
-        document.getElementById('btn-open-alarm-center').addEventListener('click', () => {
-          syncAlarmCenterUI();
-          document.getElementById('modal-reminder-sheet').classList.remove('hidden');
-        });
 
         // 重写打开提醒弹窗时也刷新闹钟中心
         document.getElementById('btn-open-reminder-modal').addEventListener('click', () => {
@@ -5945,12 +5952,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           if (editId) {
             const idx = state.settings.customButtons.findIndex(b => b.id === editId);
             if (idx !== -1) {
-              state.settings.customButtons[idx] = { id: editId, name, icon, valueText, color, reminderMode, intervalMinutes, dailyTime };
+              state.settings.customButtons[idx] = { ...state.settings.customButtons[idx], id: editId, name, icon, valueText, color, reminderMode, intervalMinutes, dailyTime };
             }
           } else {
             state.settings.customButtons.push({
               id: 'cbtn_' + Date.now() + '_' + Math.random().toString(36).substring(2, 5),
-              name, icon, valueText, color, reminderMode, intervalMinutes, dailyTime
+              name, icon, valueText, color, reminderMode, intervalMinutes, dailyTime,
+              repeatCount: 1, notifText: ''
             });
           }
 
@@ -5958,6 +5966,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           resetCustomForm();
           renderCustomButtonsManageList();
           renderCustomButtonsGrid();
+          renderAllButtonsReminderList();
+          syncNativeLocalNotifications(true);
 
           if (reminderMode !== 'none') {
             await requestNotificationPermissionIfNeeded();
@@ -5992,9 +6002,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             const id = delBtn.getAttribute('data-del-cbtn');
             state.settings.customButtons = (state.settings.customButtons || []).filter(b => b.id !== id);
             state.settings.customButtonsInitialized = true;
+            if (!Array.isArray(state.settings.deletedConfigIds)) state.settings.deletedConfigIds = [];
+            if (!state.settings.deletedConfigIds.includes(id)) state.settings.deletedConfigIds.push(id);
             markFamilyConfigDirtyAndSync();
             renderCustomButtonsManageList();
             renderCustomButtonsGrid();
+            renderAllButtonsReminderList();
+            syncNativeLocalNotifications(true);
             showToast('已删除自定义按钮', '🗑️');
           }
         });
