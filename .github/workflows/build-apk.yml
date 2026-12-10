@@ -39,18 +39,21 @@ jobs:
           python3 -m pip install --quiet pillow || true
           python3 - << 'PYEOF'
           from pathlib import Path
-          import re
+          import xml.etree.ElementTree as ET
 
           res_dir = Path("android/app/src/main/res")
           icon_src = Path("assets/icon-only.png")
 
+          # Update app_name in strings.xml
           strings_xml = res_dir / "values" / "strings.xml"
           if strings_xml.exists():
               txt = strings_xml.read_text(encoding="utf-8")
+              import re
               txt = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">宝宝喂养记录</string>', txt)
               txt = re.sub(r'<string name="title_activity_main">.*?</string>', '<string name="title_activity_main">宝宝喂养记录</string>', txt)
               strings_xml.write_text(txt, encoding="utf-8")
 
+          # Generate mipmap icons using Pillow if available, else copy directly
           if icon_src.exists():
               try:
                   from PIL import Image
@@ -68,6 +71,7 @@ jobs:
                       resized = img.resize((sz, sz), Image.LANCZOS)
                       resized.save(d / "ic_launcher.png")
                       resized.save(d / "ic_launcher_round.png")
+                  # Remove adaptive icon XMLs so mipmap pngs are used cleanly without cropping
                   for v26 in ["mipmap-anydpi-v26/ic_launcher.xml", "mipmap-anydpi-v26/ic_launcher_round.xml"]:
                       p = res_dir / v26
                       if p.exists():
