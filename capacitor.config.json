@@ -1,6 +1,6 @@
 {
   "appId": "com.tuantuan.feeding",
-  "appName": "宝宝喂养记录",
+  "appName": "Feedly Baby",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
