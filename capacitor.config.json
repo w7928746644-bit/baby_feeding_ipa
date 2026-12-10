@@ -13,8 +13,8 @@
   },
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#007AFF",
-      "sound": "default"
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#007AFF"
     }
   }
 }
