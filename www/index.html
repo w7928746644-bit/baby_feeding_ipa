@@ -1066,6 +1066,22 @@
       </div>
     </div>
 
+    <!-- 6.5 家庭身份切换二次确认弹窗 -->
+    <div id="modal-role-confirm" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-center justify-center p-6">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-[320px] rounded-3xl p-5 text-center space-y-4 shadow-2xl">
+        <div id="role-confirm-icon" class="w-12 h-12 rounded-full bg-blue-500/15 text-ios-blue mx-auto flex items-center justify-center text-2xl">👨‍👩‍👧</div>
+        <div>
+          <h3 class="text-base font-bold">确认切换操作身份？</h3>
+          <p id="role-confirm-desc" class="text-xs text-zinc-500 mt-1">切换后仅变更后续打卡的操作人标记，所有记录与自定义按钮多端互通。</p>
+        </div>
+        <div id="role-confirm-options" class="flex flex-wrap justify-center gap-1.5"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-close="modal-role-confirm" class="modal-close-btn ios-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold">取消</button>
+          <button id="btn-confirm-role-switch" type="button" class="ios-btn py-2.5 rounded-xl bg-ios-blue text-white text-xs font-bold">确认切换</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 7. 增强：喂养定时通知推送 & 手机闹钟设置弹窗 -->
     <div id="modal-reminder-sheet" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white dark:bg-[#1C1C1E] w-full sm:w-[390px] max-h-[88dvh] overflow-y-auto no-scrollbar rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
@@ -1741,6 +1757,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           theme: 'system',
           authorRole: 'mom',
           customRoles: [],
+          deletedConfigIds: [],
           familyCode: DEFAULT_FAMILY_CODE,
           customSupabaseUrl: '',
           customSupabaseKey: '',
@@ -2575,6 +2592,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           updatedBy: state.settings.authorRole || 'mom',
           customButtons: state.settings.customButtons || [],
           customRoles: state.settings.customRoles || [],
+          deletedConfigIds: state.settings.deletedConfigIds || [],
+          babyBirthday: state.settings.babyBirthday || '',
+          babyGender: state.settings.babyGender || 'boy',
           customButtonsInitialized: Boolean(state.settings.customButtonsInitialized),
           buttonReminders: state.settings.buttonReminders || {},
           fixedAlarms: state.settings.fixedAlarms || [],
@@ -2680,38 +2700,66 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             }
           });
 
-          // 同步爸妈互通的按钮与闹钟配置
+          // 同步爸妈与家庭成员互通的按钮、身份与闹钟配置（按 ID 并集合并，避免互相覆盖）
           let configUpdatedFromCloud = false;
           const localCfgTs = Number(state.settings.configUpdatedAt || 0);
-          if (cloudConfig && Number(cloudConfig.updatedAt || 0) > localCfgTs) {
-            if (Array.isArray(cloudConfig.customButtons)) {
-              state.settings.customButtons = cloudConfig.customButtons;
+          if (cloudConfig) {
+            const delSet = new Set([
+              ...(Array.isArray(state.settings.deletedConfigIds) ? state.settings.deletedConfigIds : []),
+              ...(Array.isArray(cloudConfig.deletedConfigIds) ? cloudConfig.deletedConfigIds : [])
+            ]);
+            state.settings.deletedConfigIds = Array.from(delSet);
+
+            const mergeById = (localArr, cloudArr, cloudNewer) => {
+              const map = new Map();
+              const first = cloudNewer ? (localArr || []) : (cloudArr || []);
+              const second = cloudNewer ? (cloudArr || []) : (localArr || []);
+              first.forEach(it => { if (it && it.id && !delSet.has(it.id)) map.set(it.id, it); });
+              second.forEach(it => { if (it && it.id && !delSet.has(it.id)) map.set(it.id, it); });
+              return Array.from(map.values());
+            };
+
+            const cloudNewer = Number(cloudConfig.updatedAt || 0) > localCfgTs;
+            const prevBtnJson = JSON.stringify(state.settings.customButtons || []);
+            const prevRoleJson = JSON.stringify(state.settings.customRoles || []);
+
+            state.settings.customButtons = mergeById(state.settings.customButtons, cloudConfig.customButtons, cloudNewer);
+            if (state.settings.customButtons.length > 0 || cloudConfig.customButtonsInitialized) {
               state.settings.customButtonsInitialized = true;
             }
-            if (Array.isArray(cloudConfig.customRoles)) {
-              state.settings.customRoles = cloudConfig.customRoles;
+            state.settings.customRoles = mergeById(state.settings.customRoles, cloudConfig.customRoles, cloudNewer);
+
+            if (JSON.stringify(state.settings.customButtons) !== prevBtnJson || JSON.stringify(state.settings.customRoles) !== prevRoleJson) {
+              configUpdatedFromCloud = true;
             }
-            if (cloudConfig.buttonReminders && typeof cloudConfig.buttonReminders === 'object') {
-              state.settings.buttonReminders = { ...state.settings.buttonReminders, ...cloudConfig.buttonReminders };
+
+            if (cloudNewer) {
+              if (cloudConfig.babyBirthday && !state.settings.babyBirthday) state.settings.babyBirthday = cloudConfig.babyBirthday;
+              if (cloudConfig.babyGender) state.settings.babyGender = cloudConfig.babyGender;
+              if (cloudConfig.buttonReminders && typeof cloudConfig.buttonReminders === 'object') {
+                state.settings.buttonReminders = { ...state.settings.buttonReminders, ...cloudConfig.buttonReminders };
+              }
+              if (Array.isArray(cloudConfig.fixedAlarms)) {
+                state.settings.fixedAlarms = cloudConfig.fixedAlarms;
+              }
+              if (typeof cloudConfig.reminderEnabled === 'boolean') {
+                state.settings.reminderEnabled = cloudConfig.reminderEnabled;
+              }
+              if (cloudConfig.reminderIntervalMin) {
+                state.settings.reminderIntervalMin = Number(cloudConfig.reminderIntervalMin);
+              }
+              if (typeof cloudConfig.autoSetAlarmOnLog === 'boolean') {
+                state.settings.autoSetAlarmOnLog = cloudConfig.autoSetAlarmOnLog;
+              }
+              if (cloudConfig.nextAlarmOverrides && typeof cloudConfig.nextAlarmOverrides === 'object') {
+                state.settings.nextAlarmOverrides = cloudConfig.nextAlarmOverrides;
+              }
+              state.settings.configUpdatedAt = Number(cloudConfig.updatedAt);
+              configUpdatedFromCloud = true;
+            } else if (localCfgTs > Number(cloudConfig.updatedAt || 0)) {
+              await pushFamilyConfigToCloud();
             }
-            if (Array.isArray(cloudConfig.fixedAlarms)) {
-              state.settings.fixedAlarms = cloudConfig.fixedAlarms;
-            }
-            if (typeof cloudConfig.reminderEnabled === 'boolean') {
-              state.settings.reminderEnabled = cloudConfig.reminderEnabled;
-            }
-            if (cloudConfig.reminderIntervalMin) {
-              state.settings.reminderIntervalMin = Number(cloudConfig.reminderIntervalMin);
-            }
-            if (typeof cloudConfig.autoSetAlarmOnLog === 'boolean') {
-              state.settings.autoSetAlarmOnLog = cloudConfig.autoSetAlarmOnLog;
-            }
-            if (cloudConfig.nextAlarmOverrides && typeof cloudConfig.nextAlarmOverrides === 'object') {
-              state.settings.nextAlarmOverrides = cloudConfig.nextAlarmOverrides;
-            }
-            state.settings.configUpdatedAt = Number(cloudConfig.updatedAt);
-            configUpdatedFromCloud = true;
-          } else if (!cloudConfig || localCfgTs > Number(cloudConfig.updatedAt || 0)) {
+          } else {
             if (!state.settings.configUpdatedAt) state.settings.configUpdatedAt = Date.now();
             await pushFamilyConfigToCloud();
           }
@@ -4442,14 +4490,52 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         });
 
         // 2. 顶部身份切换胶囊 & 同步状态胶囊 & 主题切换
-        document.getElementById('role-toggle-btn').addEventListener('click', () => {
+        let pendingSwitchRoleId = null;
+        function renderRoleConfirmModal() {
+          const cur = getRoleInfo(state.settings.authorRole);
+          const target = getRoleInfo(pendingSwitchRoleId || state.settings.authorRole);
+          document.getElementById('role-confirm-icon').textContent = target.icon;
+          document.getElementById('role-confirm-desc').textContent = `当前身份「${cur.icon} ${cur.name}」→ 确认切换为「${target.icon} ${target.name}」？（不同身份数据与自定义按钮完全互通）`;
+          const optsEl = document.getElementById('role-confirm-options');
+          if (optsEl) {
+            optsEl.innerHTML = getAllRoles().map(r => {
+              const sel = r.id === target.id;
+              return `<button type="button" data-pick-role="${escapeHtml(r.id)}" class="pick-role-confirm-btn ios-btn px-3 py-1.5 rounded-xl text-xs font-bold ${sel ? r.activeClass : 'bg-[#F2F2F7] dark:bg-[#2C2C2E] text-zinc-700 dark:text-zinc-200'}">${escapeHtml(r.icon)} ${escapeHtml(r.name)}</button>`;
+            }).join('');
+          }
+        }
+        function openRoleConfirmModal(targetRoleId = null) {
           const allRoles = getAllRoles();
-          const idx = allRoles.findIndex(r => r.id === state.settings.authorRole);
-          const next = allRoles[(idx + 1) % allRoles.length];
-          state.settings.authorRole = next.id;
-          saveLocalState();
-          applyRoleAndBabyUI();
-          showToast(`已切换操作人：${next.icon} ${next.name}`, next.icon);
+          if (targetRoleId) {
+            pendingSwitchRoleId = targetRoleId;
+          } else {
+            const idx = allRoles.findIndex(r => r.id === state.settings.authorRole);
+            pendingSwitchRoleId = allRoles[(idx + 1) % allRoles.length].id;
+          }
+          renderRoleConfirmModal();
+          document.getElementById('modal-role-confirm').classList.remove('hidden');
+        }
+
+        document.getElementById('role-confirm-options').addEventListener('click', (e) => {
+          const btn = e.target.closest('.pick-role-confirm-btn');
+          if (!btn) return;
+          pendingSwitchRoleId = btn.getAttribute('data-pick-role');
+          renderRoleConfirmModal();
+        });
+
+        document.getElementById('btn-confirm-role-switch').addEventListener('click', () => {
+          if (pendingSwitchRoleId && pendingSwitchRoleId !== state.settings.authorRole) {
+            state.settings.authorRole = pendingSwitchRoleId;
+            saveLocalState();
+            applyRoleAndBabyUI();
+            const info = getRoleInfo(pendingSwitchRoleId);
+            showToast(`已确认切换操作人：${info.icon} ${info.name}`, info.icon);
+          }
+          document.getElementById('modal-role-confirm').classList.add('hidden');
+        });
+
+        document.getElementById('role-toggle-btn').addEventListener('click', () => {
+          openRoleConfirmModal();
         });
 
         document.getElementById('header-sync-pill').addEventListener('click', () => {
@@ -5369,6 +5455,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             e.stopPropagation();
             const rid = delBtn.getAttribute('data-del-role');
             state.settings.customRoles = (state.settings.customRoles || []).filter(r => r.id !== rid);
+            if (!Array.isArray(state.settings.deletedConfigIds)) state.settings.deletedConfigIds = [];
+            if (!state.settings.deletedConfigIds.includes(rid)) state.settings.deletedConfigIds.push(rid);
             if (state.settings.authorRole === rid) state.settings.authorRole = 'mom';
             markFamilyConfigDirtyAndSync();
             applyRoleAndBabyUI();
@@ -5378,11 +5466,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           const selBtn = e.target.closest('.select-role-btn');
           if (!selBtn) return;
           const rid = selBtn.getAttribute('data-select-role');
-          state.settings.authorRole = rid;
-          saveLocalState();
-          applyRoleAndBabyUI();
-          const info = getRoleInfo(rid);
-          showToast(`当前身份设为：${info.icon} ${info.name}`, info.icon);
+          if (rid === state.settings.authorRole) return;
+          openRoleConfirmModal(rid);
         });
 
         document.getElementById('btn-add-custom-role').addEventListener('click', () => {
