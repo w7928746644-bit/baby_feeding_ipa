@@ -49,6 +49,145 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeLeft" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:2 string UIInterfaceOrientationLandscapeRight" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :BGTaskSchedulerPermittedIdentifiers" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers:0 string com.tuantuan.feeding.refresh" "$PLIST"
+
+      - name: Configure iOS Background Cloud Sync
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import textwrap
+          p = Path("ios/App/App/AppDelegate.swift")
+          txt = p.read_text(encoding="utf-8")
+          if "import BackgroundTasks" not in txt:
+              txt = txt.replace("import Capacitor", "import Capacitor\nimport BackgroundTasks\nimport UserNotifications", 1)
+          if "registerFeedlyBgRefresh()" not in txt:
+              txt = txt.replace(
+                  "return true",
+                  "registerFeedlyBgRefresh()\n        return true",
+                  1
+              )
+          if "scheduleFeedlyBgRefresh()" not in txt:
+              txt = txt.replace(
+                  "func applicationDidEnterBackground(_ application: UIApplication) {",
+                  "func applicationDidEnterBackground(_ application: UIApplication) {\n        scheduleFeedlyBgRefresh()",
+                  1
+              )
+          if "extension AppDelegate" not in txt:
+              txt += textwrap.dedent('''
+          extension AppDelegate {
+              private static let bgRefreshId = "com.tuantuan.feeding.refresh"
+
+              func registerFeedlyBgRefresh() {
+                  if #available(iOS 13.0, *) {
+                      BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.bgRefreshId, using: nil) { task in
+                          guard let refreshTask = task as? BGAppRefreshTask else {
+                              task.setTaskCompleted(success: false)
+                              return
+                          }
+                          self.handleFeedlyBgRefresh(task: refreshTask)
+                      }
+                  }
+              }
+
+              func scheduleFeedlyBgRefresh() {
+                  if #available(iOS 13.0, *) {
+                      let request = BGAppRefreshTaskRequest(identifier: Self.bgRefreshId)
+                      request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+                      try? BGTaskScheduler.shared.submit(request)
+                  }
+              }
+
+              @available(iOS 13.0, *)
+              func handleFeedlyBgRefresh(task: BGAppRefreshTask) {
+                  scheduleFeedlyBgRefresh()
+                  guard let raw = UserDefaults.standard.string(forKey: "CapacitorStorage.feedly_bg_sync_config"),
+                        let data = raw.data(using: .utf8),
+                        let cfg = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                        let baseUrl = cfg["supabaseUrl"] as? String, !baseUrl.isEmpty,
+                        let anonKey = cfg["supabaseAnonKey"] as? String, !anonKey.isEmpty,
+                        let familyCode = cfg["familyCode"] as? String, !familyCode.isEmpty else {
+                      task.setTaskCompleted(success: true)
+                      return
+                  }
+
+                  let encodedCode = familyCode.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? familyCode
+                  guard let url = URL(string: "\(baseUrl)/rest/v1/baby_records?family_code=eq.\(encodedCode)&select=id,payload&order=updated_at.desc&limit=100") else {
+                      task.setTaskCompleted(success: false)
+                      return
+                  }
+
+                  var req = URLRequest(url: url)
+                  req.httpMethod = "GET"
+                  req.timeoutInterval = 15
+                  req.setValue(anonKey, forHTTPHeaderField: "apikey")
+                  req.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+
+                  let dataTask = URLSession.shared.dataTask(with: req) { respData, _, err in
+                      guard err == nil, let respData = respData,
+                            let rows = try? JSONSerialization.jsonObject(with: respData) as? [[String: Any]] else {
+                          task.setTaskCompleted(success: false)
+                          return
+                      }
+
+                      let prevLastFeedTs = (cfg["lastFeedTs"] as? NSNumber)?.doubleValue ?? 0
+                      var latestFeedTs: Double = prevLastFeedTs
+                      for row in rows {
+                          guard let payload = row["payload"] as? [String: Any],
+                                let rType = payload["type"] as? String,
+                                (rType == "breast" || rType == "formula"),
+                                let ts = (payload["timestamp"] as? NSNumber)?.doubleValue else { continue }
+                          if ts > latestFeedTs {
+                              latestFeedTs = ts
+                          }
+                      }
+
+                      if latestFeedTs > prevLastFeedTs {
+                          let center = UNUserNotificationCenter.current()
+                          center.removeAllPendingNotificationRequests()
+                          center.removeAllDeliveredNotifications()
+
+                          let enabled = (cfg["reminderEnabled"] as? Bool) ?? false
+                          let intervalMin = (cfg["reminderIntervalMin"] as? NSNumber)?.doubleValue ?? 180
+                          let customBody = (cfg["feedNotifText"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                          if enabled {
+                              let targetMs = latestFeedTs + intervalMin * 60000.0
+                              let nowMs = Date().timeIntervalSince1970 * 1000.0
+                              let primaryBody = customBody.isEmpty ? "宝宝喂奶时间到啦，请准备喂奶并打卡记录。" : customBody
+                              for i in 0..<10 {
+                                  let fireDelaySec = (targetMs + Double(i) * 5000.0 - nowMs) / 1000.0
+                                  if fireDelaySec <= 1 { continue }
+                                  let content = UNMutableNotificationContent()
+                                  content.title = "🍼 喂奶提醒"
+                                  content.body = i == 0 ? primaryBody : "\(primaryBody)（第\(i + 1)/10次提醒）"
+                                  content.sound = .default
+                                  let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireDelaySec, repeats: false)
+                                  let req = UNNotificationRequest(identifier: "feedly-bg-feed-\(i)", content: content, trigger: trigger)
+                                  center.add(req, withCompletionHandler: nil)
+                              }
+                          }
+
+                          var updatedCfg = cfg
+                          updatedCfg["lastFeedTs"] = latestFeedTs
+                          if let updatedData = try? JSONSerialization.data(withJSONObject: updatedCfg),
+                             let updatedStr = String(data: updatedData, encoding: .utf8) {
+                              UserDefaults.standard.set(updatedStr, forKey: "CapacitorStorage.feedly_bg_sync_config")
+                          }
+                      }
+                      task.setTaskCompleted(success: true)
+                  }
+
+                  task.expirationHandler = {
+                      dataTask.cancel()
+                      task.setTaskCompleted(success: false)
+                  }
+                  dataTask.resume()
+              }
+          }
+          ''')
+          p.write_text(txt, encoding="utf-8")
+          PYEOF
 
       - name: Build unsigned iOS App
         run: |
