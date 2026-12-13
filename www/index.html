@@ -2105,6 +2105,26 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return (Math.abs(h) % 80000) + 10000;
       }
 
+            async function saveNativeBgSyncConfig() {
+        try {
+          const prefs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+          if (!prefs || typeof prefs.set !== 'function') return;
+          const feeds = (state.records || [])
+            .filter(r => r.type === 'breast' || r.type === 'formula')
+            .sort((a, b) => b.timestamp - a.timestamp);
+          const cfg = {
+            supabaseUrl: getSupabaseUrl(),
+            supabaseAnonKey: getSupabaseAnonKey(),
+            familyCode: state.settings.familyCode || DEFAULT_FAMILY_CODE,
+            reminderEnabled: Boolean(state.settings.reminderEnabled),
+            reminderIntervalMin: Number(state.settings.reminderIntervalMin || 180),
+            feedNotifText: (state.settings.feedNotifText || '').trim(),
+            lastFeedTs: feeds.length ? Number(feeds[0].timestamp || 0) : 0
+          };
+          await prefs.set({ key: 'feedly_bg_sync_config', value: JSON.stringify(cfg) });
+        } catch (e) {}
+      }
+
       let lastScheduledDigest = '';
       async function syncNativeLocalNotifications(force = false) {
         const LN = getNativeLocalNotificationsPlugin();
@@ -2199,6 +2219,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           const pending = await LN.getPending();
           if (pending && Array.isArray(pending.notifications) && pending.notifications.length > 0) {
             await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
+          }
+          if (force && typeof LN.removeAllDeliveredNotifications === 'function') {
+            try { await LN.removeAllDeliveredNotifications(); } catch (err) {}
           }
           if (notificationsToSchedule.length > 0) {
             await LN.schedule({ notifications: notificationsToSchedule });
@@ -2630,6 +2653,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(state.records));
           localStorage.setItem(STORAGE_DELETED_IDS_KEY, JSON.stringify(Array.from(state.deletedIds)));
           localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(state.settings));
+          saveNativeBgSyncConfig();
         } catch (e) {
           showToast('本机存储空间受限，请及时导出 JSON 备份', '⚠️');
         }
@@ -3049,14 +3073,37 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           }
 
           const localMap = new Map(state.records.map(r => [r.id, r]));
+          const prevLatestFeedTs = state.records
+            .filter(r => r.type === 'breast' || r.type === 'formula')
+            .reduce((mx, r) => Math.max(mx, Number(r.timestamp || 0)), 0);
           let hasNewFromCloud = false;
+          let hasNewFeedFromCloud = false;
+          const syncedCustomIds = new Set();
 
           cloudMap.forEach((cloudRec, id) => {
             if (!localMap.has(id)) {
               state.records.push({ ...cloudRec, _synced: true });
               hasNewFromCloud = true;
+              if ((cloudRec.type === 'breast' || cloudRec.type === 'formula') && Number(cloudRec.timestamp || 0) > prevLatestFeedTs) {
+                hasNewFeedFromCloud = true;
+              }
+              if (cloudRec.type === 'custom' && cloudRec.customId) {
+                syncedCustomIds.add(cloudRec.customId);
+              }
             }
           });
+
+          if (hasNewFeedFromCloud) {
+            stopNotifBurst();
+            state.snoozeUntilTs = null;
+            state.alarmTriggeredForTs = null;
+            if (state.settings.nextAlarmOverrides && state.settings.nextAlarmOverrides.feed) {
+              delete state.settings.nextAlarmOverrides.feed;
+            }
+          }
+          if (syncedCustomIds.size > 0 && state.settings.nextAlarmOverrides) {
+            syncedCustomIds.forEach(cid => { delete state.settings.nextAlarmOverrides[cid]; });
+          }
 
           for (const localRec of state.records) {
             if (!cloudMap.has(localRec.id) || localRec._synced !== true) {
@@ -3068,10 +3115,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           saveLocalState();
           if (hasNewFromCloud || configUpdatedFromCloud) {
             renderAll();
+            checkFeedingReminderTick();
             checkCustomAndFixedAlarmsTick();
-            syncNativeLocalNotifications(true);
+            await syncNativeLocalNotifications(true);
             if (!isManual) {
-              showToast(configUpdatedFromCloud ? '已同步家庭按钮与闹钟配置 👨‍👩‍👧' : '已同步家庭新记录 👨‍👩‍👧', '☁️');
+              if (hasNewFeedFromCloud) {
+                showToast('对方已完成喂奶，已取消旧提醒并重设下次计时 🍼', '☁️');
+              } else {
+                showToast(configUpdatedFromCloud ? '已同步家庭按钮与闹钟配置 👨‍👩‍👧' : '已同步家庭新记录 👨‍👩‍👧', '☁️');
+              }
             }
           }
 
@@ -6453,13 +6505,26 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           }
         }, 3000);
 
-        // 手机切回前台时立即同步与检查提醒
+        // 手机切回前台 / 解锁 / 打开 App 时立即同步并取消过期提醒
+        const triggerResumeSync = () => {
+          updateLastFeedBanner();
+          syncWithFamilyCloud(false);
+        };
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            updateLastFeedBanner();
-            syncWithFamilyCloud(false);
-          }
+          if (document.visibilityState === 'visible') triggerResumeSync();
+          else saveNativeBgSyncConfig();
         });
+        window.addEventListener('focus', triggerResumeSync);
+        window.addEventListener('pageshow', triggerResumeSync);
+        try {
+          const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+          if (capApp && typeof capApp.addListener === 'function') {
+            capApp.addListener('appStateChange', ({ isActive }) => {
+              if (isActive) triggerResumeSync();
+              else saveNativeBgSyncConfig();
+            });
+          }
+        } catch (e) {}
 
         window.addEventListener('resize', () => {
           if (state.activeTab === 'growth') renderGrowthAndReportView();
