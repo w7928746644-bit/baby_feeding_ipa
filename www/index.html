@@ -2842,6 +2842,37 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       // 从云端删除单条记录
+      async function pushRecordsBatchToCloud(records) {
+        if (!isCloudConfigured() || !records || records.length === 0) return true;
+        const url = `${getSupabaseUrl()}/rest/v1/baby_records?on_conflict=id`;
+        const nowIso = new Date().toISOString();
+        const rows = records.map(record => {
+          const cleanPayload = { ...record };
+          delete cleanPayload._synced;
+          return {
+            id: record.id,
+            family_code: state.settings.familyCode,
+            payload: cleanPayload,
+            updated_at: nowIso
+          };
+        });
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+            body: JSON.stringify(rows)
+          });
+          if (res.ok) {
+            records.forEach(r => { r._synced = true; });
+            state.lastSyncAt = Date.now();
+            saveLocalState();
+            updateSyncStatusUI('connected');
+            return true;
+          }
+        } catch (err) {}
+        return false;
+      }
+
       async function deleteRecordFromCloud(recordId) {
         if (!isCloudConfigured()) return false;
         const code = encodeURIComponent(state.settings.familyCode);
@@ -2921,8 +2952,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         pushFamilyConfigToCloud();
       }
 
-      // 双向智能增量同步
+      // 双向极速增量同步（先拉取增量立即渲染今日流水，再批量后台补传）
       let isSyncRunning = false;
+      let lastCloudUpdatedAt = '';
+      let lastSyncFamilyCode = '';
+      let syncPollCount = 0;
       async function syncWithFamilyCloud(isManual = false) {
         if (!isCloudConfigured()) {
           updateSyncStatusUI('unconfigured');
@@ -2944,12 +2978,23 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         isSyncRunning = true;
         if (isManual) updateSyncStatusUI('syncing', '同步中...');
 
-        const code = encodeURIComponent(state.settings.familyCode);
-        const url = `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload&order=updated_at.desc&limit=500`;
+        const curFamilyCode = state.settings.familyCode || DEFAULT_FAMILY_CODE;
+        if (curFamilyCode !== lastSyncFamilyCode) {
+          lastCloudUpdatedAt = '';
+          syncPollCount = 0;
+          lastSyncFamilyCode = curFamilyCode;
+        }
+        syncPollCount++;
+        const isFullSync = isManual || !lastCloudUpdatedAt || (syncPollCount % 15 === 1);
+
+        const code = encodeURIComponent(curFamilyCode);
+        const url = isFullSync
+          ? `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&order=updated_at.desc&limit=500`
+          : `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&updated_at=gt.${encodeURIComponent(lastCloudUpdatedAt)}&order=updated_at.asc&limit=100`;
 
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 10000);
+          const timer = setTimeout(() => controller.abort(), 8000);
           const res = await fetch(url, {
             method: 'GET',
             headers: getSupabaseHeaders(),
@@ -2967,13 +3012,17 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           }
           const rows = await res.json();
 
-          for (const delId of Array.from(state.deletedIds)) {
-            await deleteRecordFromCloud(delId);
+          if (state.deletedIds.size > 0) {
+            await Promise.all(Array.from(state.deletedIds).map(delId => deleteRecordFromCloud(delId)));
           }
 
           const cloudMap = new Map();
           let cloudConfig = null;
+          let maxRowUpdatedAt = lastCloudUpdatedAt;
           rows.forEach(row => {
+            if (row && row.updated_at && (!maxRowUpdatedAt || row.updated_at > maxRowUpdatedAt)) {
+              maxRowUpdatedAt = row.updated_at;
+            }
             if (!row || !row.payload || !row.payload.id) return;
             if (row.payload.type === 'family_config') {
               if (!cloudConfig || (row.payload.updatedAt || 0) > (cloudConfig.updatedAt || 0)) {
@@ -2985,6 +3034,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               cloudMap.set(row.payload.id, row.payload);
             }
           });
+          if (maxRowUpdatedAt) lastCloudUpdatedAt = maxRowUpdatedAt;
 
           // 同步爸妈与家庭成员互通的按钮、身份与闹钟配置（按 ID 并集合并，避免互相覆盖）
           let configUpdatedFromCloud = false;
@@ -3065,14 +3115,14 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               state.settings.configUpdatedAt = Number(cloudConfig.updatedAt);
               configUpdatedFromCloud = true;
             } else if (localCfgTs > Number(cloudConfig.updatedAt || 0)) {
-              await pushFamilyConfigToCloud();
+              pushFamilyConfigToCloud();
             }
-          } else {
+          } else if (isFullSync) {
             if (!state.settings.configUpdatedAt) state.settings.configUpdatedAt = Date.now();
-            await pushFamilyConfigToCloud();
+            pushFamilyConfigToCloud();
           }
 
-          const localMap = new Map(state.records.map(r => [r.id, r]));
+          const localIdxMap = new Map(state.records.map((r, idx) => [r.id, idx]));
           const prevLatestFeedTs = state.records
             .filter(r => r.type === 'breast' || r.type === 'formula')
             .reduce((mx, r) => Math.max(mx, Number(r.timestamp || 0)), 0);
@@ -3081,7 +3131,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           const syncedCustomIds = new Set();
 
           cloudMap.forEach((cloudRec, id) => {
-            if (!localMap.has(id)) {
+            const existIdx = localIdxMap.get(id);
+            if (existIdx === undefined) {
               state.records.push({ ...cloudRec, _synced: true });
               hasNewFromCloud = true;
               if ((cloudRec.type === 'breast' || cloudRec.type === 'formula') && Number(cloudRec.timestamp || 0) > prevLatestFeedTs) {
@@ -3089,6 +3140,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               }
               if (cloudRec.type === 'custom' && cloudRec.customId) {
                 syncedCustomIds.add(cloudRec.customId);
+              }
+            } else if (!isFullSync) {
+              const localClean = { ...state.records[existIdx] };
+              delete localClean._synced;
+              if (JSON.stringify(localClean) !== JSON.stringify(cloudRec)) {
+                state.records[existIdx] = { ...cloudRec, _synced: true };
+                hasNewFromCloud = true;
               }
             }
           });
@@ -3105,19 +3163,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             syncedCustomIds.forEach(cid => { delete state.settings.nextAlarmOverrides[cid]; });
           }
 
-          for (const localRec of state.records) {
-            if (!cloudMap.has(localRec.id) || localRec._synced !== true) {
-              await pushRecordToCloud(localRec);
-            }
-          }
-
           state.lastSyncAt = Date.now();
-          saveLocalState();
           if (hasNewFromCloud || configUpdatedFromCloud) {
+            saveLocalState();
             renderAll();
             checkFeedingReminderTick();
             checkCustomAndFixedAlarmsTick();
-            await syncNativeLocalNotifications(true);
+            syncNativeLocalNotifications(true);
             if (!isManual) {
               if (hasNewFeedFromCloud) {
                 showToast('对方已完成喂奶，已取消旧提醒并重设下次计时 🍼', '☁️');
@@ -3125,6 +3177,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                 showToast(configUpdatedFromCloud ? '已同步家庭按钮与闹钟配置 👨‍👩‍👧' : '已同步家庭新记录 👨‍👩‍👧', '☁️');
               }
             }
+          }
+
+          const toPush = isFullSync
+            ? state.records.filter(r => !cloudMap.has(r.id) || r._synced !== true)
+            : state.records.filter(r => r._synced !== true);
+          if (toPush.length > 0) {
+            await pushRecordsBatchToCloud(toPush);
           }
 
           updateSyncStatusUI('connected');
@@ -6497,13 +6556,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         // 首屏立即静默拉取并同步家庭云数据
         syncWithFamilyCloud(false);
 
-        // 每 3 秒轻量级增量轮询 + 刷新距离上次喂奶时间与定时推送检测
+        // 每 1.5 秒极速增量轮询 + 刷新距离上次喂奶时间与定时推送检测
         setInterval(() => {
           updateLastFeedBanner();
           if (document.visibilityState === 'visible') {
             syncWithFamilyCloud(false);
           }
-        }, 3000);
+        }, 1500);
 
         // 手机切回前台 / 解锁 / 打开 App 时立即同步并取消过期提醒
         const triggerResumeSync = () => {
