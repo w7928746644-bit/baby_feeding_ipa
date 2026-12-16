@@ -2738,13 +2738,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         };
       }
 
-      function getSupabaseHeaders(extra = {}) {
+      function getSupabaseHeaders(extra = {}, includeContentType = true) {
         const key = getSupabaseAnonKey();
         const headers = {
           'apikey': key,
-          'Content-Type': 'application/json',
           ...extra
         };
+        if (includeContentType && !headers['Content-Type']) {
+          headers['Content-Type'] = 'application/json';
+        }
         if (key.startsWith('eyJ')) {
           headers['Authorization'] = `Bearer ${key}`;
         }
@@ -2954,6 +2956,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       // 双向极速增量同步（先拉取增量立即渲染今日流水，再批量后台补传）
       let isSyncRunning = false;
+      let pendingManualSync = false;
       let lastCloudUpdatedAt = '';
       let lastSyncFamilyCode = '';
       let syncPollCount = 0;
@@ -2974,7 +2977,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           if (isManual) showToast('URL 与密钥不是同一个项目，请看下方错误提示', '⚠️');
           return;
         }
-        if (isSyncRunning) return;
+        if (isSyncRunning) {
+          if (isManual) pendingManualSync = true;
+          return;
+        }
         isSyncRunning = true;
         if (isManual) updateSyncStatusUI('syncing', '同步中...');
 
@@ -2985,7 +2991,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           lastSyncFamilyCode = curFamilyCode;
         }
         syncPollCount++;
-        const isFullSync = isManual || !lastCloudUpdatedAt || (syncPollCount % 15 === 1);
+        const isFullSync = isManual || !lastCloudUpdatedAt || (syncPollCount % 60 === 1);
 
         const code = encodeURIComponent(curFamilyCode);
         const url = isFullSync
@@ -2993,13 +2999,25 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           : `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&updated_at=gt.${encodeURIComponent(lastCloudUpdatedAt)}&order=updated_at.asc&limit=100`;
 
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 8000);
-          const res = await fetch(url, {
-            method: 'GET',
-            headers: getSupabaseHeaders(),
-            signal: controller.signal
+          const timeoutMs = isFullSync ? 20000 : 12000;
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          let timer = null;
+          const timeoutPromise = new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              if (controller) {
+                try { controller.abort(); } catch (e) {}
+              }
+              const err = new Error('Timeout');
+              err.name = 'AbortError';
+              reject(err);
+            }, timeoutMs);
           });
+          const fetchOpts = {
+            method: 'GET',
+            headers: getSupabaseHeaders({}, false)
+          };
+          if (controller) fetchOpts.signal = controller.signal;
+          const res = await Promise.race([fetch(url, fetchOpts), timeoutPromise]);
           clearTimeout(timer);
 
           if (!res.ok) {
@@ -3020,7 +3038,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           let cloudConfig = null;
           let maxRowUpdatedAt = lastCloudUpdatedAt;
           rows.forEach(row => {
-            if (row && row.updated_at && (!maxRowUpdatedAt || row.updated_at > maxRowUpdatedAt)) {
+            if (row && row.updated_at && (!maxRowUpdatedAt || Date.parse(row.updated_at) > Date.parse(maxRowUpdatedAt))) {
               maxRowUpdatedAt = row.updated_at;
             }
             if (!row || !row.payload || !row.payload.id) return;
@@ -3212,6 +3230,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           if (isManual) showToast(`${diag.code}，详情见下方提示`, '❌');
         } finally {
           isSyncRunning = false;
+          if (pendingManualSync) {
+            pendingManualSync = false;
+            setTimeout(() => syncWithFamilyCloud(true), 50);
+          }
         }
       }
 
