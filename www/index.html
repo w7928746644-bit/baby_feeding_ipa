@@ -524,10 +524,10 @@
                 <button type="button" data-growth-metric="weight" class="growth-metric-tab ios-btn px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-zinc-700 text-ios-blue shadow-2xs">体重曲线 (kg)</button>
                 <button type="button" data-growth-metric="height" class="growth-metric-tab ios-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-500">身高曲线 (cm)</button>
               </div>
-              <span class="text-[10px] text-zinc-400">WHO 0-24月标准</span>
+              <span id="who-range-label" class="text-[10px] text-zinc-400 tabular-nums">0-12月 · 左右拖动</span>
             </div>
-            <div class="relative w-full h-56 rounded-xl bg-[#F2F2F7]/60 dark:bg-[#2C2C2E]/50 p-1">
-              <canvas id="chart-who-growth" class="w-full h-full"></canvas>
+            <div class="relative w-full h-56 rounded-xl bg-[#F2F2F7]/60 dark:bg-[#2C2C2E]/50 p-1 select-none" style="touch-action: pan-y;">
+              <canvas id="chart-who-growth" class="w-full h-full" style="touch-action: pan-y;"></canvas>
             </div>
             <div class="flex items-center justify-center gap-4 mt-2 text-[10px] text-zinc-500">
               <span class="flex items-center gap-1"><i class="inline-block w-2.5 h-0.5 bg-zinc-400"></i> P3 / P97 边界</span>
@@ -542,13 +542,16 @@
 
         <!-- 图表一：近7天每日奶粉奶量与母乳总时长双轴组合图 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-base font-bold">📈 近 7 天喂养量趋势</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/12 text-ios-orange font-semibold">奶粉 + 母乳</span>
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <h2 id="trend-feed-title" class="text-base font-bold truncate">📈 近 7 天喂养量趋势</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/12 text-ios-orange font-semibold shrink-0">奶粉 + 母乳</span>
           </div>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">点击任意日期柱体查看当天详细喂养数据</p>
-          <div class="relative w-full h-52">
-            <canvas id="chart-feeding" class="w-full h-full"></canvas>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">按住图表左右拖动 · 点击查看当天详情</p>
+            <button type="button" data-trend-shift="reset" class="trend-nav-btn trend-reset-btn hidden ios-btn px-2.5 py-0.5 rounded-full bg-ios-blue/12 text-ios-blue text-[10px] font-bold shrink-0">回到今天</button>
+          </div>
+          <div class="relative w-full h-52 select-none" style="touch-action: pan-y;">
+            <canvas id="chart-feeding" class="w-full h-full" style="touch-action: pan-y;"></canvas>
           </div>
           <div id="trend-selected-feed-info" class="mt-3 p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-between text-xs">
             <span class="font-medium text-zinc-600 dark:text-zinc-300">今日喂养汇总</span>
@@ -558,13 +561,16 @@
 
         <!-- 图表二：近7天每日排泄与换尿布趋势图 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-base font-bold">💧🩲 近 7 天排泄与换尿布趋势</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-teal-500/12 text-ios-teal font-semibold">大小便 & 换尿布</span>
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <h2 id="trend-diaper-title" class="text-base font-bold truncate">💧🩲 近 7 天排泄与换尿布趋势</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-teal-500/12 text-ios-teal font-semibold shrink-0">大小便 & 换尿布</span>
           </div>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">观察宝宝每日排泄与尿布更换规律</p>
-          <div class="relative w-full h-52">
-            <canvas id="chart-diaper" class="w-full h-full"></canvas>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">按住图表左右拖动 · 与上方同步滚动</p>
+            <button type="button" data-trend-shift="reset" class="trend-nav-btn trend-reset-btn hidden ios-btn px-2.5 py-0.5 rounded-full bg-ios-blue/12 text-ios-blue text-[10px] font-bold shrink-0">回到今天</button>
+          </div>
+          <div class="relative w-full h-52 select-none" style="touch-action: pan-y;">
+            <canvas id="chart-diaper" class="w-full h-full" style="touch-action: pan-y;"></canvas>
           </div>
           <div id="trend-selected-diaper-info" class="mt-3 p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-between text-xs">
             <span class="font-medium text-zinc-600 dark:text-zinc-300">今日排泄汇总</span>
@@ -574,7 +580,7 @@
 
         <!-- 7天日均水平 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">近 7 天日均水平</h3>
+          <h3 id="trend-avg-title" class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">近 7 天日均水平</h3>
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
               <div class="text-[11px] text-zinc-500">日均奶粉</div>
@@ -1473,40 +1479,40 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       const BUTTON_REMINDER_META = {};
 
-      // ==================== WHO 0-24月龄生长标准参考曲线数据 (P3 / P15 / P50 / P85 / P97) ====================
+      // ==================== WHO 0-72月龄（0-6岁）生长标准参考曲线数据 (P3 / P15 / P50 / P85 / P97) ====================
       const WHO_STANDARDS = {
         boy: {
-          months: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 24],
+          months: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72],
           weight: {
-            p3:  [2.5, 3.4, 4.3, 5.0, 5.6, 6.0, 6.4, 6.9, 7.4, 7.7, 8.3, 8.8, 9.7],
-            p15: [2.9, 3.9, 4.9, 5.7, 6.2, 6.7, 7.1, 7.7, 8.2, 8.6, 9.2, 9.8, 10.8],
-            p50: [3.3, 4.5, 5.6, 6.4, 7.0, 7.5, 7.9, 8.6, 9.2, 9.6, 10.3, 10.9, 12.2],
-            p85: [3.9, 5.1, 6.3, 7.2, 7.8, 8.4, 8.8, 9.6, 10.2, 10.8, 11.5, 12.2, 13.6],
-            p97: [4.4, 5.8, 7.1, 8.0, 8.7, 9.3, 9.8, 10.7, 11.4, 12.0, 12.8, 13.7, 15.3]
+            p3:  [2.5, 3.4, 4.3, 5.0, 5.6, 6.0, 6.4, 6.9, 7.4, 7.7, 8.3, 8.8, 9.7, 10.5, 11.3, 12.0, 12.7, 13.4, 14.1, 14.8, 15.6],
+            p15: [2.9, 3.9, 4.9, 5.7, 6.2, 6.7, 7.1, 7.7, 8.2, 8.6, 9.2, 9.8, 10.8, 11.8, 12.7, 13.5, 14.3, 15.2, 16.0, 16.8, 17.7],
+            p50: [3.3, 4.5, 5.6, 6.4, 7.0, 7.5, 7.9, 8.6, 9.2, 9.6, 10.3, 10.9, 12.2, 13.3, 14.3, 15.3, 16.3, 17.3, 18.3, 19.4, 20.5],
+            p85: [3.9, 5.1, 6.3, 7.2, 7.8, 8.4, 8.8, 9.6, 10.2, 10.8, 11.5, 12.2, 13.6, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0, 22.3, 23.7],
+            p97: [4.4, 5.8, 7.1, 8.0, 8.7, 9.3, 9.8, 10.7, 11.4, 12.0, 12.8, 13.7, 15.3, 16.9, 18.3, 19.7, 21.2, 22.7, 24.2, 25.8, 27.5]
           },
           height: {
-            p3:  [46.1, 50.8, 54.4, 57.3, 59.7, 61.7, 63.3, 66.2, 68.7, 71.0, 74.1, 76.9, 81.7],
-            p15: [47.9, 52.7, 56.4, 59.4, 61.8, 63.8, 65.5, 68.4, 71.0, 73.4, 76.6, 79.6, 84.8],
-            p50: [49.9, 54.7, 58.4, 61.4, 63.9, 65.9, 67.6, 70.6, 73.3, 75.7, 79.1, 82.3, 87.8],
-            p85: [51.8, 56.7, 60.4, 63.5, 66.0, 68.0, 69.8, 72.8, 75.6, 78.1, 81.7, 85.0, 90.9],
-            p97: [53.7, 58.6, 62.4, 65.5, 68.0, 70.1, 71.9, 75.0, 77.9, 80.5, 84.2, 87.7, 93.9]
+            p3:  [46.1, 50.8, 54.4, 57.3, 59.7, 61.7, 63.3, 66.2, 68.7, 71.0, 74.1, 76.9, 81.7, 85.1, 88.7, 91.9, 94.9, 97.8, 100.7, 103.5, 106.1],
+            p15: [47.9, 52.7, 56.4, 59.4, 61.8, 63.8, 65.5, 68.4, 71.0, 73.4, 76.6, 79.6, 84.8, 88.5, 92.4, 95.8, 99.1, 102.2, 105.3, 108.2, 111.0],
+            p50: [49.9, 54.7, 58.4, 61.4, 63.9, 65.9, 67.6, 70.6, 73.3, 75.7, 79.1, 82.3, 87.8, 91.9, 96.1, 99.9, 103.3, 106.7, 110.0, 113.1, 116.0],
+            p85: [51.8, 56.7, 60.4, 63.5, 66.0, 68.0, 69.8, 72.8, 75.6, 78.1, 81.7, 85.0, 90.9, 95.3, 99.8, 103.8, 107.5, 111.1, 114.6, 117.9, 121.0],
+            p97: [53.7, 58.6, 62.4, 65.5, 68.0, 70.1, 71.9, 75.0, 77.9, 80.5, 84.2, 87.7, 93.9, 98.6, 103.5, 107.7, 111.7, 115.5, 119.2, 122.7, 126.0]
           }
         },
         girl: {
-          months: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 24],
+          months: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72],
           weight: {
-            p3:  [2.4, 3.2, 3.9, 4.5, 5.0, 5.4, 5.7, 6.3, 6.7, 7.0, 7.6, 8.1, 9.0],
-            p15: [2.8, 3.6, 4.5, 5.1, 5.6, 6.0, 6.4, 7.0, 7.5, 7.9, 8.5, 9.1, 10.1],
-            p50: [3.2, 4.2, 5.1, 5.8, 6.4, 6.9, 7.3, 7.9, 8.5, 8.9, 9.6, 10.2, 11.5],
-            p85: [3.7, 4.8, 5.8, 6.6, 7.3, 7.8, 8.2, 9.0, 9.6, 10.1, 10.9, 11.6, 13.0],
-            p97: [4.2, 5.5, 6.6, 7.5, 8.2, 8.8, 9.3, 10.2, 10.9, 11.5, 12.4, 13.2, 14.8]
+            p3:  [2.4, 3.2, 3.9, 4.5, 5.0, 5.4, 5.7, 6.3, 6.7, 7.0, 7.6, 8.1, 9.0, 10.0, 10.8, 11.6, 12.3, 13.0, 13.7, 14.4, 15.2],
+            p15: [2.8, 3.6, 4.5, 5.1, 5.6, 6.0, 6.4, 7.0, 7.5, 7.9, 8.5, 9.1, 10.1, 11.2, 12.2, 13.1, 14.0, 14.9, 15.8, 16.6, 17.5],
+            p50: [3.2, 4.2, 5.1, 5.8, 6.4, 6.9, 7.3, 7.9, 8.5, 8.9, 9.6, 10.2, 11.5, 12.7, 13.9, 15.0, 16.1, 17.2, 18.2, 19.2, 20.2],
+            p85: [3.7, 4.8, 5.8, 6.6, 7.3, 7.8, 8.2, 9.0, 9.6, 10.1, 10.9, 11.6, 13.0, 14.4, 15.8, 17.2, 18.5, 19.8, 21.2, 22.4, 23.7],
+            p97: [4.2, 5.5, 6.6, 7.5, 8.2, 8.8, 9.3, 10.2, 10.9, 11.5, 12.4, 13.2, 14.8, 16.5, 18.1, 19.8, 21.5, 23.2, 24.9, 26.4, 28.0]
           },
           height: {
-            p3:  [45.4, 49.8, 53.0, 55.6, 57.8, 59.6, 61.2, 64.0, 66.5, 68.9, 72.0, 74.9, 80.0],
-            p15: [47.2, 51.7, 55.0, 57.6, 59.8, 61.7, 63.4, 66.3, 68.9, 71.3, 74.7, 77.7, 83.1],
-            p50: [49.1, 53.7, 57.1, 59.8, 62.1, 64.0, 65.7, 68.7, 71.5, 74.0, 77.5, 80.7, 86.4],
-            p85: [51.1, 55.7, 59.2, 62.0, 64.3, 66.3, 68.1, 71.2, 74.0, 76.6, 80.3, 83.7, 89.6],
-            p97: [52.9, 57.6, 61.1, 64.0, 66.4, 68.5, 70.3, 73.5, 76.4, 79.2, 83.0, 86.5, 92.9]
+            p3:  [45.4, 49.8, 53.0, 55.6, 57.8, 59.6, 61.2, 64.0, 66.5, 68.9, 72.0, 74.9, 80.0, 83.6, 87.4, 90.9, 94.1, 97.1, 99.9, 102.7, 105.3],
+            p15: [47.2, 51.7, 55.0, 57.6, 59.8, 61.7, 63.4, 66.3, 68.9, 71.3, 74.7, 77.7, 83.1, 87.0, 91.2, 94.9, 98.4, 101.6, 104.7, 107.6, 110.3],
+            p50: [49.1, 53.7, 57.1, 59.8, 62.1, 64.0, 65.7, 68.7, 71.5, 74.0, 77.5, 80.7, 86.4, 90.7, 95.1, 99.0, 102.7, 106.2, 109.4, 112.5, 115.4],
+            p85: [51.1, 55.7, 59.2, 62.0, 64.3, 66.3, 68.1, 71.2, 74.0, 76.6, 80.3, 83.7, 89.6, 94.3, 99.0, 103.2, 107.0, 110.7, 114.2, 117.4, 120.5],
+            p97: [52.9, 57.6, 61.1, 64.0, 66.4, 68.5, 70.3, 73.5, 76.4, 79.2, 83.0, 86.5, 92.9, 97.7, 102.7, 107.2, 111.3, 115.2, 118.9, 122.2, 125.4]
           }
         }
       };
@@ -1787,8 +1793,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         activeTab: 'today',
         selectedArchiveDate: getTodayStr(),
         selectedTrendIndex: 6,
+        trendScrollDays: 0,
+        selectedTrendDateStr: null,
         selectedGuideId: '1-3m',
-        selectedGrowthMetric: 'weight', // 'weight' | 'height'
+        selectedGrowthMetric: 'weight',
+        growthScrollMonth: 0,
+        growthScrollInitialized: false,
+        growthHistoryExpanded: false, // 'weight' | 'height'
         pendingDeleteId: null,
         lastSyncAt: null,
         alarmTriggeredForTs: null,
@@ -4079,7 +4090,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const std = WHO_STANDARDS[gender === 'girl' ? 'girl' : 'boy'];
         const ms = std.months;
         const arrs = std[metric];
-        const m = Math.max(0, Math.min(24, monthsFloat));
+        const m = Math.max(0, Math.min(72, monthsFloat));
 
         let idx = 0;
         while (idx < ms.length - 2 && m > ms[idx + 1]) idx++;
@@ -4118,6 +4129,143 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           .sort((a, b) => (a.dateStr || '').localeCompare(b.dateStr || ''));
       }
 
+      let whoScrollRaf = null;
+      let whoInertiaRaf = null;
+
+      function getWhoMaxMonth(growthList) {
+        const ageInfo = getBabyAgeInfo();
+        const maxRecMonth = (growthList || []).reduce((mx, rec) => {
+          const m = rec && rec.dateStr ? getBabyAgeInfo(rec.dateStr).monthsFloat : 0;
+          return Math.max(mx, m);
+        }, 0);
+        const eff = Math.max(72, ageInfo.monthsFloat + 2, maxRecMonth + 2);
+        return Math.ceil(eff / 6) * 6;
+      }
+
+      function scheduleWhoRender() {
+        if (whoScrollRaf) return;
+        whoScrollRaf = requestAnimationFrame(() => {
+          whoScrollRaf = null;
+          drawWhoGrowthChart();
+        });
+      }
+
+      function stopWhoInertia() {
+        if (whoInertiaRaf) {
+          cancelAnimationFrame(whoInertiaRaf);
+          whoInertiaRaf = null;
+        }
+      }
+
+      function bindWhoChartSwipe(canvas) {
+        if (!canvas || canvas.dataset.swipeBound === '1') return;
+        canvas.dataset.swipeBound = '1';
+
+        const VISIBLE_MONTHS = 12;
+        let dragging = false;
+        let movedHorizontal = false;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastTime = 0;
+        let velocityPxPerMs = 0;
+
+        const getPxPerMonth = () => {
+          const rect = canvas.getBoundingClientRect();
+          const plotW = Math.max(120, rect.width - 52);
+          return plotW / VISIBLE_MONTHS;
+        };
+
+        const getMaxScroll = () => {
+          const maxM = getWhoMaxMonth(getGrowthRecords());
+          return Math.max(0, maxM - VISIBLE_MONTHS);
+        };
+
+        const onStart = (x, y) => {
+          stopWhoInertia();
+          dragging = true;
+          movedHorizontal = false;
+          startX = x;
+          startY = y;
+          lastX = x;
+          lastTime = performance.now();
+          velocityPxPerMs = 0;
+        };
+
+        const onMove = (x, y, e) => {
+          if (!dragging) return;
+          const dxTotal = x - startX;
+          const dyTotal = y - startY;
+          if (!movedHorizontal && Math.abs(dxTotal) > 6 && Math.abs(dxTotal) > Math.abs(dyTotal) * 1.1) {
+            movedHorizontal = true;
+          }
+          if (!movedHorizontal) return;
+          if (e && e.cancelable) e.preventDefault();
+
+          const now = performance.now();
+          const dx = x - lastX;
+          const dt = Math.max(1, now - lastTime);
+          velocityPxPerMs = dx / dt;
+          lastX = x;
+          lastTime = now;
+
+          // 手指向左拖(dx < 0)往更大月龄滚动；向右拖(dx > 0)回到更小月龄
+          const pxPerMonth = getPxPerMonth();
+          const maxScroll = getMaxScroll();
+          state.growthScrollMonth = Math.max(0, Math.min(maxScroll, Number(state.growthScrollMonth || 0) - (dx / pxPerMonth)));
+          scheduleWhoRender();
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          if (!movedHorizontal) return;
+
+          const pxPerMonth = getPxPerMonth();
+          let velMonthsPerFrame = -(velocityPxPerMs * 16.67) / pxPerMonth;
+          if (Math.abs(velMonthsPerFrame) < 0.02) return;
+
+          const maxScroll = getMaxScroll();
+          const coast = () => {
+            velMonthsPerFrame *= 0.91;
+            const next = Number(state.growthScrollMonth || 0) + velMonthsPerFrame;
+            if (next <= 0) {
+              state.growthScrollMonth = 0;
+              whoInertiaRaf = null;
+              drawWhoGrowthChart();
+              return;
+            }
+            if (next >= maxScroll) {
+              state.growthScrollMonth = maxScroll;
+              whoInertiaRaf = null;
+              drawWhoGrowthChart();
+              return;
+            }
+            state.growthScrollMonth = next;
+            drawWhoGrowthChart();
+            if (Math.abs(velMonthsPerFrame) > 0.008) {
+              whoInertiaRaf = requestAnimationFrame(coast);
+            } else {
+              whoInertiaRaf = null;
+            }
+          };
+          whoInertiaRaf = requestAnimationFrame(coast);
+        };
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        canvas.addEventListener('touchend', () => onEnd(), { passive: true });
+        canvas.addEventListener('touchcancel', () => onEnd(), { passive: true });
+
+        canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => { if (dragging) onMove(e.clientX, e.clientY, e); });
+        window.addEventListener('mouseup', () => { if (dragging) onEnd(); });
+      }
+
       function drawWhoGrowthChart() {
         const canvas = document.getElementById('chart-who-growth');
         if (!canvas) return;
@@ -4143,24 +4291,73 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const std = WHO_STANDARDS[gender];
         const growthList = getGrowthRecords();
 
-        // 动态确定横轴月龄显示区间（默认 0~12月，若宝宝大于 11 个月则展示 0~24月）
-        const ageInfo = getBabyAgeInfo();
-        const maxMonthDisplay = ageInfo.monthsFloat > 11 ? 24 : 12;
-        const visibleIndices = std.months.map((m, i) => (m <= maxMonthDisplay ? i : -1)).filter(i => i !== -1);
+        const VISIBLE_MONTHS = 12;
+        const maxMonthTotal = getWhoMaxMonth(growthList);
+        const maxScroll = Math.max(0, maxMonthTotal - VISIBLE_MONTHS);
 
-        const minY = metric === 'weight' ? 2 : 44;
-        const maxY = metric === 'weight'
-          ? (maxMonthDisplay === 24 ? 16 : 12.5)
-          : (maxMonthDisplay === 24 ? 95 : 82);
+        // 首次打开时若宝宝月龄 > 11 月，自动滚动到能看到最新月龄的位置
+        if (!state.growthScrollInitialized) {
+          state.growthScrollInitialized = true;
+          const ageM = getBabyAgeInfo().monthsFloat;
+          if (ageM > 11) {
+            state.growthScrollMonth = Math.max(0, Math.min(maxScroll, ageM - 9));
+          }
+        }
+        state.growthScrollMonth = Math.max(0, Math.min(maxScroll, Number(state.growthScrollMonth || 0)));
+        const viewStart = state.growthScrollMonth;
+        const viewEnd = viewStart + VISIBLE_MONTHS;
 
-        const pad = { top: 18, right: 16, bottom: 24, left: 32 };
+        const rangeLbl = document.getElementById('who-range-label');
+        if (rangeLbl) {
+          rangeLbl.textContent = `${Math.round(viewStart)}-${Math.round(viewEnd)}月 · 左右拖动`;
+        }
+
+        // 依据当前可见月龄区间内的 WHO 曲线与实测点动态上下缩放 Y 轴
+        const sampleMs = [];
+        for (let i = 0; i <= 24; i++) {
+          const m = viewStart + (VISIBLE_MONTHS * i) / 24;
+          if (m <= 72) sampleMs.push(m);
+        }
+        let dynMin = Infinity;
+        let dynMax = -Infinity;
+        sampleMs.forEach(m => {
+          const who = interpolateWhoAtMonth(m, gender, metric);
+          if (who.p3 < dynMin) dynMin = who.p3;
+          if (who.p97 > dynMax) dynMax = who.p97;
+        });
+
+        const recPointsAll = growthList
+          .map(rec => {
+            const val = metric === 'weight' ? Number(rec.weightKg) : Number(rec.heightCm);
+            if (!val) return null;
+            const m = getBabyAgeInfo(rec.dateStr).monthsFloat;
+            return { m, val, dateStr: rec.dateStr };
+          })
+          .filter(Boolean);
+
+        recPointsAll.forEach(pt => {
+          if (pt.m >= viewStart - 0.5 && pt.m <= viewEnd + 0.5) {
+            if (pt.val < dynMin) dynMin = pt.val;
+            if (pt.val > dynMax) dynMax = pt.val;
+          }
+        });
+
+        if (!isFinite(dynMin) || !isFinite(dynMax) || dynMax <= dynMin) {
+          dynMin = metric === 'weight' ? 2.5 : 46;
+          dynMax = metric === 'weight' ? 15 : 94;
+        }
+        const span = Math.max(metric === 'weight' ? 2.5 : 10, dynMax - dynMin);
+        const minY = Math.max(0, dynMin - span * 0.14);
+        const maxY = dynMax + span * 0.16;
+
+        const pad = { top: 18, right: 16, bottom: 24, left: 36 };
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
 
-        const mapX = (m) => pad.left + (Math.min(maxMonthDisplay, Math.max(0, m)) / maxMonthDisplay) * plotW;
+        const mapX = (m) => pad.left + ((m - viewStart) / VISIBLE_MONTHS) * plotW;
         const mapY = (v) => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
 
-        // 水平参考网格线
+        // 水平参考网格线与动态 Y 轴刻度（固定左侧）
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
         ctx.font = '500 9px -apple-system, sans-serif';
@@ -4177,41 +4374,49 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           ctx.fillText(metric === 'weight' ? val.toFixed(1) : Math.round(val), pad.left - 4, gy + 3);
         }
 
-        // X 轴月龄刻度
-        const xTicks = maxMonthDisplay === 24 ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : [0, 2, 4, 6, 8, 10, 12];
-        xTicks.forEach(m => {
-          const gx = mapX(m);
-          ctx.fillStyle = textColor;
-          ctx.textAlign = 'center';
-          ctx.fillText(`${m}月`, gx, h - 7);
-        });
+        // 裁剪绘图区，曲线/实测点/X轴月龄随手指平滑滑动
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left - 2, 0, plotW + 4, h);
+        ctx.clip();
 
-        // 填充 P15 - P85 理想绿带
+        // X 轴月龄刻度（每 2 个月一个主刻度）
+        const tickStart = Math.max(0, Math.floor(viewStart / 2) * 2 - 2);
+        const tickEnd = Math.ceil(viewEnd / 2) * 2 + 2;
+        for (let m = tickStart; m <= tickEnd; m += 2) {
+          const gx = mapX(m);
+          if (gx < pad.left - 16 || gx > w - pad.right + 16) continue;
+          ctx.fillStyle = textColor;
+          ctx.font = '500 9px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(m >= 24 && m % 12 === 0 ? `${m / 12}岁` : `${m}月`, gx, h - 7);
+        }
+
+        // WHO 0-24 月参考曲线（仅绘制到 24 月）
+        const curveMs = std.months;
         ctx.fillStyle = isDark ? 'rgba(52, 199, 89, 0.10)' : 'rgba(52, 199, 89, 0.12)';
         ctx.beginPath();
-        visibleIndices.forEach((idx, k) => {
-          const x = mapX(std.months[idx]);
-          const y = mapY(std[metric].p85[idx]);
+        curveMs.forEach((m, k) => {
+          const x = mapX(m);
+          const y = mapY(std[metric].p85[k]);
           if (k === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
-        for (let k = visibleIndices.length - 1; k >= 0; k--) {
-          const idx = visibleIndices[k];
-          ctx.lineTo(mapX(std.months[idx]), mapY(std[metric].p15[idx]));
+        for (let k = curveMs.length - 1; k >= 0; k--) {
+          ctx.lineTo(mapX(curveMs[k]), mapY(std[metric].p15[k]));
         }
         ctx.closePath();
         ctx.fill();
 
-        // 绘制 WHO 参考曲线 (P3, P50, P97)
         const drawCurve = (key, color, dashed, width) => {
           ctx.save();
           ctx.strokeStyle = color;
           ctx.lineWidth = width;
           if (dashed) ctx.setLineDash([4, 3]);
           ctx.beginPath();
-          visibleIndices.forEach((idx, k) => {
-            const x = mapX(std.months[idx]);
-            const y = mapY(std[metric][key][idx]);
+          curveMs.forEach((m, k) => {
+            const x = mapX(m);
+            const y = mapY(std[metric][key][k]);
             if (k === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
@@ -4223,178 +4428,111 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         drawCurve('p97', isDark ? 'rgba(161,161,170,0.45)' : 'rgba(113,113,122,0.4)', true, 1.2);
         drawCurve('p50', '#34C759', false, 2);
 
-        // 绘制宝宝实测点连线
-        const points = growthList
-          .map(rec => {
-            const val = metric === 'weight' ? Number(rec.weightKg) : Number(rec.heightCm);
-            if (!val) return null;
-            const m = getBabyAgeInfo(rec.dateStr).monthsFloat;
-            return { x: mapX(m), y: mapY(val), val, dateStr: rec.dateStr };
-          })
-          .filter(Boolean);
-
+        // 宝宝实测点连线（支持 12 月后及 24 月后全部实测点）
+        const points = recPointsAll.map(pt => ({ x: mapX(pt.m), y: mapY(pt.val), val: pt.val, dateStr: pt.dateStr }));
         if (points.length > 0) {
-          ctx.strokeStyle = '#007AFF';
+          ctx.strokeStyle = metric === 'weight' ? '#007AFF' : '#34C759';
           ctx.lineWidth = 2.5;
+          ctx.lineJoin = 'round';
           ctx.beginPath();
-          points.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
+          points.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
             else ctx.lineTo(pt.x, pt.y);
           });
           ctx.stroke();
 
           points.forEach(pt => {
+            if (pt.x < pad.left - 16 || pt.x > w - pad.right + 16) return;
             ctx.fillStyle = isDark ? '#1C1C1E' : '#FFFFFF';
             ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = '#007AFF';
+            ctx.strokeStyle = metric === 'weight' ? '#007AFF' : '#34C759';
             ctx.lineWidth = 2.5;
             ctx.stroke();
 
-            ctx.fillStyle = isDark ? '#FFFFFF' : '#007AFF';
-            ctx.font = '700 10px -apple-system, sans-serif';
+            ctx.fillStyle = isDark ? '#FFFFFF' : '#18181B';
+            ctx.font = '600 9px -apple-system, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(pt.val, pt.x, pt.y - 8);
+            ctx.fillText(pt.val, pt.x, Math.max(pad.top + 8, pt.y - 8));
           });
-        } else {
-          ctx.fillStyle = textColor;
-          ctx.font = '500 11px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('点击右上角“+ 记身高体重”绘制宝宝专属曲线', w / 2, h / 2);
         }
+
+        ctx.restore();
+        bindWhoChartSwipe(canvas);
       }
 
-      // ==================== 结合喂养与生长数据的综合评分报告引擎 ====================
       function computeComprehensiveReport() {
-        const guide = getMatchedScientificGuide();
         const ageInfo = getBabyAgeInfo();
-        const last7 = getLast7DaysData();
-        const activeDays = last7.filter(d => d.list.length > 0);
-        const evalDays = activeDays.length > 0 ? activeDays : [last7[6]];
-
-        // 1. 奶量充足度 (满分 30 分) — 结合奶粉 ml + 亲喂分钟折算 (约 1分钟有效亲喂 ≈ 10ml)
-        const avgEquivalentMl = evalDays.reduce((acc, d) => acc + d.formulaMl + d.totalBreastMin * 10, 0) / evalDays.length;
-        const [minTarget, maxTarget] = guide.targetMilkMl;
-        let milkScore = 24;
-        if (activeDays.length === 0) {
-          milkScore = 20; // 暂无近期喂养记录时给出基础分并提示打卡
-        } else if (avgEquivalentMl >= minTarget * 0.95 && avgEquivalentMl <= maxTarget * 1.15) {
-          milkScore = 30;
-        } else if (avgEquivalentMl >= minTarget * 0.8) {
-          milkScore = 25;
-        } else if (avgEquivalentMl > maxTarget * 1.15) {
-          milkScore = 24; // 轻微过度喂养提示
-        } else {
-          milkScore = Math.max(12, Math.round((avgEquivalentMl / minTarget) * 26));
-        }
-
-        // 2. 喂养规律性 (满分 25 分) — 每日喂养频次与科学建议对比
-        const avgFeedTimes = evalDays.reduce((acc, d) => {
-          const cnt = d.list.filter(r => r.type === 'breast' || r.type === 'formula').length;
-          return acc + cnt;
-        }, 0) / evalDays.length;
-        const [minFreq, maxFreq] = guide.targetFeedCount;
-        let regularityScore = 20;
-        if (activeDays.length === 0) {
-          regularityScore = 18;
-        } else if (avgFeedTimes >= minFreq - 1 && avgFeedTimes <= maxFreq + 1) {
-          regularityScore = 25;
-        } else {
-          regularityScore = Math.max(14, 25 - Math.round(Math.abs(avgFeedTimes - (minFreq + maxFreq) / 2) * 3));
-        }
-
-        // 3. 排泄与尿布健康度 (满分 20 分) — 每日小便/换尿不湿次数 + 大便正常率
-        const avgWetDiaper = evalDays.reduce((acc, d) => acc + Math.max(d.peeCnt, d.diaperChangeCnt), 0) / evalDays.length;
-        const poopList = state.records.filter(r => r.type === 'poop').slice(0, 10);
-        const normalPoopRatio = poopList.length === 0
-          ? 1
-          : poopList.filter(p => !p.poopType || p.poopType === '正常金黄').length / poopList.length;
-
-        let excretionScore = 16;
-        if (activeDays.length === 0) {
-          excretionScore = 15;
-        } else {
-          const wetPart = Math.min(12, Math.round((avgWetDiaper / guide.targetDiaperCount) * 12));
-          const poopPart = Math.round(normalPoopRatio * 8);
-          excretionScore = Math.min(20, Math.max(10, wetPart + poopPart));
-        }
-
-        // 4. 体格发育指数 (满分 25 分) — 最新体重身高所处 WHO 百分位评估
+        const guide = getMatchedScientificGuide();
+        const gender = state.settings.babyGender === 'girl' ? 'girl' : 'boy';
         const growthList = getGrowthRecords();
-        let growthScore = 20;
-        let weightEval = null, heightEval = null;
+        const last7 = getLast7DaysData(0);
+
+        const avgFormula = Math.round(last7.reduce((a, d) => a + d.formulaMl, 0) / 7);
+        const avgBreastMin = Math.round(last7.reduce((a, d) => a + d.totalBreastMin, 0) / 7);
+        const estDailyMilk = avgFormula + avgBreastMin * 8;
+        const avgDiaper = last7.reduce((a, d) => a + Math.max(d.diaperChangeCnt, d.peeCnt + d.poopCnt), 0) / 7;
+        const activeDays = last7.filter(d => d.formulaMl > 0 || d.totalBreastMin > 0 || d.diaperChangeCnt > 0 || d.peeCnt > 0 || d.poopCnt > 0).length;
+
+        const targetMid = (guide.targetMilkMl[0] + guide.targetMilkMl[1]) / 2;
+        const feedScore = estDailyMilk <= 0
+          ? 18
+          : Math.max(10, Math.min(30, Math.round(30 - (Math.abs(estDailyMilk - targetMid) / Math.max(200, targetMid)) * 18)));
+        const diaperScore = avgDiaper >= 5 ? 25 : Math.max(10, Math.round((avgDiaper / 5) * 25));
+        const recordScore = Math.max(8, Math.min(20, Math.round((activeDays / 7) * 20)));
+
+        let weightEval = null;
+        let heightEval = null;
+        let growthScore = 18;
         if (growthList.length > 0) {
           const latest = growthList[growthList.length - 1];
           const m = getBabyAgeInfo(latest.dateStr).monthsFloat;
-          const wRef = interpolateWhoAtMonth(m, state.settings.babyGender, 'weight');
-          const hRef = interpolateWhoAtMonth(m, state.settings.babyGender, 'height');
+          const wRef = interpolateWhoAtMonth(m, gender, 'weight');
+          const hRef = interpolateWhoAtMonth(m, gender, 'height');
           weightEval = estimateWhoPercentile(Number(latest.weightKg), wRef);
           heightEval = estimateWhoPercentile(Number(latest.heightCm), hRef);
-
-          const wOk = weightEval.pct >= 15 && weightEval.pct <= 90;
-          const hOk = heightEval.pct >= 15 && heightEval.pct <= 95;
-          if (wOk && hOk) growthScore = 25;
-          else if (weightEval.pct >= 5 && heightEval.pct >= 5) growthScore = 21;
-          else growthScore = 16;
+          const wDiff = Math.abs(weightEval.pct - 50);
+          const hDiff = Math.abs(heightEval.pct - 50);
+          growthScore = Math.max(12, Math.min(25, Math.round(25 - ((wDiff + hDiff) / 2) * 0.2)));
         }
 
-        const totalScore = Math.min(100, milkScore + regularityScore + excretionScore + growthScore);
-        let grade = '优秀 · 科学喂养典范';
+        const totalScore = Math.max(0, Math.min(100, feedScore + diaperScore + growthScore + recordScore));
+        let grade = '发育稳健 · 继续保持';
         let gradeColor = 'from-emerald-500 to-teal-500';
-        if (totalScore >= 90) {
-          grade = '卓越 · 黄金成长状态';
-          gradeColor = 'from-emerald-500 to-teal-500';
-        } else if (totalScore >= 80) {
-          grade = '良好 · 稳步健康发育';
-          gradeColor = 'from-blue-500 to-indigo-500';
-        } else {
-          grade = '待加强 · 建议持续打卡';
+        if (totalScore >= 88) {
+          grade = '优秀 · 喂养与成长达标';
+          gradeColor = 'from-ios-blue to-indigo-500';
+        } else if (totalScore < 72) {
+          grade = '关注 · 建议增加打卡与观察';
           gradeColor = 'from-amber-500 to-orange-500';
         }
 
-        // 生成个性化建议
+        const dims = [
+          { name: '喂养摄入', score: feedScore, max: 30, color: 'bg-ios-orange' },
+          { name: '排泄/尿布', score: diaperScore, max: 25, color: 'bg-ios-teal' },
+          { name: '体格成长', score: growthScore, max: 25, color: 'bg-ios-blue' },
+          { name: '记录连续性', score: recordScore, max: 20, color: 'bg-ios-purple' }
+        ];
+
         const tips = [];
-        if (activeDays.length === 0) {
-          tips.push('近期打卡记录较少，坚持每天记录奶量与尿布更换，评分会更精准哦。');
+        if (estDailyMilk > 0 && estDailyMilk < guide.targetMilkMl[0]) {
+          tips.push(`近7天估算日均奶量约 ${estDailyMilk}ml，略低于 ${guide.label} 建议下限（${guide.targetMilkMl[0]}ml），可结合宝宝饥饿信号适当加量。`);
+        } else if (estDailyMilk > guide.targetMilkMl[1]) {
+          tips.push(`近7天估算日均奶量约 ${estDailyMilk}ml，高于建议上限（${guide.targetMilkMl[1]}ml），若无溢奶或过快增重可继续按需喂养。`);
         } else {
-          if (avgEquivalentMl < minTarget * 0.85) {
-            tips.push(`近7天日均折算奶量约 ${Math.round(avgEquivalentMl)}ml，略低于 ${guide.label} 建议下限（${minTarget}ml），可适当增加亲喂频率或单次奶量。`);
-          } else if (avgEquivalentMl > maxTarget * 1.15) {
-            tips.push(`近7天日均奶量约 ${Math.round(avgEquivalentMl)}ml 较为充沛，注意观察宝宝拍嗝与吐奶情况，避免过度喂养。`);
-          } else {
-            tips.push(`近7天日均摄入约 ${Math.round(avgEquivalentMl)}ml，非常契合 ${guide.label} 的营养需求区间！`);
-          }
-
-          if (avgWetDiaper < guide.targetDiaperCount - 1) {
-            tips.push(`日均湿尿布/换尿不湿约 ${avgWetDiaper.toFixed(1)} 次，记得每次更换尿不湿也顺手打卡，方便观察水分摄入。`);
-          } else {
-            tips.push(`日均排尿与尿布更换频次充足，说明宝宝体内水分与奶量吸收非常理想。`);
-          }
+          tips.push(`近7天奶量与 ${guide.label} 参考区间匹配良好（日均奶粉 ${avgFormula}ml、母乳 ${avgBreastMin}分钟）。`);
+        }
+        if (avgDiaper < 5) {
+          tips.push(`近7天日均换尿布/排泄 ${avgDiaper.toFixed(1)} 次，记得及时记录大小便和换尿布，便于判断奶量是否充足。`);
+        }
+        if (weightEval && heightEval) {
+          tips.push(`最新体格位于 WHO 参考 ${weightEval.text}（体重）、${heightEval.text}（身高），可左右滑动曲线查看 0-6 岁成长趋势。`);
+        } else {
+          tips.push('点击右上角「+ 记录身高体重」录入宝宝测量数据，即可在 0-6 岁 WHO 曲线中追踪发育轨迹。');
         }
 
-        if (growthList.length === 0) {
-          tips.push('尚未录入宝宝的身高体重数据，点击下方“+ 记身高体重”即可解锁 WHO 生长曲线对比。');
-        } else if (weightEval && heightEval) {
-          tips.push(`最新体格评估：体重 ${weightEval.text}，身高 ${heightEval.text}，整体匀称度良好。`);
-        }
-
-        return {
-          totalScore,
-          grade,
-          gradeColor,
-          ageInfo,
-          guide,
-          dims: [
-            { name: '奶量充足度', score: milkScore, max: 30, color: 'bg-ios-orange' },
-            { name: '喂养规律性', score: regularityScore, max: 25, color: 'bg-ios-pink' },
-            { name: '排泄健康度', score: excretionScore, max: 20, color: 'bg-ios-teal' },
-            { name: '体格发育指数', score: growthScore, max: 25, color: 'bg-ios-green' }
-          ],
-          tips,
-          weightEval,
-          heightEval
-        };
+        return { ageInfo, guide, totalScore, grade, gradeColor, dims, tips, weightEval, heightEval };
       }
 
       function renderGrowthAndReportView() {
@@ -4461,25 +4599,45 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           document.getElementById('latest-growth-date').textContent = '--';
         }
 
-        // 渲染历史体格记录列表（倒序展示最近 5 条，支持删除）
+        // 渲染历史体格记录列表（支持展开全部，展示对应月龄，支持删除）
         const histEl = document.getElementById('growth-history-list');
         if (histEl) {
-          const reversed = [...growthList].reverse().slice(0, 5);
-          histEl.innerHTML = reversed.map(rec => `
+          const reversed = [...growthList].reverse();
+          const showAll = Boolean(state.growthHistoryExpanded);
+          const displayList = showAll ? reversed : reversed.slice(0, 5);
+          const itemsHtml = displayList.map(rec => {
+            const mInfo = getBabyAgeInfo(rec.dateStr);
+            const ageTag = mInfo.monthsFloat >= 24
+              ? `${Math.floor(mInfo.monthsFloat / 12)}岁${Math.floor(mInfo.monthsFloat % 12)}月`
+              : (mInfo.monthsFloat >= 12 ? `${mInfo.monthsFloat.toFixed(1)}月` : '');
+            return `
             <div class="px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-between text-xs">
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
                 <span class="font-mono font-semibold text-zinc-500">${rec.dateStr}</span>
+                ${ageTag ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/10 text-ios-blue text-[10px] font-semibold">${ageTag}</span>` : ''}
                 <span class="font-bold text-ios-blue tabular-nums">${rec.weightKg}kg</span>
                 <span class="font-bold text-ios-green tabular-nums">${rec.heightCm}cm</span>
                 ${rec.headCm ? `<span class="text-zinc-400 tabular-nums">头围${rec.headCm}cm</span>` : ''}
               </div>
-              <button type="button" data-delete-id="${rec.id}" data-delete-title="${rec.dateStr} 身高体重记录" class="delete-rec-btn ios-btn w-6 h-6 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center text-[11px]">✕</button>
-            </div>`).join('');
+              <button type="button" data-delete-id="${rec.id}" data-delete-title="${rec.dateStr} 身高体重记录" class="delete-rec-btn ios-btn w-6 h-6 rounded-lg bg-red-500/10 text-red-500 flex items-center justify-center text-[11px] shrink-0">✕</button>
+            </div>`;
+          }).join('');
+          const toggleHtml = reversed.length > 5
+            ? `<button type="button" id="btn-toggle-growth-history" class="ios-btn w-full py-1.5 rounded-xl bg-[#F2F2F7]/70 dark:bg-[#2C2C2E]/70 text-[11px] font-semibold text-ios-blue">${showAll ? '收起历史记录 ▲' : `展开全部 ${reversed.length} 条身高体重记录 ▼`}</button>`
+            : '';
+          histEl.innerHTML = itemsHtml + toggleHtml;
+          const toggleBtn = document.getElementById('btn-toggle-growth-history');
+          if (toggleBtn) {
+            toggleBtn.onclick = () => {
+              state.growthHistoryExpanded = !state.growthHistoryExpanded;
+              renderGrowthAndReportView();
+            };
+          }
         }
 
         requestAnimationFrame(() => {
-          drawWhoGrowthChart();
-          renderTrendCharts();
+          try { drawWhoGrowthChart(); } catch (e) { console.error('drawWhoGrowthChart error:', e); }
+          try { renderTrendCharts(); } catch (e) { console.error('renderTrendCharts error:', e); }
         });
       }
 
@@ -4631,27 +4789,235 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           </div>`;
       }
 
-      // ==================== 原生高清自适应 Canvas 7天趋势图表 ====================
-      function getLast7DaysData() {
-        const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const dateStr = getTodayStr(-i);
+      // ==================== 原生高清自适应 Canvas 连续跟手滑动趋势图表 ====================
+      const trendSummaryCache = new Map();
+      let trendScrollRaf = null;
+      let trendInertiaRaf = null;
+
+      function getTrendMaxScrollDays() {
+        const todayMs = new Date(getTodayStr() + 'T00:00:00').getTime();
+        let earliestMs = todayMs;
+        (state.records || []).forEach(r => {
+          if (r && r.timestamp && r.timestamp < earliestMs) earliestMs = r.timestamp;
+        });
+        const spanDays = Math.ceil((todayMs - earliestMs) / 86400000);
+        return Math.max(23, Math.min(3650, spanDays));
+      }
+
+      function getCachedDailySummary(dayShift) {
+        const dateStr = getTodayStr(dayShift);
+        const key = `${dateStr}_${state.records.length}_${state.lastSyncAt || 0}`;
+        let cached = trendSummaryCache.get(key);
+        if (!cached) {
+          if (trendSummaryCache.size > 400) trendSummaryCache.clear();
           const s = computeDailySummary(dateStr);
-          days.push({
+          cached = {
             dateStr,
-            label: i === 0 ? '今天' : dateStr.slice(5).replace('-', '/'),
+            dayShift,
+            label: dayShift === 0 ? '今天' : dateStr.slice(5).replace('-', '/'),
             totalExcretionOrDiaper: Math.max(s.diaperChangeCnt, s.peeCnt + s.poopCnt),
             ...s
-          });
+          };
+          trendSummaryCache.set(key, cached);
+        }
+        return cached;
+      }
+
+      function scheduleTrendRender() {
+        if (trendScrollRaf) return;
+        trendScrollRaf = requestAnimationFrame(() => {
+          trendScrollRaf = null;
+          renderTrendCharts();
+        });
+      }
+
+      function stopTrendInertia() {
+        if (trendInertiaRaf) {
+          cancelAnimationFrame(trendInertiaRaf);
+          trendInertiaRaf = null;
+        }
+      }
+
+      function shiftTrendOffset(deltaDays) {
+        stopTrendInertia();
+        if (deltaDays === 'reset') {
+          const start = Number(state.trendScrollDays || 0);
+          if (start < 0.01) {
+            state.trendScrollDays = 0;
+            state.selectedTrendDateStr = getTodayStr(0);
+            renderTrendCharts();
+            return;
+          }
+          const t0 = performance.now();
+          const dur = 260;
+          const animateReset = (now) => {
+            const p = Math.min(1, (now - t0) / dur);
+            const ease = 1 - Math.pow(1 - p, 3);
+            state.trendScrollDays = start * (1 - ease);
+            if (p < 1) {
+              renderTrendCharts();
+              trendInertiaRaf = requestAnimationFrame(animateReset);
+            } else {
+              state.trendScrollDays = 0;
+              state.selectedTrendDateStr = getTodayStr(0);
+              trendInertiaRaf = null;
+              renderTrendCharts();
+            }
+          };
+          trendInertiaRaf = requestAnimationFrame(animateReset);
+          return;
+        }
+        const maxOff = getTrendMaxScrollDays();
+        state.trendScrollDays = Math.max(0, Math.min(maxOff, Number(state.trendScrollDays || 0) + Number(deltaDays || 0)));
+        renderTrendCharts();
+      }
+
+      function bindTrendChartSwipe(canvas) {
+        if (!canvas || canvas.dataset.swipeBound === '1') return;
+        canvas.dataset.swipeBound = '1';
+
+        let dragging = false;
+        let movedHorizontal = false;
+        let startX = 0;
+        let startY = 0;
+        let lastX = 0;
+        let lastTime = 0;
+        let velocityPxPerMs = 0;
+
+        const getStepX = () => {
+          const rect = canvas.getBoundingClientRect();
+          const plotW = Math.max(120, rect.width - 60);
+          return plotW / 7;
+        };
+
+        const onStart = (x, y) => {
+          stopTrendInertia();
+          dragging = true;
+          movedHorizontal = false;
+          startX = x;
+          startY = y;
+          lastX = x;
+          lastTime = performance.now();
+          velocityPxPerMs = 0;
+          canvas.dataset.justSwiped = '0';
+        };
+
+        const onMove = (x, y, e) => {
+          if (!dragging) return;
+          const dxTotal = x - startX;
+          const dyTotal = y - startY;
+          if (!movedHorizontal && Math.abs(dxTotal) > 6 && Math.abs(dxTotal) > Math.abs(dyTotal) * 1.1) {
+            movedHorizontal = true;
+          }
+          if (!movedHorizontal) return;
+          if (e && e.cancelable) e.preventDefault();
+
+          const now = performance.now();
+          const dx = x - lastX;
+          const dt = Math.max(1, now - lastTime);
+          velocityPxPerMs = dx / dt;
+          lastX = x;
+          lastTime = now;
+
+          // 跟随手指实时移动：手指向右拖(dx > 0)看到更早历史；手指向左拖(dx < 0)回到较近日期
+          const stepX = getStepX();
+          const maxOff = getTrendMaxScrollDays();
+          const next = Number(state.trendScrollDays || 0) + (dx / stepX);
+          state.trendScrollDays = Math.max(0, Math.min(maxOff, next));
+          canvas.dataset.justSwiped = '1';
+          scheduleTrendRender();
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          if (!movedHorizontal) return;
+
+          const stepX = getStepX();
+          let velDaysPerFrame = (velocityPxPerMs * 16.67) / stepX;
+          if (Math.abs(velDaysPerFrame) < 0.03) return;
+
+          const maxOff = getTrendMaxScrollDays();
+          const coast = () => {
+            velDaysPerFrame *= 0.91;
+            const next = Number(state.trendScrollDays || 0) + velDaysPerFrame;
+            if (next <= 0) {
+              state.trendScrollDays = 0;
+              trendInertiaRaf = null;
+              renderTrendCharts();
+              return;
+            }
+            if (next >= maxOff) {
+              state.trendScrollDays = maxOff;
+              trendInertiaRaf = null;
+              renderTrendCharts();
+              return;
+            }
+            state.trendScrollDays = next;
+            renderTrendCharts();
+            if (Math.abs(velDaysPerFrame) > 0.008) {
+              trendInertiaRaf = requestAnimationFrame(coast);
+            } else {
+              trendInertiaRaf = null;
+            }
+          };
+          trendInertiaRaf = requestAnimationFrame(coast);
+        };
+
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        canvas.addEventListener('touchend', () => onEnd(), { passive: true });
+        canvas.addEventListener('touchcancel', () => onEnd(), { passive: true });
+
+        canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => { if (dragging) onMove(e.clientX, e.clientY, e); });
+        window.addEventListener('mouseup', () => { if (dragging) onEnd(); });
+      }
+
+      function getVisibleWindowDays(scrollDays) {
+        const centerOff = Math.max(0, Math.round(Number(scrollDays || 0)));
+        const win = [];
+        for (let i = 6; i >= 0; i--) {
+          win.push(getCachedDailySummary(-(i + centerOff)));
+        }
+        return win;
+      }
+
+      function getLast7DaysData(offsetDays = 0) {
+        const off = Math.max(0, Math.round(Number(offsetDays || 0)));
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          days.push(getCachedDailySummary(-(i + off)));
         }
         return days;
       }
 
       function renderTrendCharts() {
-        const data = getLast7DaysData();
-        const avgFormula = Math.round(data.reduce((a, d) => a + d.formulaMl, 0) / 7);
-        const avgBreast = Math.round(data.reduce((a, d) => a + d.totalBreastMin, 0) / 7);
-        const avgDiaper = (data.reduce((a, d) => a + Math.max(d.diaperChangeCnt, d.peeCnt + d.poopCnt), 0) / 7).toFixed(1);
+        const scrollDays = Math.max(0, Number(state.trendScrollDays || 0));
+        const offRounded = Math.round(scrollDays);
+        const visibleData = getVisibleWindowDays(scrollDays);
+        const startLbl = visibleData[0].dateStr.slice(5).replace('-', '/');
+        const endLbl = visibleData[6].dateStr.slice(5).replace('-', '/');
+        const rangeTitle = offRounded === 0 ? '近 7 天' : `${startLbl}-${endLbl} `;
+
+        const feedTitleEl = document.getElementById('trend-feed-title');
+        const diaperTitleEl = document.getElementById('trend-diaper-title');
+        const avgTitleEl = document.getElementById('trend-avg-title');
+        if (feedTitleEl) feedTitleEl.textContent = offRounded === 0 ? '📈 近 7 天喂养量趋势' : `📈 ${startLbl}-${endLbl} 喂养趋势`;
+        if (diaperTitleEl) diaperTitleEl.textContent = offRounded === 0 ? '💧🩲 近 7 天排泄与换尿布趋势' : `💧🩲 ${startLbl}-${endLbl} 排泄趋势`;
+        if (avgTitleEl) avgTitleEl.textContent = offRounded === 0 ? '近 7 天日均水平' : `${rangeTitle}日均水平`;
+
+        document.querySelectorAll('.trend-reset-btn').forEach(btn => {
+          btn.classList.toggle('hidden', scrollDays < 0.35);
+        });
+
+        const avgFormula = Math.round(visibleData.reduce((a, d) => a + d.formulaMl, 0) / 7);
+        const avgBreast = Math.round(visibleData.reduce((a, d) => a + d.totalBreastMin, 0) / 7);
+        const avgDiaper = (visibleData.reduce((a, d) => a + Math.max(d.diaperChangeCnt, d.peeCnt + d.poopCnt), 0) / 7).toFixed(1);
 
         const fEl = document.getElementById('avg-7d-formula');
         const bEl = document.getElementById('avg-7d-breast');
@@ -4660,30 +5026,47 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         if (bEl) bEl.textContent = `${avgBreast} 分`;
         if (dEl) dEl.textContent = `${avgDiaper} 片`;
 
-        drawDualAxisChart('chart-feeding', data, {
+        if (!state.selectedTrendDateStr) {
+          state.selectedTrendDateStr = visibleData[6].dateStr;
+        }
+
+        // 构造含缓冲区的连续数据窗口，让柱体和折线丝滑进出视口
+        const startShift = Math.floor(scrollDays) - 2;
+        const endShift = Math.ceil(scrollDays) + 8;
+        const renderData = [];
+        for (let k = endShift; k >= startShift; k--) {
+          if (k < -2) continue;
+          renderData.push(getCachedDailySummary(-k));
+        }
+
+        drawDualAxisChart('chart-feeding', renderData, {
+          scrollDays,
+          scaleData: visibleData,
           barKey: 'formulaMl',
           barColor: '#FF9500',
           barLabel: '奶粉奶量(ml)',
           lineKey: 'totalBreastMin',
           lineColor: '#FF2D55',
           lineLabel: '母乳时长(分)',
-          onSelect: (idx) => {
-            const d = data[idx];
+          onSelect: (d) => {
+            if (!d) return;
             document.getElementById('trend-selected-feed-info').innerHTML = `
               <span class="font-semibold">${d.dateStr} 喂养详情</span>
               <span class="font-bold tabular-nums text-ios-orange">奶粉 ${d.formulaMl}ml · <span class="text-ios-pink">母乳 ${d.totalBreastMin}分</span></span>`;
           }
         });
 
-        drawDualAxisChart('chart-diaper', data, {
+        drawDualAxisChart('chart-diaper', renderData, {
+          scrollDays,
+          scaleData: visibleData,
           barKey: 'totalExcretionOrDiaper',
           barColor: '#5856D6',
           barLabel: '换尿布/小便(次)',
           lineKey: 'poopCnt',
           lineColor: '#A2845E',
           lineLabel: '大便(次)',
-          onSelect: (idx) => {
-            const d = data[idx];
+          onSelect: (d) => {
+            if (!d) return;
             document.getElementById('trend-selected-diaper-info').innerHTML = `
               <span class="font-semibold">${d.dateStr} 护理详情</span>
               <span class="font-bold tabular-nums text-ios-indigo">换尿布 ${d.diaperChangeCnt}片 · 小便 ${d.peeCnt}次 · <span class="text-ios-brown">大便 ${d.poopCnt}次</span></span>`;
@@ -4715,10 +5098,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
 
-        const maxBar = Math.max(10, ...data.map(d => d[opts.barKey])) * 1.25;
-        const maxLine = Math.max(5, ...data.map(d => d[opts.lineKey])) * 1.3;
+        const scaleSource = opts.scaleData || data;
+        const maxBar = Math.max(10, ...scaleSource.map(d => d[opts.barKey])) * 1.25;
+        const maxLine = Math.max(5, ...scaleSource.map(d => d[opts.lineKey])) * 1.3;
 
-        // 顶部图例
+        // 顶部图例（固定不随滑动）
         ctx.font = '600 11px -apple-system, sans-serif';
         ctx.textAlign = 'left';
         ctx.fillStyle = opts.barColor;
@@ -4734,7 +5118,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         ctx.fillStyle = textColor;
         ctx.fillText(opts.lineLabel, secondLegendX + 9, 15);
 
-        // 水平参考网格线与左右双 Y 轴刻度
+        // 水平参考网格线与左右双 Y 轴刻度（固定不随滑动）
         ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
         ctx.font = '500 9px -apple-system, sans-serif';
@@ -4755,44 +5139,61 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           ctx.fillText(Math.round(maxLine * ratio), w - pad.right + 4, gy + 3);
         }
 
-        const stepX = plotW / data.length;
+        const stepX = plotW / 7;
         const barW = Math.min(20, stepX * 0.44);
+        const scrollDays = Number(opts.scrollDays || 0);
         const linePoints = [];
+        const activeDateStr = state.selectedTrendDateStr;
 
-        data.forEach((item, i) => {
-          const cx = pad.left + stepX * i + stepX / 2;
+        const getCenterXForDayShift = (dayShift) => {
+          // dayShift = 0 为今天，scrollDays = 0 时位于第 6.5 格（最右）
+          return pad.left + (6.5 + dayShift + scrollDays) * stepX;
+        };
+
+        // 裁剪绘图区，让柱体/折线/日期随手指丝滑进出视口
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left - 2, 0, plotW + 4, h);
+        ctx.clip();
+
+        data.forEach((item) => {
+          if (item.dayShift > 0) return;
+          const cx = getCenterXForDayShift(item.dayShift);
+          const isSelected = item.dateStr === activeDateStr;
           const barVal = item[opts.barKey];
           const barH = (barVal / maxBar) * plotH;
           const bx = cx - barW / 2;
           const by = pad.top + plotH - barH;
 
-          ctx.fillStyle = i === state.selectedTrendIndex ? opts.barColor : opts.barColor + 'A8';
-          ctx.beginPath();
-          if (ctx.roundRect) {
-            ctx.roundRect(bx, by, barW, Math.max(2, barH), [5, 5, 2, 2]);
-          } else {
-            ctx.rect(bx, by, barW, Math.max(2, barH));
-          }
-          ctx.fill();
+          if (cx > pad.left - stepX && cx < w - pad.right + stepX) {
+            ctx.fillStyle = isSelected ? opts.barColor : opts.barColor + 'A8';
+            ctx.beginPath();
+            if (ctx.roundRect) {
+              ctx.roundRect(bx, by, barW, Math.max(2, barH), [5, 5, 2, 2]);
+            } else {
+              ctx.rect(bx, by, barW, Math.max(2, barH));
+            }
+            ctx.fill();
 
-          if (barVal > 0) {
-            ctx.fillStyle = textColor;
-            ctx.font = '600 10px -apple-system, sans-serif';
+            if (barVal > 0) {
+              ctx.fillStyle = textColor;
+              ctx.font = '600 10px -apple-system, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(barVal, cx, Math.max(pad.top - 4, by - 4));
+            }
+
+            ctx.fillStyle = isSelected ? (isDark ? '#FFFFFF' : '#18181B') : textColor;
+            ctx.font = isSelected ? '700 11px -apple-system, sans-serif' : '500 10px -apple-system, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(barVal, cx, by - 4);
+            ctx.fillText(item.label, cx, h - 7);
           }
-
-          ctx.fillStyle = i === state.selectedTrendIndex ? (isDark ? '#FFFFFF' : '#18181B') : textColor;
-          ctx.font = i === state.selectedTrendIndex ? '700 11px -apple-system, sans-serif' : '500 10px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(item.label, cx, h - 7);
 
           const lineVal = item[opts.lineKey];
           const ly = pad.top + plotH - (lineVal / maxLine) * plotH;
-          linePoints.push({ x: cx, y: ly, val: lineVal });
+          linePoints.push({ x: cx, y: ly, val: lineVal, isSelected });
         });
 
-        // 折线绘制
+        // 连续折线绘制
         ctx.strokeStyle = opts.lineColor;
         ctx.lineWidth = 2.5;
         ctx.lineJoin = 'round';
@@ -4803,25 +5204,37 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         });
         ctx.stroke();
 
-        linePoints.forEach((pt, idx) => {
+        linePoints.forEach((pt) => {
+          if (pt.x < pad.left - stepX || pt.x > w - pad.right + stepX) return;
           ctx.fillStyle = isDark ? '#1C1C1E' : '#FFFFFF';
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, idx === state.selectedTrendIndex ? 5.5 : 4, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, pt.isSelected ? 5.5 : 4, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = opts.lineColor;
           ctx.lineWidth = 2.5;
           ctx.stroke();
         });
 
+        ctx.restore();
+
+        bindTrendChartSwipe(canvas);
+
         canvas.onclick = (e) => {
+          if (canvas.dataset.justSwiped === '1') {
+            canvas.dataset.justSwiped = '0';
+            return;
+          }
           const cRect = canvas.getBoundingClientRect();
           const clickX = e.clientX - cRect.left;
-          const idx = Math.max(0, Math.min(data.length - 1, Math.floor((clickX - pad.left) / stepX)));
-          state.selectedTrendIndex = idx;
-          renderTrendCharts();
+          const approxShift = Math.round(((clickX - pad.left) / stepX) - 6.5 - scrollDays);
+          if (approxShift <= 0) {
+            state.selectedTrendDateStr = getTodayStr(approxShift);
+            renderTrendCharts();
+          }
         };
 
-        opts.onSelect(state.selectedTrendIndex);
+        const selObj = data.find(d => d.dateStr === activeDateStr) || scaleSource[scaleSource.length - 1];
+        opts.onSelect(selObj);
       }
 
       // ==================== 导航切换、主题与全量渲染 ====================
@@ -6542,6 +6955,14 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           renderAll();
           document.getElementById('modal-clear-confirm').classList.add('hidden');
           showToast('已清空本机所有记录', '🗑️');
+        });
+
+        // 12.5 趋势图历史切换按钮（与左滑/右滑手势联动）
+        document.querySelectorAll('.trend-nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-trend-shift');
+            shiftTrendOffset(val === 'reset' ? 'reset' : Number(val));
+          });
         });
 
         // 13. 主题模式按钮 & 弹窗通用关闭
