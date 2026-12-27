@@ -940,22 +940,29 @@
 
         <!-- 版本信息与手动热更新 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl overflow-hidden shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800">
-          <div class="p-4 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-sm font-bold flex items-center gap-1.5">
-                <span>🚀 版本与热更新</span>
-                <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.2.0 (20261227.2)</span>
-              </div>
-              <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
-                接入自托管热更新（手动检查更新、支持版本号与更新说明，未点击更新继续沿用当前界面）
-              </div>
-              <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
-                仅在手动点击时检查并更新，不会自动替换界面
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
+                  <span>🚀 版本与热更新</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.2.1 (20261227.3)</span>
+                </div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  在版本卡片新增「检测版本」与「立即更新」双按钮（手动更新，不点击继续沿用当前界面）
+                </div>
+                <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
+                  仅在手动点击时检查或更新，不会自动替换界面
+                </div>
               </div>
             </div>
-            <button id="btn-check-update" type="button" class="ios-btn shrink-0 px-3.5 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-2xs">
-              检查更新
-            </button>
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <button id="btn-check-update" type="button" class="ios-btn py-2.5 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-xs font-semibold">
+                检测版本
+              </button>
+              <button id="btn-update-now" type="button" class="ios-btn py-2.5 px-3 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-2xs">
+                立即更新
+              </button>
+            </div>
           </div>
           <details class="group">
             <summary class="px-4 py-2.5 text-[11px] text-zinc-500 cursor-pointer select-none flex items-center justify-between">
@@ -1533,9 +1540,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.2.0';
-      const APP_BUILD = '20261227.2';
-      const APP_VERSION_NOTE = '接入自托管热更新（手动检查更新、支持版本号与更新说明，未点击更新继续沿用当前界面）';
+      const APP_VERSION = 'v2.2.1';
+      const APP_BUILD = '20261227.3';
+      const APP_VERSION_NOTE = '在版本卡片新增「检测版本」与「立即更新」双按钮（手动更新，不点击继续沿用当前界面）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -7269,7 +7276,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         if (urlEl) urlEl.value = (state.settings && state.settings.otaVersionUrl) || '';
       }
 
-      async function checkForOtaUpdate() {
+      async function checkForOtaUpdate(autoApplyIfNewer = false) {
         const btn = document.getElementById('btn-check-update');
         const statusEl = document.getElementById('ota-status-text');
         if (!btn) return;
@@ -7324,6 +7331,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               applyBtn.textContent = '立即更新';
             }
             document.getElementById('modal-ota-update').classList.remove('hidden');
+            if (autoApplyIfNewer) {
+              await applyPendingOtaUpdate();
+            }
           } else {
             pendingOtaInfo = null;
             if (statusEl) {
@@ -7388,10 +7398,21 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       function bindOtaEvents() {
         const checkBtn = document.getElementById('btn-check-update');
+        const updateNowBtn = document.getElementById('btn-update-now');
         const laterBtn = document.getElementById('btn-ota-later');
         const applyBtn = document.getElementById('btn-ota-apply');
         const urlInput = document.getElementById('input-ota-url');
-        if (checkBtn) checkBtn.addEventListener('click', checkForOtaUpdate);
+        if (checkBtn) checkBtn.addEventListener('click', () => checkForOtaUpdate(false));
+        if (updateNowBtn) {
+          updateNowBtn.addEventListener('click', () => {
+            if (pendingOtaInfo) {
+              document.getElementById('modal-ota-update').classList.remove('hidden');
+              applyPendingOtaUpdate();
+            } else {
+              checkForOtaUpdate(true);
+            }
+          });
+        }
         if (laterBtn) {
           laterBtn.addEventListener('click', () => {
             document.getElementById('modal-ota-update').classList.add('hidden');
