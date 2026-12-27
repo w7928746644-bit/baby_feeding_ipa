@@ -3,6 +3,11 @@ name: Build Unsigned iOS IPA
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'assets/**'
+      - '.github/workflows/build-ipa.yml'
   workflow_dispatch:
 
 jobs:
