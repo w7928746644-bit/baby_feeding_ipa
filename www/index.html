@@ -1798,6 +1798,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         selectedGuideId: '1-3m',
         selectedGrowthMetric: 'weight',
         growthScrollMonth: 0,
+        growthVisibleMonths: 12,
         growthScrollInitialized: false,
         growthHistoryExpanded: false, // 'weight' | 'height'
         pendingDeleteId: null,
@@ -2858,32 +2859,42 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       async function pushRecordsBatchToCloud(records) {
         if (!isCloudConfigured() || !records || records.length === 0) return true;
         const url = `${getSupabaseUrl()}/rest/v1/baby_records?on_conflict=id`;
-        const nowIso = new Date().toISOString();
-        const rows = records.map(record => {
-          const cleanPayload = { ...record };
-          delete cleanPayload._synced;
-          return {
-            id: record.id,
-            family_code: state.settings.familyCode,
-            payload: cleanPayload,
-            updated_at: nowIso
-          };
-        });
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-            body: JSON.stringify(rows)
+        const CHUNK_SIZE = 200;
+        let allOk = true;
+        for (let i = 0; i < records.length; i += CHUNK_SIZE) {
+          const chunk = records.slice(i, i + CHUNK_SIZE);
+          const nowIso = new Date().toISOString();
+          const rows = chunk.map(record => {
+            const cleanPayload = { ...record };
+            delete cleanPayload._synced;
+            return {
+              id: record.id,
+              family_code: state.settings.familyCode,
+              payload: cleanPayload,
+              updated_at: nowIso
+            };
           });
-          if (res.ok) {
-            records.forEach(r => { r._synced = true; });
-            state.lastSyncAt = Date.now();
-            saveLocalState();
-            updateSyncStatusUI('connected');
-            return true;
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+              body: JSON.stringify(rows)
+            });
+            if (res.ok) {
+              chunk.forEach(r => { r._synced = true; });
+            } else {
+              allOk = false;
+              break;
+            }
+          } catch (err) {
+            allOk = false;
+            break;
           }
-        } catch (err) {}
-        return false;
+        }
+        state.lastSyncAt = Date.now();
+        saveLocalState();
+        updateSyncStatusUI(allOk ? 'connected' : 'offline');
+        return allOk;
       }
 
       async function deleteRecordFromCloud(recordId) {
@@ -3002,15 +3013,20 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           lastSyncFamilyCode = curFamilyCode;
         }
         syncPollCount++;
-        const isFullSync = isManual || !lastCloudUpdatedAt || (syncPollCount % 60 === 1);
+        const needAllPages = isManual || !lastCloudUpdatedAt;
+        const isFullSync = needAllPages || (syncPollCount % 20 === 1);
 
         const code = encodeURIComponent(curFamilyCode);
-        const url = isFullSync
-          ? `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&order=updated_at.desc&limit=500`
-          : `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&updated_at=gt.${encodeURIComponent(lastCloudUpdatedAt)}&order=updated_at.asc&limit=100`;
+        let incCursorIso = lastCloudUpdatedAt;
+        if (!isFullSync && lastCloudUpdatedAt) {
+          const parsedMs = Date.parse(lastCloudUpdatedAt);
+          if (isFinite(parsedMs)) {
+            // 回溯 15 秒安全重叠窗口并使用 gte，彻底避免多设备手机时钟偏差或同毫秒写入导致漏拉数据
+            incCursorIso = new Date(Math.max(0, parsedMs - 15000)).toISOString();
+          }
+        }
 
-        try {
-          const timeoutMs = isFullSync ? 20000 : 12000;
+        const fetchWithTimeout = async (targetUrl, timeoutMs) => {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           let timer = null;
           const timeoutPromise = new Promise((_, reject) => {
@@ -3028,18 +3044,55 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             headers: getSupabaseHeaders({}, false)
           };
           if (controller) fetchOpts.signal = controller.signal;
-          const res = await Promise.race([fetch(url, fetchOpts), timeoutPromise]);
-          clearTimeout(timer);
-
-          if (!res.ok) {
-            let errDetail = '';
-            try { errDetail = await res.text(); } catch (e) {}
-            const err = new Error(`HTTP ${res.status}`);
-            err.status = res.status;
-            err.detail = errDetail;
-            throw err;
+          try {
+            const res = await Promise.race([fetch(targetUrl, fetchOpts), timeoutPromise]);
+            clearTimeout(timer);
+            return res;
+          } catch (e) {
+            clearTimeout(timer);
+            throw e;
           }
-          const rows = await res.json();
+        };
+
+        try {
+          const PAGE_SIZE = 1000;
+          let rows = [];
+          let fetchedAllCloudPages = false;
+          if (isFullSync) {
+            let offset = 0;
+            const MAX_PAGES = needAllPages ? 50 : 1; // 首次/手动同步支持分页拉取最多 50,000 条
+            for (let page = 0; page < MAX_PAGES; page++) {
+              const pageUrl = `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&order=updated_at.desc&limit=${PAGE_SIZE}&offset=${offset}`;
+              const res = await fetchWithTimeout(pageUrl, 20000);
+              if (!res.ok) {
+                let errDetail = '';
+                try { errDetail = await res.text(); } catch (e) {}
+                const err = new Error(`HTTP ${res.status}`);
+                err.status = res.status;
+                err.detail = errDetail;
+                throw err;
+              }
+              const batch = await res.json();
+              rows = rows.concat(batch);
+              if (!Array.isArray(batch) || batch.length < PAGE_SIZE) {
+                fetchedAllCloudPages = true;
+                break;
+              }
+              offset += PAGE_SIZE;
+            }
+          } else {
+            const incUrl = `${getSupabaseUrl()}/rest/v1/baby_records?family_code=eq.${code}&select=id,payload,updated_at&updated_at=gte.${encodeURIComponent(incCursorIso)}&order=updated_at.asc&limit=200`;
+            const res = await fetchWithTimeout(incUrl, 12000);
+            if (!res.ok) {
+              let errDetail = '';
+              try { errDetail = await res.text(); } catch (e) {}
+              const err = new Error(`HTTP ${res.status}`);
+              err.status = res.status;
+              err.detail = errDetail;
+              throw err;
+            }
+            rows = await res.json();
+          }
 
           if (state.deletedIds.size > 0) {
             await Promise.all(Array.from(state.deletedIds).map(delId => deleteRecordFromCloud(delId)));
@@ -3208,7 +3261,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             }
           }
 
-          const toPush = isFullSync
+          // 仅在真正拉完全部云端分页后才补传缺失 ID，避免超过 1000 条时误将旧记录反复重传
+          const toPush = fetchedAllCloudPages
             ? state.records.filter(r => !cloudMap.has(r.id) || r._synced !== true)
             : state.records.filter(r => r._synced !== true);
           if (toPush.length > 0) {
@@ -4161,30 +4215,81 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         if (!canvas || canvas.dataset.swipeBound === '1') return;
         canvas.dataset.swipeBound = '1';
 
-        const VISIBLE_MONTHS = 12;
+        const MIN_VISIBLE = 2;
+        const PAD_LEFT = 36;
+        const PAD_RIGHT = 16;
+
         let dragging = false;
         let movedHorizontal = false;
+        let pinching = false;
         let startX = 0;
         let startY = 0;
         let lastX = 0;
         let lastTime = 0;
         let velocityPxPerMs = 0;
 
-        const getPxPerMonth = () => {
+        let pinchStartDist = 0;
+        let pinchStartVisible = 12;
+        let pinchAnchorMonth = 0;
+        let pinchMidRatio = 0.5;
+
+        const getPlotW = () => {
           const rect = canvas.getBoundingClientRect();
-          const plotW = Math.max(120, rect.width - 52);
-          return plotW / VISIBLE_MONTHS;
+          return Math.max(120, rect.width - PAD_LEFT - PAD_RIGHT);
         };
 
-        const getMaxScroll = () => {
+        const getVisibleMonths = () => {
           const maxM = getWhoMaxMonth(getGrowthRecords());
-          return Math.max(0, maxM - VISIBLE_MONTHS);
+          const cur = Number(state.growthVisibleMonths || 12);
+          return Math.max(MIN_VISIBLE, Math.min(maxM, cur));
+        };
+
+        const getPxPerMonth = () => getPlotW() / getVisibleMonths();
+
+        const getMaxScroll = (visOverride) => {
+          const maxM = getWhoMaxMonth(getGrowthRecords());
+          const vis = visOverride !== undefined ? visOverride : getVisibleMonths();
+          return Math.max(0, maxM - vis);
+        };
+
+        const getTouchDist = (t0, t1) => Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+
+        const onPinchStart = (t0, t1) => {
+          stopWhoInertia();
+          dragging = false;
+          movedHorizontal = false;
+          pinching = true;
+          const rect = canvas.getBoundingClientRect();
+          const plotW = getPlotW();
+          const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
+          pinchMidRatio = Math.max(0, Math.min(1, (midX - PAD_LEFT) / plotW));
+          pinchStartDist = Math.max(10, getTouchDist(t0, t1));
+          pinchStartVisible = getVisibleMonths();
+          pinchAnchorMonth = Number(state.growthScrollMonth || 0) + pinchMidRatio * pinchStartVisible;
+        };
+
+        const onPinchMove = (t0, t1, e) => {
+          if (!pinching) return;
+          if (e && e.cancelable) e.preventDefault();
+          const maxM = getWhoMaxMonth(getGrowthRecords());
+          const curDist = Math.max(10, getTouchDist(t0, t1));
+          // 两指张开(curDist 变大) -> 可见月龄变小(放大)；两指捏合 -> 可见月龄变大(缩小)
+          const nextVisible = Math.max(MIN_VISIBLE, Math.min(maxM, pinchStartVisible * (pinchStartDist / curDist)));
+          const rect = canvas.getBoundingClientRect();
+          const plotW = getPlotW();
+          const midX = (t0.clientX + t1.clientX) / 2 - rect.left;
+          const curMidRatio = Math.max(0, Math.min(1, (midX - PAD_LEFT) / plotW));
+          const maxScroll = getMaxScroll(nextVisible);
+          state.growthVisibleMonths = nextVisible;
+          state.growthScrollMonth = Math.max(0, Math.min(maxScroll, pinchAnchorMonth - curMidRatio * nextVisible));
+          scheduleWhoRender();
         };
 
         const onStart = (x, y) => {
           stopWhoInertia();
           dragging = true;
           movedHorizontal = false;
+          pinching = false;
           startX = x;
           startY = y;
           lastX = x;
@@ -4193,7 +4298,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         };
 
         const onMove = (x, y, e) => {
-          if (!dragging) return;
+          if (!dragging || pinching) return;
           const dxTotal = x - startX;
           const dyTotal = y - startY;
           if (!movedHorizontal && Math.abs(dxTotal) > 6 && Math.abs(dxTotal) > Math.abs(dyTotal) * 1.1) {
@@ -4217,6 +4322,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         };
 
         const onEnd = () => {
+          if (pinching) {
+            pinching = false;
+            return;
+          }
           if (!dragging) return;
           dragging = false;
           if (!movedHorizontal) return;
@@ -4253,13 +4362,52 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         };
 
         canvas.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+          if (e.touches.length >= 2) {
+            onPinchStart(e.touches[0], e.touches[1]);
+          } else if (e.touches.length === 1) {
+            onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }
         }, { passive: true });
+
         canvas.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+          if (e.touches.length >= 2) {
+            if (!pinching) onPinchStart(e.touches[0], e.touches[1]);
+            onPinchMove(e.touches[0], e.touches[1], e);
+          } else if (e.touches.length === 1 && !pinching) {
+            onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+          }
         }, { passive: false });
-        canvas.addEventListener('touchend', () => onEnd(), { passive: true });
-        canvas.addEventListener('touchcancel', () => onEnd(), { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+          if (e.touches.length === 0) {
+            onEnd();
+          } else if (e.touches.length === 1 && pinching) {
+            pinching = false;
+            onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        canvas.addEventListener('touchcancel', () => { pinching = false; onEnd(); }, { passive: true });
+
+        // 桌面端滚轮/触控板捏合支持
+        canvas.addEventListener('wheel', (e) => {
+          if (!e.ctrlKey && Math.abs(e.deltaY) < 4) return;
+          if (e.ctrlKey) {
+            e.preventDefault();
+            stopWhoInertia();
+            const maxM = getWhoMaxMonth(getGrowthRecords());
+            const rect = canvas.getBoundingClientRect();
+            const plotW = getPlotW();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - PAD_LEFT) / plotW));
+            const curVis = getVisibleMonths();
+            const anchor = Number(state.growthScrollMonth || 0) + ratio * curVis;
+            const factor = e.deltaY > 0 ? 1.12 : 0.89;
+            const nextVis = Math.max(MIN_VISIBLE, Math.min(maxM, curVis * factor));
+            const maxScroll = getMaxScroll(nextVis);
+            state.growthVisibleMonths = nextVis;
+            state.growthScrollMonth = Math.max(0, Math.min(maxScroll, anchor - ratio * nextVis));
+            scheduleWhoRender();
+          }
+        }, { passive: false });
 
         canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
         window.addEventListener('mousemove', (e) => { if (dragging) onMove(e.clientX, e.clientY, e); });
@@ -4291,31 +4439,36 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const std = WHO_STANDARDS[gender];
         const growthList = getGrowthRecords();
 
-        const VISIBLE_MONTHS = 12;
         const maxMonthTotal = getWhoMaxMonth(growthList);
-        const maxScroll = Math.max(0, maxMonthTotal - VISIBLE_MONTHS);
+        const visibleMonths = Math.max(2, Math.min(maxMonthTotal, Number(state.growthVisibleMonths || 12)));
+        state.growthVisibleMonths = visibleMonths;
+        const maxScroll = Math.max(0, maxMonthTotal - visibleMonths);
 
         // 首次打开时若宝宝月龄 > 11 月，自动滚动到能看到最新月龄的位置
         if (!state.growthScrollInitialized) {
           state.growthScrollInitialized = true;
           const ageM = getBabyAgeInfo().monthsFloat;
           if (ageM > 11) {
-            state.growthScrollMonth = Math.max(0, Math.min(maxScroll, ageM - 9));
+            state.growthScrollMonth = Math.max(0, Math.min(maxScroll, ageM - visibleMonths * 0.75));
           }
         }
         state.growthScrollMonth = Math.max(0, Math.min(maxScroll, Number(state.growthScrollMonth || 0)));
         const viewStart = state.growthScrollMonth;
-        const viewEnd = viewStart + VISIBLE_MONTHS;
+        const viewEnd = viewStart + visibleMonths;
 
+        const fmtAxisShort = (m) => {
+          const r = Math.round(m);
+          return r >= 24 && r % 12 === 0 ? `${r / 12}岁` : `${r}月`;
+        };
         const rangeLbl = document.getElementById('who-range-label');
         if (rangeLbl) {
-          rangeLbl.textContent = `${Math.round(viewStart)}-${Math.round(viewEnd)}月 · 左右拖动`;
+          rangeLbl.textContent = `${fmtAxisShort(viewStart)}-${fmtAxisShort(viewEnd)} · 拖动/双指缩放`;
         }
 
         // 依据当前可见月龄区间内的 WHO 曲线与实测点动态上下缩放 Y 轴
         const sampleMs = [];
         for (let i = 0; i <= 24; i++) {
-          const m = viewStart + (VISIBLE_MONTHS * i) / 24;
+          const m = viewStart + (visibleMonths * i) / 24;
           if (m <= 72) sampleMs.push(m);
         }
         let dynMin = Infinity;
@@ -4346,7 +4499,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           dynMin = metric === 'weight' ? 2.5 : 46;
           dynMax = metric === 'weight' ? 15 : 94;
         }
-        const span = Math.max(metric === 'weight' ? 2.5 : 10, dynMax - dynMin);
+        const span = Math.max(metric === 'weight' ? 1.5 : 6, dynMax - dynMin);
         const minY = Math.max(0, dynMin - span * 0.14);
         const maxY = dynMax + span * 0.16;
 
@@ -4354,7 +4507,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const plotW = w - pad.left - pad.right;
         const plotH = h - pad.top - pad.bottom;
 
-        const mapX = (m) => pad.left + ((m - viewStart) / VISIBLE_MONTHS) * plotW;
+        const mapX = (m) => pad.left + ((m - viewStart) / visibleMonths) * plotW;
         const mapY = (v) => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
 
         // 水平参考网格线与动态 Y 轴刻度（固定左侧）
@@ -4374,25 +4527,30 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           ctx.fillText(metric === 'weight' ? val.toFixed(1) : Math.round(val), pad.left - 4, gy + 3);
         }
 
-        // 裁剪绘图区，曲线/实测点/X轴月龄随手指平滑滑动
+        // 裁剪绘图区，曲线/实测点/X轴月龄随手指平滑滑动与缩放
         ctx.save();
         ctx.beginPath();
         ctx.rect(pad.left - 2, 0, plotW + 4, h);
         ctx.clip();
 
-        // X 轴月龄刻度（每 2 个月一个主刻度）
-        const tickStart = Math.max(0, Math.floor(viewStart / 2) * 2 - 2);
-        const tickEnd = Math.ceil(viewEnd / 2) * 2 + 2;
-        for (let m = tickStart; m <= tickEnd; m += 2) {
+        // 根据缩放比例自适应 X 轴刻度步长，避免标签重叠
+        const tickStep = visibleMonths <= 6 ? 1
+          : visibleMonths <= 16 ? 2
+          : visibleMonths <= 28 ? 4
+          : visibleMonths <= 44 ? 6
+          : 12;
+        const tickStart = Math.max(0, Math.floor(viewStart / tickStep) * tickStep - tickStep);
+        const tickEnd = Math.ceil(viewEnd / tickStep) * tickStep + tickStep;
+        for (let m = tickStart; m <= tickEnd; m += tickStep) {
           const gx = mapX(m);
-          if (gx < pad.left - 16 || gx > w - pad.right + 16) continue;
+          if (gx < pad.left - 18 || gx > w - pad.right + 18) continue;
           ctx.fillStyle = textColor;
           ctx.font = '500 9px -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(m >= 24 && m % 12 === 0 ? `${m / 12}岁` : `${m}月`, gx, h - 7);
         }
 
-        // WHO 0-24 月参考曲线（仅绘制到 24 月）
+        // WHO 0-72 月参考曲线
         const curveMs = std.months;
         ctx.fillStyle = isDark ? 'rgba(52, 199, 89, 0.10)' : 'rgba(52, 199, 89, 0.12)';
         ctx.beginPath();
@@ -4428,7 +4586,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         drawCurve('p97', isDark ? 'rgba(161,161,170,0.45)' : 'rgba(113,113,122,0.4)', true, 1.2);
         drawCurve('p50', '#34C759', false, 2);
 
-        // 宝宝实测点连线（支持 12 月后及 24 月后全部实测点）
+        // 宝宝实测点连线（支持 0-6 岁及更大月龄全部实测点）
         const points = recPointsAll.map(pt => ({ x: mapX(pt.m), y: mapY(pt.val), val: pt.val, dateStr: pt.dateStr }));
         if (points.length > 0) {
           ctx.strokeStyle = metric === 'weight' ? '#007AFF' : '#34C759';
@@ -7010,6 +7168,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         // 手机切回前台 / 解锁 / 打开 App 时立即同步并取消过期提醒
         const triggerResumeSync = () => {
           updateLastFeedBanner();
+          lastCloudUpdatedAt = '';
           syncWithFamilyCloud(false);
         };
         document.addEventListener('visibilitychange', () => {
