@@ -1,0 +1,77 @@
+name: Publish OTA Hot Update
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'www/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-ota:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build OTA zip and version.json
+        run: |
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import hashlib, json, os, re, zipfile
+          from datetime import datetime, timezone
+
+          www_dir = Path("www")
+          html = (www_dir / "index.html").read_text(encoding="utf-8")
+
+          m_ver = re.search(r"const APP_VERSION = '([^']+)';", html)
+          m_bld = re.search(r"const APP_BUILD = '([^']+)';", html)
+          m_note = re.search(r"const APP_VERSION_NOTE = '([^']+)';", html)
+
+          version = (m_ver.group(1) if m_ver else "2.1.0").lstrip("vV")
+          build = m_bld.group(1) if m_bld else datetime.now(timezone.utc).strftime("%Y%m%d.1")
+          notes = m_note.group(1) if m_note else "常规优化与问题修复"
+
+          out_dir = Path("ota_dist")
+          out_dir.mkdir(exist_ok=True)
+          zip_path = out_dir / "feedly-ota.zip"
+
+          with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+              for p in sorted(www_dir.rglob("*")):
+                  if p.is_file():
+                      rel = p.relative_to(www_dir).as_posix()
+                      zf.write(p, rel)
+
+          sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+          repo_full = os.environ.get("GITHUB_REPOSITORY", "w7928746644-bit/baby_feeding_ipa")
+          bundle_url = f"https://raw.githubusercontent.com/{repo_full}/ota/feedly-ota.zip"
+
+          meta = {
+              "version": version,
+              "build": build,
+              "notes": notes,
+              "bundleUrl": bundle_url,
+              "checksum": sha256,
+              "publishedAt": datetime.now(timezone.utc).isoformat()
+          }
+          (out_dir / "version.json").write_text(
+              json.dumps(meta, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print("Generated OTA metadata:", json.dumps(meta, ensure_ascii=False))
+          PYEOF
+
+      - name: Push OTA bundle to ota branch
+        run: |
+          cd ota_dist
+          git init -b ota
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add version.json feedly-ota.zip
+          git commit -m "chore(ota): publish hot update bundle"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin ota
