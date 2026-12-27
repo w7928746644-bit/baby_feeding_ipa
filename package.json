@@ -1,6 +1,6 @@
 {
   "name": "feedly-baby",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "description": "Feedly Baby iOS & Android 原生打包工程",
   "scripts": {
     "cap:sync": "npx cap sync",
@@ -13,7 +13,8 @@
     "@capacitor/ios": "^6.1.2",
     "@capacitor/local-notifications": "^6.1.0",
     "@capacitor/app": "^6.0.1",
-    "@capacitor/preferences": "^6.0.2"
+    "@capacitor/preferences": "^6.0.2",
+    "@capgo/capacitor-updater": "^6.15.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.2"
