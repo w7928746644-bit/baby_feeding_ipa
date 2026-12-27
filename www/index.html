@@ -938,6 +938,37 @@
           </button>
         </div>
 
+        <!-- 版本信息与手动热更新 -->
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl overflow-hidden shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800">
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-bold flex items-center gap-1.5">
+                <span>🚀 版本与热更新</span>
+                <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.2.0 (20261227.2)</span>
+              </div>
+              <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
+                接入自托管热更新（手动检查更新、支持版本号与更新说明，未点击更新继续沿用当前界面）
+              </div>
+              <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
+                仅在手动点击时检查并更新，不会自动替换界面
+              </div>
+            </div>
+            <button id="btn-check-update" type="button" class="ios-btn shrink-0 px-3.5 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-2xs">
+              检查更新
+            </button>
+          </div>
+          <details class="group">
+            <summary class="px-4 py-2.5 text-[11px] text-zinc-500 cursor-pointer select-none flex items-center justify-between">
+              <span>高级：更新源地址（version.json）</span>
+              <span class="text-zinc-400 group-open:rotate-90 transition-transform">›</span>
+            </summary>
+            <div class="px-4 pb-3.5 pt-1">
+              <input id="input-ota-url" type="url" placeholder="https://raw.githubusercontent.com/.../ota/version.json" class="w-full px-3 py-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-[11px] font-mono" />
+              <div class="text-[10px] text-zinc-400 mt-1">留空默认使用仓库 `ota` 分支的 version.json</div>
+            </div>
+          </details>
+        </div>
+
       </section>
 
     </main>
@@ -1083,6 +1114,36 @@
     </div>
 
     <!-- 6. 清空全部记录二次确认弹窗 -->
+    <!-- 4. 手动热更新确认弹窗 -->
+    <div id="modal-ota-update" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-center justify-center p-5">
+      <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-zinc-200/70 dark:border-zinc-800">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🆕</span>
+            <h3 class="text-base font-bold">发现新版本</h3>
+          </div>
+          <span id="ota-new-version-badge" class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">v0.0.0</span>
+        </div>
+        <div class="text-xs text-zinc-500 mb-2">
+          当前版本：<span id="ota-cur-version-text" class="font-mono font-semibold text-zinc-700 dark:text-zinc-300">-</span>
+        </div>
+        <div class="rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] p-3 mb-3 max-h-40 overflow-y-auto">
+          <div class="text-[11px] font-semibold text-zinc-500 mb-1">更新说明</div>
+          <div id="ota-new-notes-text" class="text-xs text-zinc-800 dark:text-zinc-200 whitespace-pre-line leading-relaxed">-</div>
+        </div>
+        <div id="ota-progress-text" class="hidden text-[11px] text-ios-blue font-semibold text-center mb-3">正在下载更新包…</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-ota-later" type="button" class="ios-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+            稍后再说
+          </button>
+          <button id="btn-ota-apply" type="button" class="ios-btn py-2.5 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-2xs">
+            立即更新
+          </button>
+        </div>
+        <div class="text-[10px] text-zinc-400 text-center mt-2.5">不点击“立即更新”将继续沿用当前界面</div>
+      </div>
+    </div>
+
     <div id="modal-clear-confirm" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-center justify-center p-6">
       <div class="bg-white dark:bg-[#1C1C1E] w-full max-w-[300px] rounded-3xl p-5 text-center space-y-4 shadow-2xl">
         <div class="w-12 h-12 rounded-full bg-red-500/15 text-red-500 mx-auto flex items-center justify-center text-2xl">⚠️</div>
@@ -1471,6 +1532,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       function isCloudConfigured() {
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
+
+      const APP_VERSION = 'v2.2.0';
+      const APP_BUILD = '20261227.2';
+      const APP_VERSION_NOTE = '接入自托管热更新（手动检查更新、支持版本号与更新说明，未点击更新继续沿用当前界面）';
+      const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
+      let pendingOtaInfo = null;
+      let otaUpdating = false;
 
       const STORAGE_RECORDS_KEY = 'tuantuan_records_v3';
       const STORAGE_DELETED_IDS_KEY = 'tuantuan_deleted_ids_v3';
@@ -5422,6 +5490,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           renderScientificGuideView();
         } else if (tabName === 'settings') {
           applyRoleAndBabyUI();
+        notifyOtaAppReady();
+        renderVersionCardUI();
+        bindOtaEvents();
           renderSettingsAllButtonsAlarms();
         }
       }
@@ -7139,6 +7210,202 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             document.getElementById(targetId).classList.add('hidden');
           });
         });
+      }
+
+      // ==================== 自托管手动热更新（@capgo/capacitor-updater） ====================
+      function getCapacitorUpdaterPlugin() {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater
+          ? window.Capacitor.Plugins.CapacitorUpdater
+          : null;
+      }
+
+      function notifyOtaAppReady() {
+        try {
+          const updater = getCapacitorUpdaterPlugin();
+          if (updater && typeof updater.notifyAppReady === 'function') {
+            updater.notifyAppReady();
+          }
+        } catch (err) {
+          console.warn('OTA notifyAppReady skipped:', err);
+        }
+      }
+
+      function getOtaVersionUrl() {
+        const custom = (state && state.settings && state.settings.otaVersionUrl || '').trim();
+        return custom || DEFAULT_OTA_VERSION_URL;
+      }
+
+      function compareSemver(a, b) {
+        const pa = String(a || '0').replace(/^[vV]/, '').split('.').map(n => parseInt(n, 10) || 0);
+        const pb = String(b || '0').replace(/^[vV]/, '').split('.').map(n => parseInt(n, 10) || 0);
+        const len = Math.max(pa.length, pb.length, 3);
+        for (let i = 0; i < len; i++) {
+          const da = pa[i] || 0;
+          const db = pb[i] || 0;
+          if (da > db) return 1;
+          if (da < db) return -1;
+        }
+        return 0;
+      }
+
+      function isRemoteVersionNewer(remoteVer, remoteBuild) {
+        const cmp = compareSemver(remoteVer, APP_VERSION);
+        if (cmp > 0) return true;
+        if (cmp < 0) return false;
+        const rBuild = String(remoteBuild || '').trim();
+        const lBuild = String(APP_BUILD || '').trim();
+        if (rBuild && lBuild && rBuild !== lBuild) {
+          return rBuild > lBuild;
+        }
+        return false;
+      }
+
+      function renderVersionCardUI() {
+        const verEl = document.getElementById('app-version-label');
+        const noteEl = document.getElementById('app-build-note');
+        const urlEl = document.getElementById('input-ota-url');
+        if (verEl) verEl.textContent = `${APP_VERSION} (${APP_BUILD})`;
+        if (noteEl) noteEl.textContent = APP_VERSION_NOTE;
+        if (urlEl) urlEl.value = (state.settings && state.settings.otaVersionUrl) || '';
+      }
+
+      async function checkForOtaUpdate() {
+        const btn = document.getElementById('btn-check-update');
+        const statusEl = document.getElementById('ota-status-text');
+        if (!btn) return;
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '检查中…';
+        if (statusEl) statusEl.textContent = '正在连接更新服务器…';
+
+        try {
+          const baseUrl = getOtaVersionUrl();
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const fetchUrl = `${baseUrl}${sep}t=${Date.now()}`;
+          const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const remote = await res.json();
+          const remoteVer = String(remote.version || '').trim().replace(/^[vV]/, '');
+          const remoteBuild = String(remote.build || '').trim();
+          const remoteNotes = String(remote.notes || '常规优化与问题修复').trim();
+          const bundleUrl = String(remote.bundleUrl || '').trim();
+
+          if (!remoteVer || !bundleUrl) {
+            throw new Error('更新清单格式不完整');
+          }
+
+          if (isRemoteVersionNewer(remoteVer, remoteBuild)) {
+            pendingOtaInfo = {
+              version: remoteVer,
+              build: remoteBuild,
+              notes: remoteNotes,
+              bundleUrl,
+              checksum: String(remote.checksum || '').trim()
+            };
+            if (statusEl) {
+              statusEl.textContent = `发现新版本 v${remoteVer}${remoteBuild ? ` (${remoteBuild})` : ''}，点击检查更新可查看`;
+            }
+            const badgeEl = document.getElementById('ota-new-version-badge');
+            const curEl = document.getElementById('ota-cur-version-text');
+            const notesEl = document.getElementById('ota-new-notes-text');
+            const progEl = document.getElementById('ota-progress-text');
+            const applyBtn = document.getElementById('btn-ota-apply');
+            if (badgeEl) badgeEl.textContent = `v${remoteVer}${remoteBuild ? ` (${remoteBuild})` : ''}`;
+            if (curEl) curEl.textContent = `${APP_VERSION} (${APP_BUILD})`;
+            if (notesEl) notesEl.textContent = remoteNotes;
+            if (progEl) {
+              progEl.classList.add('hidden');
+              progEl.textContent = '正在下载更新包…';
+            }
+            if (applyBtn) {
+              applyBtn.disabled = false;
+              applyBtn.textContent = '立即更新';
+            }
+            document.getElementById('modal-ota-update').classList.remove('hidden');
+          } else {
+            pendingOtaInfo = null;
+            if (statusEl) {
+              statusEl.textContent = `当前已是最新版本（${APP_VERSION}），暂无更新`;
+            }
+            showToast('当前已是最新版本，暂无更新 ✅', '✅');
+          }
+        } catch (err) {
+          console.warn('OTA check failed:', err);
+          if (statusEl) {
+            statusEl.textContent = `检查失败：${err.message || '网络异常'}（请稍后再试）`;
+          }
+          showToast('检查更新失败，请检查网络或更新源地址', '⚠️');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+
+      async function applyPendingOtaUpdate() {
+        if (!pendingOtaInfo || otaUpdating) return;
+        const progEl = document.getElementById('ota-progress-text');
+        const applyBtn = document.getElementById('btn-ota-apply');
+        const laterBtn = document.getElementById('btn-ota-later');
+        const updater = getCapacitorUpdaterPlugin();
+
+        // 浏览器 / Safari 网页版直接刷新加载最新版
+        if (!updater || typeof updater.download !== 'function' || typeof updater.set !== 'function') {
+          showToast('网页版正在刷新获取最新版本…', '🔄');
+          setTimeout(() => window.location.reload(), 500);
+          return;
+        }
+
+        otaUpdating = true;
+        if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '更新中…'; }
+        if (laterBtn) laterBtn.disabled = true;
+        if (progEl) {
+          progEl.classList.remove('hidden');
+          progEl.textContent = `正在下载 v${pendingOtaInfo.version} 更新包…`;
+        }
+
+        try {
+          const dlOpts = {
+            url: pendingOtaInfo.bundleUrl,
+            version: pendingOtaInfo.build ? `${pendingOtaInfo.version}-${pendingOtaInfo.build}` : pendingOtaInfo.version
+          };
+          if (pendingOtaInfo.checksum) {
+            dlOpts.checksum = pendingOtaInfo.checksum;
+          }
+          const bundle = await updater.download(dlOpts);
+          if (progEl) progEl.textContent = '下载完成，正在切换至新版本…';
+          await updater.set(bundle);
+        } catch (err) {
+          console.error('OTA apply failed:', err);
+          if (progEl) progEl.textContent = `更新失败：${err.message || '下载异常'}，将继续使用当前版本`;
+          if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = '重试更新'; }
+          if (laterBtn) laterBtn.disabled = false;
+          otaUpdating = false;
+          showToast('更新包下载失败，已保留当前版本', '⚠️');
+        }
+      }
+
+      function bindOtaEvents() {
+        const checkBtn = document.getElementById('btn-check-update');
+        const laterBtn = document.getElementById('btn-ota-later');
+        const applyBtn = document.getElementById('btn-ota-apply');
+        const urlInput = document.getElementById('input-ota-url');
+        if (checkBtn) checkBtn.addEventListener('click', checkForOtaUpdate);
+        if (laterBtn) {
+          laterBtn.addEventListener('click', () => {
+            document.getElementById('modal-ota-update').classList.add('hidden');
+            showToast('已跳过本次更新，继续使用当前版本', 'ℹ️');
+          });
+        }
+        if (applyBtn) applyBtn.addEventListener('click', applyPendingOtaUpdate);
+        if (urlInput) {
+          urlInput.addEventListener('change', (e) => {
+            state.settings.otaVersionUrl = e.target.value.trim();
+            saveLocalState();
+            showToast('更新源地址已保存', '✅');
+          });
+        }
       }
 
       // ==================== 应用初始化入口 ====================
