@@ -29,16 +29,29 @@ jobs:
       - name: Add and sync iOS platform
         run: |
           if [ ! -d "ios" ]; then
-            npx cap add ios
+            npx cap add ios || true
           fi
-          if [ -f "ios/App/Podfile" ]; then
-            sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/g" ios/App/Podfile
-            sed -i '' "s/platform :ios, '14.0'/platform :ios, '15.0'/g" ios/App/Podfile
-          fi
-          if [ -f "ios/App/App.xcodeproj/project.pbxproj" ]; then
-            sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
-            sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 14.0;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
-          fi
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          import re
+
+          podfile = Path("ios/App/Podfile")
+          if podfile.exists():
+              txt = podfile.read_text(encoding="utf-8")
+              if re.search(r"platform\s*:ios\s*,", txt):
+                  txt = re.sub(r"platform\s*:ios\s*,\s*['\"][^'\"]+['\"]", "platform :ios, '15.0'", txt)
+              else:
+                  txt = "platform :ios, '15.0'\n" + txt
+              podfile.write_text(txt, encoding="utf-8")
+              print("Updated Podfile platform to iOS 15.0")
+
+          pbx = Path("ios/App/App.xcodeproj/project.pbxproj")
+          if pbx.exists():
+              txt = pbx.read_text(encoding="utf-8")
+              txt = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET\s*=\s*\d+(\.\d+)?;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", txt)
+              pbx.write_text(txt, encoding="utf-8")
+              print("Updated project.pbxproj IPHONEOS_DEPLOYMENT_TARGET to 15.0")
+          PYEOF
           npx cap sync ios
 
       - name: Set iOS App Icon
