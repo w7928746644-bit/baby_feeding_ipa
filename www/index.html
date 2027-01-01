@@ -78,10 +78,129 @@
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
     }
+    /* 防止 iOS 后台切回后首次点击被延迟或误吞 */
+    button, a, [role="button"], .ios-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
     /* iOS 弹性触觉按压反馈 */
     .ios-btn {
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.2s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
+    }
+    /* 暖奶白柔和视觉风格（参考截图柔和浅暖色系） */
+    html:not(.dark) body.desktop-shell-bg {
+      background-color: #EFE8DD;
+    }
+    html:not(.dark) #app-shell {
+      background: linear-gradient(180deg, #FAF6F0 0%, #F5EFE6 100%);
+    }
+    html:not(.dark) header.ios-blur {
+      background: rgba(250, 246, 240, 0.80) !important;
+      border-bottom-color: rgba(226, 217, 202, 0.65) !important;
+    }
+    html.dark header.ios-blur {
+      background: rgba(10, 10, 12, 0.82) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    html:not(.dark) #app-shell main .bg-white {
+      background-color: #FFFDF9 !important;
+      border-color: rgba(230, 221, 207, 0.85) !important;
+      box-shadow: 0 6px 20px -12px rgba(92, 74, 48, 0.14), 0 1px 3px rgba(92, 74, 48, 0.04) !important;
+    }
+    html:not(.dark) #btn-add-diaper-change {
+      background: linear-gradient(135deg, #E8C98F 0%, #D9B472 100%) !important;
+      color: #4A3818 !important;
+    }
+    /* 苹果液态玻璃（Apple Liquid Glass）可滑动悬浮导航栏 */
+    .liquid-glass-nav {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0.84) 0%, rgba(246, 240, 231, 0.72) 100%);
+      backdrop-filter: saturate(210%) blur(32px);
+      -webkit-backdrop-filter: saturate(210%) blur(32px);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        0 14px 36px -10px rgba(72, 58, 40, 0.18),
+        0 2px 8px -2px rgba(72, 58, 40, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(215, 205, 190, 0.45);
+      touch-action: pan-y;
+    }
+    html.dark .liquid-glass-nav {
+      background: linear-gradient(180deg, rgba(44, 44, 48, 0.76) 0%, rgba(26, 26, 30, 0.66) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 16px 40px -10px rgba(0, 0, 0, 0.58),
+        0 2px 10px -2px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    }
+    #liquid-glass-thumb {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.38s cubic-bezier(0.26, 1.32, 0.42, 1), scale 0.22s ease;
+      background: linear-gradient(180deg, rgba(196, 224, 242, 0.78) 0%, rgba(168, 207, 232, 0.56) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        0 4px 12px -4px rgba(62, 127, 168, 0.32);
+    }
+    html.dark #liquid-glass-thumb {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.42) 0%, rgba(37, 99, 235, 0.26) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 4px 14px -4px rgba(37, 99, 235, 0.45);
+    }
+    #liquid-glass-thumb.is-dragging {
+      transition: none !important;
+      transform-origin: center;
+    }
+    .liquid-tab-btn {
+      position: relative;
+      z-index: 1;
+      border-radius: 9999px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .liquid-tab-btn.is-active {
+      color: #2B6D96 !important;
+    }
+    html.dark .liquid-tab-btn.is-active {
+      color: #93C5FD !important;
+    }
+    .liquid-tab-btn.is-active .tab-icon-glyph {
+      transform: translateY(-1px) scale(1.08);
+    }
+    .tab-icon-glyph {
+      display: inline-block;
+      transition: transform 0.26s cubic-bezier(0.26, 1.32, 0.42, 1);
+    }
+    .liquid-nav-wrap {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+    /* 全局轻盈卡片柔光质感 */
+    .sleep-card-glow {
+      background: linear-gradient(135deg, #EAF0F4 0%, #F2F5F7 100%);
+    }
+    html.dark .sleep-card-glow {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(139, 92, 246, 0.10) 100%);
+    }
+    /* 睡眠中呼吸小圆点 */
+    @keyframes sleepPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .sleep-pulse-dot {
+      animation: sleepPulse 1.8s ease-in-out infinite;
     }
     .ios-btn:active {
       transform: scale(0.95);
@@ -172,7 +291,7 @@
     </div>
 
     <!-- iOS 顶部毛玻璃导航栏 -->
-    <header class="ios-blur bg-[#F2F2F7]/85 dark:bg-black/80 sticky top-0 z-20 safe-x safe-top pb-2.5 border-b border-zinc-200/70 dark:border-zinc-800/80 shrink-0">
+    <header class="ios-blur bg-[#F2F2F7]/75 dark:bg-black/80 sticky top-0 z-20 safe-x safe-top pb-2.5 border-b border-white/60 dark:border-white/10 shrink-0">
       <div class="flex items-center justify-between mb-1.5 gap-2">
         <!-- 妈妈 / 爸爸身份一键切换胶囊 -->
         <button id="role-toggle-btn" type="button" class="ios-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1C1C1E] shadow-2xs border border-zinc-200/80 dark:border-zinc-800">
@@ -224,7 +343,7 @@
     </div>
 
     <!-- 主内容滚动区域 -->
-    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar safe-x pt-3 pb-5 space-y-4">
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar safe-x pt-3 pb-28 space-y-4">
 
       <!-- ==================== 视图 1：今日打卡 ==================== -->
       <section id="view-today" class="space-y-4">
@@ -385,6 +504,32 @@
           <button id="btn-add-formula" type="button" class="ios-btn w-full py-2.5 rounded-xl text-xs font-bold bg-ios-orange text-white shadow-xs">
             🍼 记录奶粉 (<span id="btn-formula-label-ml">120</span> ml)
           </button>
+        </div>
+
+        <!-- 🌙 宝宝睡眠计时与一键打卡 -->
+        <div class="bg-white dark:bg-[#1C1C1E] sleep-card-glow rounded-2xl p-3.5 shadow-2xs border border-indigo-200/60 dark:border-indigo-500/25">
+          <div class="flex items-center justify-between gap-2.5 mb-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">🌙</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold">宝宝睡眠</span>
+                  <span id="today-sleep-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 tabular-nums">0小时0分</span>
+                  <span id="sleep-running-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 sleep-pulse-dot"></span>
+                </div>
+                <div id="sleep-status-sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">今日 0 段 · 点击开始记录睡眠</div>
+              </div>
+            </div>
+            <div id="sleep-live-clock" class="hidden text-base font-extrabold text-violet-600 dark:text-violet-300 tabular-nums shrink-0">00:00</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-sleep-toggle" type="button" class="ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs">
+              🌙 开始睡眠计时
+            </button>
+            <button id="btn-sleep-manual" type="button" class="ios-btn py-2.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-[#2C2C2E] text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70">
+              补录
+            </button>
+          </div>
         </div>
 
         <!-- 🩲 更换尿不湿 & 💧 小便 / 💩 大便一键打卡 -->
@@ -578,10 +723,30 @@
           </div>
         </div>
 
+        <!-- 图表三：近7天每日睡眠时长趋势图（支持左右拖动） -->
+        <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <h2 id="trend-sleep-title" class="text-base font-bold truncate">🌙 近 7 天睡眠趋势</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-500/12 text-violet-600 dark:text-violet-300 font-semibold shrink-0">总时长 & 最长单次</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">按住图表左右拖动 · 与上方同步滚动</p>
+            <button type="button" data-trend-shift="reset" class="trend-nav-btn trend-reset-btn hidden ios-btn px-2.5 py-0.5 rounded-full bg-ios-blue/12 text-ios-blue text-[10px] font-bold shrink-0">回到今天</button>
+          </div>
+          <div class="relative w-full h-52 select-none" style="touch-action: pan-y;">
+            <canvas id="chart-sleep" class="w-full h-full" style="touch-action: pan-y;"></canvas>
+          </div>
+          <div id="trend-selected-sleep-info" class="mt-3 p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-600 dark:text-zinc-300">今日睡眠汇总</span>
+            <span class="font-bold text-violet-600 dark:text-violet-300 tabular-nums">--</span>
+          </div>
+
+        </div>
+
         <!-- 7天日均水平 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
           <h3 id="trend-avg-title" class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-2.5">近 7 天日均水平</h3>
-          <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
               <div class="text-[11px] text-zinc-500">日均奶粉</div>
               <div id="avg-7d-formula" class="text-base font-bold text-ios-orange tabular-nums mt-0.5">0 ml</div>
@@ -593,6 +758,10 @@
             <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
               <div class="text-[11px] text-zinc-500">日均换尿布</div>
               <div id="avg-7d-diaper" class="text-base font-bold text-ios-indigo tabular-nums mt-0.5">0 片</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
+              <div class="text-[11px] text-zinc-500">日均睡眠</div>
+              <div id="avg-7d-sleep" class="text-base font-bold text-violet-600 dark:text-violet-300 tabular-nums mt-0.5">0 h</div>
             </div>
           </div>
         </div>
@@ -945,10 +1114,10 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.2.1 (20261227.3)</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.4.1 (20270102.3)</span>
                 </div>
                 <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
-                  在版本卡片新增「检测版本」与「立即更新」双按钮（手动更新，不点击继续沿用当前界面）
+                  修复深色模式顶部栏背景发灰问题，优化深色半透明毛玻璃对比度
                 </div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
@@ -980,31 +1149,34 @@
 
     </main>
 
-    <!-- iOS 底部毛玻璃 Tab Bar（5 栏精简原生布局） -->
-    <nav class="ios-blur bg-white/85 dark:bg-[#1C1C1E]/85 border-t border-zinc-200/80 dark:border-zinc-800/80 safe-x pt-2 safe-bottom z-30 shrink-0">
-      <div class="grid grid-cols-5 gap-0.5">
-        <button type="button" data-tab="today" class="tab-btn ios-btn flex flex-col items-center justify-center py-1 text-ios-blue">
-          <span class="text-lg leading-none mb-1">🍼</span>
-          <span class="text-[10px] font-bold">今日打卡</span>
-        </button>
-        <button type="button" data-tab="growth" class="tab-btn ios-btn flex flex-col items-center justify-center py-1 text-zinc-400 dark:text-zinc-500">
-          <span class="text-lg leading-none mb-1">🏅</span>
-          <span class="text-[10px] font-semibold">成长报告</span>
-        </button>
-        <button type="button" data-tab="archive" class="tab-btn ios-btn flex flex-col items-center justify-center py-1 text-zinc-400 dark:text-zinc-500">
-          <span class="text-lg leading-none mb-1">📅</span>
-          <span class="text-[10px] font-semibold">历史归档</span>
-        </button>
-        <button type="button" data-tab="guide" class="tab-btn ios-btn flex flex-col items-center justify-center py-1 text-zinc-400 dark:text-zinc-500">
-          <span class="text-lg leading-none mb-1">📖</span>
-          <span class="text-[10px] font-semibold">科学指南</span>
-        </button>
-        <button type="button" data-tab="settings" class="tab-btn ios-btn flex flex-col items-center justify-center py-1 text-zinc-400 dark:text-zinc-500">
-          <span class="text-lg leading-none mb-1">⚙️</span>
-          <span class="text-[10px] font-semibold">设置备份</span>
-        </button>
-      </div>
-    </nav>
+    <!-- Apple Liquid Glass 悬浮液态玻璃底部导航栏 -->
+    <div class="liquid-nav-wrap fixed inset-x-0 bottom-0 z-30 pointer-events-none flex justify-center">
+      <nav id="liquid-tab-bar" class="liquid-glass-nav pointer-events-auto w-full max-w-[390px] rounded-full p-1.5">
+        <div id="liquid-glass-thumb" aria-hidden="true"></div>
+        <div class="grid grid-cols-5 relative z-10">
+          <button type="button" data-tab="today" class="tab-btn liquid-tab-btn is-active flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
+            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">🍼</span>
+            <span class="text-[10px] font-bold">打卡</span>
+          </button>
+          <button type="button" data-tab="growth" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
+            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📈</span>
+            <span class="text-[10px] font-semibold">报告</span>
+          </button>
+          <button type="button" data-tab="archive" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
+            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📅</span>
+            <span class="text-[10px] font-semibold">归档</span>
+          </button>
+          <button type="button" data-tab="guide" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
+            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📖</span>
+            <span class="text-[10px] font-semibold">指南</span>
+          </button>
+          <button type="button" data-tab="settings" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
+            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">⚙️</span>
+            <span class="text-[10px] font-semibold">设置</span>
+          </button>
+        </div>
+      </nav>
+    </div>
 
     <!-- ==================== 模态弹窗组件 ==================== -->
 
@@ -1121,6 +1293,39 @@
     </div>
 
     <!-- 6. 清空全部记录二次确认弹窗 -->
+    <!-- 手动补录睡眠弹窗 -->
+    <div id="modal-sleep-manual" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-[#1C1C1E] w-full sm:w-[370px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold">🌙 补录宝宝睡眠</h3>
+          <button type="button" data-close="modal-sleep-manual" class="modal-close-btn w-7 h-7 rounded-full bg-zinc-200/80 dark:bg-zinc-700 text-xs font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-sleep-preset="30" class="sleep-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">30分</button>
+          <button type="button" data-sleep-preset="60" class="sleep-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">1小时</button>
+          <button type="button" data-sleep-preset="90" class="sleep-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">1.5小时</button>
+          <button type="button" data-sleep-preset="120" class="sleep-preset-btn ios-btn py-2 rounded-xl text-xs font-semibold bg-[#F2F2F7] dark:bg-[#2C2C2E]">2小时</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-zinc-500 block mb-1">睡眠时长（分钟）</label>
+            <input id="manual-sleep-mins" type="number" min="5" max="960" step="5" value="60" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-zinc-500 block mb-1">醒来时间</label>
+            <input id="manual-sleep-end-time" type="time" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-zinc-500 block mb-1">睡眠备注（选填）</label>
+          <input id="manual-sleep-note" type="text" placeholder="如：安稳熟睡 / 夜醒一次 / 抱睡" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] text-xs" />
+        </div>
+        <button id="btn-submit-manual-sleep" type="button" class="ios-btn w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs">
+          保存睡眠记录
+        </button>
+      </div>
+    </div>
+
     <!-- 4. 手动热更新确认弹窗 -->
     <div id="modal-ota-update" class="hidden fixed inset-0 z-50 bg-black/45 ios-blur flex items-center justify-center p-5">
       <div class="bg-white dark:bg-[#1C1C1E] rounded-3xl w-full max-w-sm p-5 shadow-2xl border border-zinc-200/70 dark:border-zinc-800">
@@ -1540,9 +1745,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.2.1';
-      const APP_BUILD = '20261227.3';
-      const APP_VERSION_NOTE = '在版本卡片新增「检测版本」与「立即更新」双按钮（手动更新，不点击继续沿用当前界面）';
+      const APP_VERSION = 'v2.4.1';
+      const APP_BUILD = '20270102.3';
+      const APP_VERSION_NOTE = '修复深色模式顶部栏背景发灰问题，优化深色半透明毛玻璃对比度';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -1551,6 +1756,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       const STORAGE_DELETED_IDS_KEY = 'tuantuan_deleted_ids_v3';
       const STORAGE_SETTINGS_KEY = 'tuantuan_settings_v3';
       const STORAGE_TIMER_KEY = 'tuantuan_active_timer_v3';
+      const STORAGE_SLEEP_TIMER_KEY = 'tuantuan_sleep_timer_v3';
+      let isUserInteracting = false;
+      let lastTouchEndMs = 0;
+      let deferredRenderAfterTouch = false;
+      let sleepTimer = { running: false, startTs: null, intervalId: null };
 
       const BUTTON_REMINDER_META = {};
 
@@ -2037,9 +2247,28 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       // 在用户首次点击/触摸时解锁 iOS WKWebView / Safari AudioContext
+      document.addEventListener('touchstart', () => {
+        isUserInteracting = true;
+      }, { passive: true });
+      document.addEventListener('touchend', () => {
+        isUserInteracting = false;
+        lastTouchEndMs = Date.now();
+        if (deferredRenderAfterTouch) {
+          deferredRenderAfterTouch = false;
+          setTimeout(() => {
+            if (!isUserInteracting) renderAll();
+          }, 260);
+        }
+      }, { passive: true });
+      document.addEventListener('touchcancel', () => {
+        isUserInteracting = false;
+        lastTouchEndMs = Date.now();
+      }, { passive: true });
       ['pointerdown', 'touchstart', 'click'].forEach(evt => {
         document.addEventListener(evt, () => {
-          ensureAudioContextUnlocked();
+          setTimeout(() => {
+            try { ensureAudioContextUnlocked(); } catch (e) {}
+          }, 0);
         }, { passive: true });
       });
 
@@ -3169,7 +3398,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             rows = await res.json();
           }
 
-          if (state.deletedIds.size > 0) {
+          if (state.deletedIds.size > 0 && (isManual || isFullSync)) {
             await Promise.all(Array.from(state.deletedIds).map(delId => deleteRecordFromCloud(delId)));
           }
 
@@ -3354,10 +3583,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           if (st) {
             diag = diagnoseHttpError(st, err.detail || err.message);
           } else if (err && err.name === 'AbortError') {
+            const toSec = isFullSync ? 20 : 12;
             diag = {
-              code: 'TIMEOUT (10s)',
-              reason: '连接 Supabase 超过 10 秒未响应。',
-              solution: '请检查手机网络是否畅通，国内网络可尝试切换 Wi-Fi 或开启代理。'
+              code: `TIMEOUT (${toSec}s)`,
+              reason: `连接 Supabase 超过 ${toSec} 秒未响应。`,
+              solution: '请检查手机网络是否畅通，可尝试切换 Wi-Fi 或 5G 后重试。'
             };
           } else {
             diag = {
@@ -3642,7 +3872,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       // ==================== 汇总计算与 UI 渲染 ====================
       function computeDailySummary(dateStr) {
         const list = state.records.filter(r => r.dateStr === dateStr && r.type !== 'growth').sort((a, b) => b.timestamp - a.timestamp);
-        let leftMin = 0, rightMin = 0, formulaMl = 0, formulaCnt = 0, peeCnt = 0, poopCnt = 0, diaperChangeCnt = 0;
+        let leftMin = 0, rightMin = 0, formulaMl = 0, formulaCnt = 0, peeCnt = 0, poopCnt = 0, diaperChangeCnt = 0, sleepMinutes = 0, sleepCnt = 0, longestSleepMin = 0;
         list.forEach(r => {
           if (r.type === 'breast') {
             leftMin += Number(r.leftMinutes || 0);
@@ -3656,9 +3886,14 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             poopCnt++;
           } else if (r.type === 'diaper_change') {
             diaperChangeCnt++;
+          } else if (r.type === 'sleep') {
+            const sm = Math.max(0, Number(r.durationMinutes || 0));
+            sleepMinutes += sm;
+            sleepCnt++;
+            if (sm > longestSleepMin) longestSleepMin = sm;
           }
         });
-        return { list, leftMin, rightMin, totalBreastMin: leftMin + rightMin, formulaMl, formulaCnt, peeCnt, poopCnt, diaperChangeCnt };
+        return { list, leftMin, rightMin, totalBreastMin: leftMin + rightMin, formulaMl, formulaCnt, peeCnt, poopCnt, diaperChangeCnt, sleepMinutes, sleepCnt, longestSleepMin, sleepHours: +(sleepMinutes / 60).toFixed(1), longestSleepHours: +(longestSleepMin / 60).toFixed(1) };
       }
 
       function updateLastFeedBanner() {
@@ -3745,6 +3980,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             title = `更换尿不湿 · 1 片`;
             desc = rec.note || '保持小屁屁干爽透气';
             badgeStyle = 'bg-indigo-500/15 text-ios-indigo';
+          } else if (rec.type === 'sleep') {
+            const durM = Math.max(0, Number(rec.durationMinutes || 0));
+            const h = Math.floor(durM / 60);
+            const m = durM % 60;
+            const durTxt = h > 0 ? `${h}小时${m > 0 ? m + '分' : ''}` : `${m}分钟`;
+            icon = '🌙';
+            title = `睡眠 · ${durTxt}`;
+            desc = rec.startTs ? `${formatHHMM(rec.startTs)} - ${formatHHMM(rec.timestamp)}${rec.note ? ' · ' + rec.note : ''}` : (rec.note || '宝宝睡眠记录');
+            badgeStyle = 'bg-violet-500/15 text-violet-600 dark:text-violet-300';
           } else if (rec.type === 'pee') {
             icon = '💧';
             title = `小便打卡`;
@@ -3806,6 +4050,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         document.getElementById('today-diaper-change-badge').textContent = `${stats.diaperChangeCnt}片`;
         document.getElementById('today-pee-badge').textContent = `${stats.peeCnt}次`;
         document.getElementById('today-poop-badge').textContent = `${stats.poopCnt}次`;
+        const sleepBadge = document.getElementById('today-sleep-badge');
+        if (sleepBadge) {
+          const sh = Math.floor(stats.sleepMinutes / 60);
+          const sm = stats.sleepMinutes % 60;
+          sleepBadge.textContent = `${sh}小时${sm}分`;
+        }
+        updateSleepTimerUI();
         document.getElementById('today-count-label').textContent = `共 ${stats.list.length} 条记录`;
 
         renderCustomButtonsGrid();
@@ -4770,18 +5021,22 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       function renderGrowthAndReportView() {
         const report = computeComprehensiveReport();
+        const sleepAi = getSleepAiInsightData();
         const reportEl = document.getElementById('comprehensive-report-card');
         if (reportEl) {
+          const mergedTips = [...report.tips, ...sleepAi.tips];
           reportEl.innerHTML = `
-            <div class="rounded-2xl bg-gradient-to-r ${report.gradeColor} p-4 text-white flex items-center justify-between gap-3">
-              <div>
-                <div class="text-[11px] text-white/85 font-medium">宝宝综合喂养与成长评估 · ${report.ageInfo.label}</div>
-                <div class="text-base font-bold mt-0.5">${report.grade}</div>
-                <div class="text-[11px] text-white/90 mt-1">匹配标准：${report.guide.label}（建议 ${report.guide.targetMilkMl[0]}-${report.guide.targetMilkMl[1]}ml/天）</div>
+            <div class="rounded-2xl bg-gradient-to-br from-[#5B95BA] via-[#6AA3C4] to-[#8DBBD5] dark:from-[#2C5673] dark:to-[#1F3F57] p-4 text-white flex items-center justify-between gap-3 shadow-xs">
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1 text-[10px] font-semibold bg-white/20 px-2 py-0.5 rounded-full mb-1">
+                  <span>✨</span><span>AI 统一综合报告 · ${report.ageInfo.label}</span>
+                </div>
+                <div class="text-base font-bold leading-snug">${report.grade}</div>
+                <div class="text-[11px] text-white/90 mt-1">奶量建议 ${report.guide.targetMilkMl[0]}-${report.guide.targetMilkMl[1]}ml/天 · 睡眠建议 ${sleepAi.target.minH}-${sleepAi.target.maxH}h/天</div>
               </div>
-              <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex flex-col items-center justify-center shrink-0 border border-white/25">
+              <div class="w-16 h-16 rounded-2xl bg-white/22 backdrop-blur-md flex flex-col items-center justify-center shrink-0 border border-white/30">
                 <span class="text-2xl font-extrabold tabular-nums leading-none">${report.totalScore}</span>
-                <span class="text-[10px] text-white/85 mt-0.5">综合得分</span>
+                <span class="text-[10px] text-white/90 mt-0.5">综合得分</span>
               </div>
             </div>
 
@@ -4789,25 +5044,29 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               ${report.dims.map(d => {
                 const pct = Math.round((d.score / d.max) * 100);
                 return `
-                  <div class="p-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] space-y-1.5">
+                  <div class="p-2.5 rounded-xl bg-[#F5EFE6]/70 dark:bg-[#2C2C2E] space-y-1.5 border border-[#ECE4D8]/70 dark:border-zinc-700/50">
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-semibold text-zinc-700 dark:text-zinc-200">${d.name}</span>
                       <span class="font-bold tabular-nums">${d.score}/${d.max}</span>
                     </div>
-                    <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+                    <div class="w-full h-1.5 rounded-full bg-zinc-200/80 dark:bg-zinc-700 overflow-hidden">
                       <div class="h-full ${d.color} rounded-full" style="width: ${pct}%"></div>
                     </div>
                   </div>`;
               }).join('')}
             </div>
 
-            <div class="p-3 rounded-xl bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/15 space-y-1.5">
-              <div class="text-xs font-bold text-ios-blue flex items-center gap-1.5">
-                <span>💡</span>
-                <span>专属喂养与成长分析建议</span>
+            <div class="p-3.5 rounded-2xl bg-[#EEF5F9] dark:bg-[#1E2A33] border border-[#D4E5F0] dark:border-[#2E4657] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-[#2B6D96] dark:text-[#7DC0E8] flex items-center gap-1.5">
+                  <span>🤖</span>
+                  <span>AI 专属喂养 · 睡眠 · 成长统一分析</span>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sleepAi.badgeClass}">${sleepAi.badgeText}</span>
               </div>
+              <p class="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">${sleepAi.summary}</p>
               <ul class="text-xs text-zinc-600 dark:text-zinc-300 space-y-1 list-disc list-inside leading-relaxed">
-                ${report.tips.map(t => `<li>${t}</li>`).join('')}
+                ${mergedTips.map(t => `<li>${t}</li>`).join('')}
               </ul>
             </div>`;
         }
@@ -5239,9 +5498,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
         const feedTitleEl = document.getElementById('trend-feed-title');
         const diaperTitleEl = document.getElementById('trend-diaper-title');
+        const sleepTitleEl = document.getElementById('trend-sleep-title');
         const avgTitleEl = document.getElementById('trend-avg-title');
         if (feedTitleEl) feedTitleEl.textContent = offRounded === 0 ? '📈 近 7 天喂养量趋势' : `📈 ${startLbl}-${endLbl} 喂养趋势`;
         if (diaperTitleEl) diaperTitleEl.textContent = offRounded === 0 ? '💧🩲 近 7 天排泄与换尿布趋势' : `💧🩲 ${startLbl}-${endLbl} 排泄趋势`;
+        if (sleepTitleEl) sleepTitleEl.textContent = offRounded === 0 ? '🌙 近 7 天睡眠趋势' : `🌙 ${startLbl}-${endLbl} 睡眠趋势`;
         if (avgTitleEl) avgTitleEl.textContent = offRounded === 0 ? '近 7 天日均水平' : `${rangeTitle}日均水平`;
 
         document.querySelectorAll('.trend-reset-btn').forEach(btn => {
@@ -5258,6 +5519,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         if (fEl) fEl.textContent = `${avgFormula} ml`;
         if (bEl) bEl.textContent = `${avgBreast} 分`;
         if (dEl) dEl.textContent = `${avgDiaper} 片`;
+        const avgSleepH = (visibleData.reduce((a, d) => a + Number(d.sleepHours || 0), 0) / 7).toFixed(1);
+        const sEl = document.getElementById('avg-7d-sleep');
+        if (sEl) sEl.textContent = `${avgSleepH} h`;
 
         if (!state.selectedTrendDateStr) {
           state.selectedTrendDateStr = visibleData[6].dateStr;
@@ -5305,6 +5569,28 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               <span class="font-bold tabular-nums text-ios-indigo">换尿布 ${d.diaperChangeCnt}片 · 小便 ${d.peeCnt}次 · <span class="text-ios-brown">大便 ${d.poopCnt}次</span></span>`;
           }
         });
+
+        drawDualAxisChart('chart-sleep', renderData, {
+          scrollDays,
+          scaleData: visibleData,
+          barKey: 'sleepHours',
+          barColor: '#8B5CF6',
+          barLabel: '总睡眠(小时)',
+          lineKey: 'longestSleepHours',
+          lineColor: '#3B82F6',
+          lineLabel: '最长单次(小时)',
+          onSelect: (d) => {
+            if (!d) return;
+            const infoEl = document.getElementById('trend-selected-sleep-info');
+            if (infoEl) {
+              infoEl.innerHTML = `
+                <span class="font-semibold">${d.dateStr} 睡眠详情</span>
+                <span class="font-bold tabular-nums text-violet-600 dark:text-violet-300">共 ${d.sleepHours || 0}h · ${d.sleepCnt || 0}段 · <span class="text-ios-blue">最长 ${d.longestSleepHours || 0}h</span></span>`;
+            }
+          }
+        });
+
+        renderSleepAiInsight();
       }
 
       function drawDualAxisChart(canvasId, data, opts) {
@@ -5471,13 +5757,85 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       // ==================== 导航切换、主题与全量渲染 ====================
+      const TAB_ORDER = ['today', 'growth', 'archive', 'guide', 'settings'];
+      function moveLiquidGlassThumb(idx, instant = false) {
+        const thumb = document.getElementById('liquid-glass-thumb');
+        if (!thumb) return;
+        const clamped = Math.max(0, Math.min(4, idx));
+        if (instant) {
+          thumb.classList.add('is-dragging');
+        } else {
+          thumb.classList.remove('is-dragging');
+        }
+        thumb.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
+      }
+
+      function bindLiquidNavSwipe() {
+        const nav = document.getElementById('liquid-tab-bar');
+        const thumb = document.getElementById('liquid-glass-thumb');
+        if (!nav || !thumb || nav.dataset.liquidBound === '1') return;
+        nav.dataset.liquidBound = '1';
+
+        let navDragging = false;
+        let startX = 0;
+        let moved = false;
+        let hoverIdx = 0;
+
+        const getIdxFromX = (clientX) => {
+          const rect = nav.getBoundingClientRect();
+          const innerW = Math.max(1, rect.width - 12);
+          const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left - 6) / innerW));
+          return ratio * 5;
+        };
+
+        nav.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          navDragging = true;
+          moved = false;
+          startX = e.touches[0].clientX;
+          hoverIdx = Math.max(0, TAB_ORDER.indexOf(state.activeTab));
+        }, { passive: true });
+
+        nav.addEventListener('touchmove', (e) => {
+          if (!navDragging || e.touches.length !== 1) return;
+          const x = e.touches[0].clientX;
+          if (!moved && Math.abs(x - startX) < 8) return;
+          moved = true;
+          if (e.cancelable) e.preventDefault();
+          const rawPos = Math.max(0, Math.min(4, getIdxFromX(x) - 0.5));
+          hoverIdx = Math.round(rawPos);
+          moveLiquidGlassThumb(rawPos, true);
+          document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+            btn.classList.toggle('is-active', i === hoverIdx);
+          });
+        }, { passive: false });
+
+        nav.addEventListener('touchend', () => {
+          if (!navDragging) return;
+          navDragging = false;
+          thumb.classList.remove('is-dragging');
+          if (moved) {
+            moved = false;
+            const targetTab = TAB_ORDER[hoverIdx] || state.activeTab;
+            switchTab(targetTab);
+          }
+        }, { passive: true });
+
+        nav.addEventListener('touchcancel', () => {
+          navDragging = false;
+          moved = false;
+          thumb.classList.remove('is-dragging');
+          moveLiquidGlassThumb(Math.max(0, TAB_ORDER.indexOf(state.activeTab)), false);
+        }, { passive: true });
+      }
+
       function switchTab(tabName) {
         state.activeTab = tabName;
+        const idx = Math.max(0, TAB_ORDER.indexOf(tabName));
+        moveLiquidGlassThumb(idx, false);
         document.querySelectorAll('.tab-btn').forEach(btn => {
           const isTarget = btn.getAttribute('data-tab') === tabName;
-          btn.classList.toggle('text-ios-blue', isTarget);
-          btn.classList.toggle('text-zinc-400', !isTarget);
-          btn.classList.toggle('dark:text-zinc-500', !isTarget);
+          btn.classList.toggle('is-active', isTarget);
         });
 
         ['today', 'growth', 'archive', 'guide', 'settings'].forEach(t => {
@@ -5497,9 +5855,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           renderScientificGuideView();
         } else if (tabName === 'settings') {
           applyRoleAndBabyUI();
-        notifyOtaAppReady();
-        renderVersionCardUI();
-        bindOtaEvents();
+          renderVersionCardUI();
           renderSettingsAllButtonsAlarms();
         }
       }
@@ -5605,6 +5961,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       function renderAll() {
+        if (isUserInteracting || (Date.now() - lastTouchEndMs < 240)) {
+          deferredRenderAfterTouch = true;
+          return;
+        }
         applyRoleAndBabyUI();
         updateLastFeedBanner();
         renderTodayView();
@@ -6860,6 +7220,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="text-xs text-zinc-500 block mb-1">左侧 (分)</label><input type="number" id="archive-add-l" value="10" min="0" max="90" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] font-bold" /></div><div><label class="text-xs text-zinc-500 block mb-1">右侧 (分)</label><input type="number" id="archive-add-r" value="10" min="0" max="90" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] font-bold" /></div></div>`;
           } else if (type === 'diaper_change') {
             box.innerHTML = `<div class="text-xs text-zinc-500 py-2">将在 ${state.selectedArchiveDate} 补录一条更换尿不湿记录</div>`;
+          } else if (type === 'sleep') {
+            box.innerHTML = `<label class="text-xs text-zinc-500 block mb-1">睡眠时长 (分钟)</label><input type="number" id="archive-add-sleep-mins" value="60" step="5" min="5" max="960" class="w-full px-3 py-2.5 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E] font-bold" />`;
           } else if (type === 'pee') {
             box.innerHTML = `<div class="text-xs text-zinc-500 py-2">将在 ${state.selectedArchiveDate} 补录一条小便记录</div>`;
           } else {
@@ -6884,6 +7246,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             addRecord({ type: 'breast', timestamp: ts, leftMinutes: l, rightMinutes: r, note: '历史补录' });
           } else if (type === 'diaper_change') {
             addRecord({ type: 'diaper_change', timestamp: ts, note: '历史补录' });
+          } else if (type === 'sleep') {
+            const sm = parseInt(document.getElementById('archive-add-sleep-mins').value, 10) || 60;
+            addRecord({ type: 'sleep', timestamp: ts, startTs: ts - sm * 60000, durationMinutes: sm, note: '历史补录' });
           } else if (type === 'pee') {
             addRecord({ type: 'pee', timestamp: ts, note: '历史补录' });
           } else {
@@ -7429,6 +7794,204 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
       }
 
+      // ==================== 宝宝睡眠计时与 AI 每日睡眠质量评估 ====================
+      function loadSleepTimer() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_SLEEP_TIMER_KEY));
+          if (saved && saved.running && saved.startTs) {
+            sleepTimer.running = true;
+            sleepTimer.startTs = Number(saved.startTs);
+            if (!sleepTimer.intervalId) {
+              sleepTimer.intervalId = setInterval(updateSleepTimerUI, 1000);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveSleepTimer() {
+        try {
+          localStorage.setItem(STORAGE_SLEEP_TIMER_KEY, JSON.stringify({
+            running: sleepTimer.running,
+            startTs: sleepTimer.startTs
+          }));
+        } catch (e) {}
+      }
+
+      function updateSleepTimerUI() {
+        const toggleBtn = document.getElementById('btn-sleep-toggle');
+        const subEl = document.getElementById('sleep-status-sub');
+        const clockEl = document.getElementById('sleep-live-clock');
+        const dotEl = document.getElementById('sleep-running-dot');
+        if (!toggleBtn) return;
+
+        const todayStats = computeDailySummary(getTodayStr());
+        if (sleepTimer.running && sleepTimer.startTs) {
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - sleepTimer.startTs) / 1000));
+          const hh = Math.floor(elapsedSec / 3600);
+          const mm = Math.floor((elapsedSec % 3600) / 60);
+          const ss = elapsedSec % 60;
+          const clockStr = hh > 0
+            ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+            : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+          if (clockEl) { clockEl.classList.remove('hidden'); clockEl.textContent = clockStr; }
+          if (dotEl) dotEl.classList.remove('hidden');
+          toggleBtn.textContent = '☀️ 醒来并结束睡眠';
+          toggleBtn.className = 'ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs';
+          if (subEl) subEl.textContent = `入睡于 ${formatHHMM(sleepTimer.startTs)} · 计时中`;
+        } else {
+          if (clockEl) clockEl.classList.add('hidden');
+          if (dotEl) dotEl.classList.add('hidden');
+          toggleBtn.textContent = '🌙 开始睡眠计时';
+          toggleBtn.className = 'ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs';
+          if (subEl) subEl.textContent = todayStats.sleepCnt > 0
+            ? `今日 ${todayStats.sleepCnt} 段 · 最长单次 ${todayStats.longestSleepMin} 分钟`
+            : '今日 0 段 · 点击开始记录睡眠';
+        }
+      }
+
+      function toggleSleepTimer() {
+        if (!sleepTimer.running) {
+          sleepTimer.running = true;
+          sleepTimer.startTs = Date.now();
+          if (sleepTimer.intervalId) clearInterval(sleepTimer.intervalId);
+          sleepTimer.intervalId = setInterval(updateSleepTimerUI, 1000);
+          saveSleepTimer();
+          updateSleepTimerUI();
+          showToast('已开始睡眠计时，祝宝宝睡个好觉 🌙', '🌙');
+        } else {
+          const endTs = Date.now();
+          const startTs = sleepTimer.startTs || (endTs - 60000);
+          const mins = Math.max(1, Math.round((endTs - startTs) / 60000));
+          sleepTimer.running = false;
+          sleepTimer.startTs = null;
+          if (sleepTimer.intervalId) { clearInterval(sleepTimer.intervalId); sleepTimer.intervalId = null; }
+          saveSleepTimer();
+          addRecord({ type: 'sleep', timestamp: endTs, startTs, durationMinutes: mins, note: '' });
+          updateSleepTimerUI();
+          const h = Math.floor(mins / 60);
+          const m = mins % 60;
+          showToast(`已记录睡眠 ${h > 0 ? h + '小时' : ''}${m}分钟`, '🌙');
+        }
+      }
+
+      function getBabyAgeMonthsForSleep() {
+        const bday = state.settings && state.settings.babyBirthday;
+        if (!bday) return 3;
+        const d = new Date(bday + 'T00:00:00');
+        if (isNaN(d.getTime())) return 3;
+        return Math.max(0, (Date.now() - d.getTime()) / (30.4375 * 86400000));
+      }
+
+      function getSleepTargetRange(months) {
+        if (months < 4) return { label: '0–3 月龄', minH: 14, maxH: 17, idealLongestH: 3.0 };
+        if (months < 12) return { label: '4–11 月龄', minH: 12, maxH: 15, idealLongestH: 5.0 };
+        if (months < 24) return { label: '1–2 岁', minH: 11, maxH: 14, idealLongestH: 7.0 };
+        if (months < 60) return { label: '2–5 岁', minH: 10, maxH: 13, idealLongestH: 8.5 };
+        return { label: '6 岁+', minH: 9, maxH: 11, idealLongestH: 9.0 };
+      }
+
+      function getSleepAiInsightData() {
+        const today = getCachedDailySummary(0);
+        const week = getLast7DaysData(0);
+        const recordedDays = week.filter(d => d.sleepMinutes > 0);
+        const avg7h = recordedDays.length > 0
+          ? +(recordedDays.reduce((a, d) => a + d.sleepHours, 0) / recordedDays.length).toFixed(1)
+          : 0;
+
+        const months = getBabyAgeMonthsForSleep();
+        const target = getSleepTargetRange(months);
+
+        if (today.sleepCnt === 0 && recordedDays.length === 0) {
+          return {
+            target,
+            badgeText: '睡眠待记录',
+            badgeClass: 'bg-zinc-200/80 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-200',
+            summary: `按宝宝当前参考区间（${target.label}），每日总睡眠建议 ${target.minH}–${target.maxH} 小时。打卡睡眠后将自动合并进本报告。`,
+            tips: []
+          };
+        }
+
+        const evalHours = today.sleepMinutes > 0 ? today.sleepHours : avg7h;
+        const evalPrefix = today.sleepMinutes > 0
+          ? `今日累计睡眠 ${today.sleepHours} 小时（${today.sleepCnt} 段）`
+          : `今日暂未记录睡眠，近 7 天有记录日均 ${avg7h} 小时`;
+        const tips = [];
+        let badgeText = '睡眠充足';
+        let badgeClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        let summary = '';
+
+        if (evalHours >= target.minH && evalHours <= target.maxH) {
+          summary = `${evalPrefix}，处于 ${target.label} 推荐范围（${target.minH}–${target.maxH} 小时）内，整体作息表现理想。`;
+        } else if (evalHours < target.minH) {
+          badgeText = '睡眠偏少';
+          badgeClass = 'bg-amber-500/15 text-amber-700 dark:text-amber-300';
+          summary = `${evalPrefix}，低于 ${target.label} 建议下限（${target.minH} 小时），注意观察宝宝是否易烦躁或犯困。`;
+          tips.push('抓紧清醒窗口哄睡，白天小觉可保持微暗环境与轻柔白噪音。');
+        } else {
+          badgeText = '睡眠偏多';
+          badgeClass = 'bg-blue-500/15 text-ios-blue';
+          summary = `${evalPrefix}，略高于 ${target.label} 常见范围（${target.minH}–${target.maxH} 小时），精神与吃奶正常通常无需担心。`;
+          tips.push('留意宝宝醒后精神、体温与奶量，如伴随嗜睡难唤醒请及时就医。');
+        }
+
+        if (today.sleepCnt > 0 && today.longestSleepHours < target.idealLongestH) {
+          tips.push(`今日最长单次仅 ${today.longestSleepHours} 小时，建议固定睡前流程（喂奶→拍嗝→轻拍）帮助接觉。`);
+        } else if (today.sleepCnt > 0) {
+          tips.push(`今日最长单次睡眠达 ${today.longestSleepHours} 小时，连续性良好。`);
+        }
+
+        if (recordedDays.length >= 2) {
+          tips.push(`近 7 天有记录日均睡眠 ${avg7h} 小时，保持规律入睡时段有助于长觉稳定。`);
+        }
+        return { target, badgeText, badgeClass, summary, tips };
+      }
+
+      function renderSleepAiInsight() {
+        // 已合并至成长报告顶部 #comprehensive-report-card 统一展示
+      }
+
+      function bindSleepEvents() {
+        const toggleBtn = document.getElementById('btn-sleep-toggle');
+        const manualBtn = document.getElementById('btn-sleep-manual');
+        const submitBtn = document.getElementById('btn-submit-manual-sleep');
+        if (toggleBtn) toggleBtn.addEventListener('click', toggleSleepTimer);
+        if (manualBtn) {
+          manualBtn.addEventListener('click', () => {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const endInput = document.getElementById('manual-sleep-end-time');
+            if (endInput) endInput.value = `${hh}:${mm}`;
+            document.getElementById('modal-sleep-manual').classList.remove('hidden');
+          });
+        }
+        document.querySelectorAll('.sleep-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mins = btn.getAttribute('data-sleep-preset');
+            const input = document.getElementById('manual-sleep-mins');
+            if (input && mins) input.value = mins;
+          });
+        });
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            const mins = Math.max(5, Math.min(960, parseInt(document.getElementById('manual-sleep-mins').value, 10) || 60));
+            const timeStr = document.getElementById('manual-sleep-end-time').value;
+            const note = (document.getElementById('manual-sleep-note').value || '').trim();
+            let endTs = Date.now();
+            if (timeStr) {
+              const [h, m] = timeStr.split(':').map(Number);
+              const d = new Date();
+              d.setHours(h, m, 0, 0);
+              endTs = d.getTime();
+            }
+            addRecord({ type: 'sleep', timestamp: endTs, startTs: endTs - mins * 60000, durationMinutes: mins, note: note || '手动补录' });
+            document.getElementById('manual-sleep-note').value = '';
+            document.getElementById('modal-sleep-manual').classList.add('hidden');
+            showToast(`已补录睡眠 ${mins} 分钟`, '🌙');
+          });
+        }
+      }
+
       // ==================== 应用初始化入口 ====================
       document.addEventListener('DOMContentLoaded', () => {
         loadLocalState();
@@ -7439,7 +8002,14 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         applyThemeUI();
         applyRoleAndBabyUI();
         updateTimerDisplay();
+        loadSleepTimer();
         bindAllEvents();
+        bindSleepEvents();
+        bindLiquidNavSwipe();
+        moveLiquidGlassThumb(Math.max(0, TAB_ORDER.indexOf(state.activeTab || 'today')), true);
+        notifyOtaAppReady();
+        renderVersionCardUI();
+        bindOtaEvents();
         renderAll();
 
         // 首屏立即静默拉取并同步家庭云数据
@@ -7454,10 +8024,15 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }, 1500);
 
         // 手机切回前台 / 解锁 / 打开 App 时立即同步并取消过期提醒
+        let resumeSyncDebounceTimer = null;
         const triggerResumeSync = () => {
           updateLastFeedBanner();
-          lastCloudUpdatedAt = '';
-          syncWithFamilyCloud(false);
+          updateSleepTimerUI();
+          if (resumeSyncDebounceTimer) clearTimeout(resumeSyncDebounceTimer);
+          resumeSyncDebounceTimer = setTimeout(() => {
+            lastCloudUpdatedAt = '';
+            syncWithFamilyCloud(false);
+          }, 280);
         };
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') triggerResumeSync();
