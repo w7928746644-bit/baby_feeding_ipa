@@ -223,6 +223,12 @@ jobs:
           import Foundation
           #if canImport(ActivityKit)
           import ActivityKit
+          #endif
+          #if canImport(AppIntents)
+          import AppIntents
+          #endif
+
+          public let feedlyPendingLogsKey = "feedly_lockscreen_pending_logs_v1"
 
           public struct FeedlyQuickSlot: Codable, Hashable {
               public var id: String
@@ -242,6 +248,7 @@ jobs:
               }
           }
 
+          #if canImport(ActivityKit)
           @available(iOS 16.1, *)
           public struct FeedlyBreastActivityAttributes: ActivityAttributes {
               public struct ContentState: Codable, Hashable {
@@ -250,6 +257,8 @@ jobs:
                   public var sideLabel: String
                   public var sideBadge: String
                   public var detailText: String
+                  public var feedSummary: String
+                  public var todaySummary: String
                   public var startDate: Date
                   public var slots: [FeedlyQuickSlot]
 
@@ -259,6 +268,8 @@ jobs:
                       sideLabel: String = "母乳亲喂",
                       sideBadge: String = "L",
                       detailText: String = "",
+                      feedSummary: String = "暂无喂奶记录",
+                      todaySummary: String = "",
                       startDate: Date = Date(),
                       slots: [FeedlyQuickSlot] = []
                   ) {
@@ -267,6 +278,8 @@ jobs:
                       self.sideLabel = sideLabel
                       self.sideBadge = sideBadge
                       self.detailText = detailText
+                      self.feedSummary = feedSummary
+                      self.todaySummary = todaySummary
                       self.startDate = startDate
                       self.slots = slots
                   }
@@ -276,6 +289,67 @@ jobs:
 
               public init(title: String = "Feedly Baby") {
                   self.title = title
+              }
+          }
+          #endif
+
+          // MUST live in shared file compiled into BOTH App target and Widget Extension target!
+          // iOS executes LiveActivityIntent.perform() inside the main App process in background.
+          #if canImport(AppIntents)
+          @available(iOS 17.0, *)
+          public struct FeedlyLockScreenLogIntent: LiveActivityIntent {
+              public static var title: LocalizedStringResource = "锁屏一键记录宝宝护理"
+              public static var openAppWhenRun: Bool = false
+              public static var isDiscoverable: Bool = false
+
+              @Parameter(title: "动作")
+              public var action: String
+
+              public init() {
+                  self.action = "diaper"
+              }
+
+              public init(action: String) {
+                  self.action = action
+              }
+
+              public func perform() async throws -> some IntentResult {
+                  let nowMs = Date().timeIntervalSince1970 * 1000.0
+                  let defs = UserDefaults.standard
+                  var pending = (defs.array(forKey: feedlyPendingLogsKey) as? [[String: Any]]) ?? []
+                  pending.append([
+                      "action": action,
+                      "timestamp": nowMs
+                  ])
+                  defs.set(pending, forKey: feedlyPendingLogsKey)
+                  defs.synchronize()
+
+                  #if canImport(ActivityKit)
+                  if #available(iOS 16.2, *) {
+                      if let current = Activity<FeedlyBreastActivityAttributes>.activities.first {
+                          var newState = current.content.state
+                          var updatedSlots = newState.slots
+                          for idx in updatedSlots.indices {
+                              if updatedSlots[idx].id == action {
+                                  updatedSlots[idx].elapsed = "刚刚 ✓"
+                                  updatedSlots[idx].tint = "green"
+                                  if action == "sleep" {
+                                      let wasSleeping = updatedSlots[idx].title == "睡眠中"
+                                      updatedSlots[idx].title = wasSleeping ? "入睡" : "睡眠中"
+                                      updatedSlots[idx].icon = wasSleeping ? "sun.max.fill" : "moon.stars.fill"
+                                      updatedSlots[idx].tint = wasSleeping ? "green" : "indigo"
+                                  }
+                              }
+                          }
+                          newState.slots = updatedSlots
+                          let content = ActivityContent(state: newState, staleDate: Date().addingTimeInterval(8 * 3600))
+                          await current.update(content)
+                      }
+                  }
+                  #endif
+
+                  NotificationCenter.default.post(name: NSNotification.Name("FeedlyQuickLogAdded"), object: nil)
+                  return .result()
               }
           }
           #endif
@@ -294,8 +368,7 @@ jobs:
               public let identifier = "FeedlyLiveActivityPlugin"
               public let jsName = "FeedlyLiveActivity"
               private static let fallbackNotifId = "feedly-active-timer-lockscreen"
-              private static let appGroupId = "group.com.tuantuan.feeding"
-              private static let pendingLogsKey = "feedly_widget_pending_logs_v1"
+              private static let pendingLogsKey = feedlyPendingLogsKey
 
               public let pluginMethods: [CAPPluginMethod] = [
                   CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
@@ -306,7 +379,7 @@ jobs:
               ]
 
               private func sharedDefaults() -> UserDefaults {
-                  UserDefaults(suiteName: Self.appGroupId) ?? UserDefaults.standard
+                  UserDefaults.standard
               }
 
               private func clearFallbackNotification() {
@@ -387,6 +460,8 @@ jobs:
 
               @objc func updateBoard(_ call: CAPPluginCall) {
                   let headerTitle = call.getString("headerTitle") ?? "Feedly Baby"
+                  let feedSummary = call.getString("feedSummary") ?? "暂无喂奶记录"
+                  let todaySummary = call.getString("todaySummary") ?? ""
                   let rawSlots = call.getArray("slots", JSObject.self) ?? []
                   let slots: [FeedlyQuickSlot] = rawSlots.prefix(6).map { obj in
                       FeedlyQuickSlot(
@@ -411,6 +486,8 @@ jobs:
                           sideLabel: "锁屏快捷",
                           sideBadge: "B",
                           detailText: "直接点击记录",
+                          feedSummary: feedSummary,
+                          todaySummary: todaySummary,
                           startDate: Date(),
                           slots: slots
                       )
@@ -486,68 +563,6 @@ jobs:
           import ActivityKit
           #if canImport(AppIntents)
           import AppIntents
-          #endif
-
-          private let feedlyAppGroupId = "group.com.tuantuan.feeding"
-          private let feedlyPendingLogsKey = "feedly_widget_pending_logs_v1"
-
-          private func feedlySharedDefaults() -> UserDefaults {
-              UserDefaults(suiteName: feedlyAppGroupId) ?? UserDefaults.standard
-          }
-
-          // iOS 17+: Direct in-place Lock Screen logging WITHOUT opening the App!
-          #if canImport(AppIntents)
-          @available(iOS 17.0, *)
-          struct FeedlyLockScreenLogIntent: LiveActivityIntent {
-              static var title: LocalizedStringResource = "锁屏一键记录宝宝护理"
-              static var openAppWhenRun: Bool = false
-
-              @Parameter(title: "动作")
-              var action: String
-
-              init() {
-                  self.action = "diaper"
-              }
-
-              init(action: String) {
-                  self.action = action
-              }
-
-              func perform() async throws -> some IntentResult {
-                  let nowMs = Date().timeIntervalSince1970 * 1000.0
-                  let defs = feedlySharedDefaults()
-                  var pending = (defs.array(forKey: feedlyPendingLogsKey) as? [[String: Any]]) ?? []
-                  pending.append([
-                      "action": action,
-                      "timestamp": nowMs
-                  ])
-                  defs.set(pending, forKey: feedlyPendingLogsKey)
-
-                  // Immediately update the Lock Screen Live Activity card in place!
-                  if #available(iOS 16.2, *) {
-                      if let current = Activity<FeedlyBreastActivityAttributes>.activities.first {
-                          var newState = current.content.state
-                          var updatedSlots = newState.slots
-                          for idx in updatedSlots.indices {
-                              if updatedSlots[idx].id == action {
-                                  updatedSlots[idx].elapsed = "刚刚 ✓"
-                                  updatedSlots[idx].tint = "green"
-                                  if action == "sleep" {
-                                      let wasSleeping = updatedSlots[idx].title == "睡眠中"
-                                      updatedSlots[idx].title = wasSleeping ? "入睡" : "睡眠中"
-                                      updatedSlots[idx].icon = wasSleeping ? "sun.max.fill" : "moon.stars.fill"
-                                      updatedSlots[idx].tint = wasSleeping ? "green" : "indigo"
-                                  }
-                              }
-                          }
-                          newState.slots = updatedSlots
-                          let content = ActivityContent(state: newState, staleDate: Date().addingTimeInterval(8 * 3600))
-                          await current.update(content)
-                      }
-                  }
-                  return .result()
-              }
-          }
           #endif
 
           @available(iOS 16.2, *)
@@ -771,7 +786,18 @@ jobs:
 
                       return DynamicIsland {
                           DynamicIslandExpandedRegion(.leading) {
-                              if !isBoard {
+                              if isBoard {
+                                  HStack(spacing: 6) {
+                                      Image(systemName: "cup.and.saucer.fill")
+                                          .font(.system(size: 14, weight: .bold))
+                                          .foregroundColor(Color(red: 0.98, green: 0.70, blue: 0.30))
+                                      Text(context.state.headerTitle)
+                                          .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                                          .foregroundColor(.white)
+                                          .lineLimit(1)
+                                  }
+                                  .padding(.leading, 6)
+                              } else {
                                   HStack(spacing: 7) {
                                       sideBadgeCircle(badge: badge, size: 30, fontSize: 14)
                                       Text(context.state.sideLabel)
@@ -783,7 +809,18 @@ jobs:
                               }
                           }
                           DynamicIslandExpandedRegion(.trailing) {
-                              if !isBoard {
+                              if isBoard {
+                                  Text("喂养消息")
+                                      .font(.system(size: 11, weight: .semibold))
+                                      .foregroundColor(Color(red: 0.98, green: 0.70, blue: 0.30).opacity(0.95))
+                                      .padding(.horizontal, 8)
+                                      .padding(.vertical, 2.5)
+                                      .background(
+                                          Capsule()
+                                              .fill(Color(red: 0.98, green: 0.70, blue: 0.30).opacity(0.16))
+                                      )
+                                      .padding(.trailing, 6)
+                              } else {
                                   Text(context.state.startDate, style: .timer)
                                       .monospacedDigit()
                                       .font(.system(size: 18, weight: .bold, design: .rounded))
@@ -799,7 +836,29 @@ jobs:
                               }
                           }
                           DynamicIslandExpandedRegion(.bottom) {
-                              if !isBoard {
+                              if isBoard {
+                                  VStack(alignment: .leading, spacing: 4) {
+                                      Text(context.state.feedSummary)
+                                          .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                                          .foregroundColor(.white.opacity(0.96))
+                                          .lineLimit(1)
+                                      if !context.state.todaySummary.isEmpty {
+                                          Text(context.state.todaySummary)
+                                              .font(.system(size: 11, weight: .medium))
+                                              .foregroundColor(.white.opacity(0.66))
+                                              .lineLimit(1)
+                                      }
+                                  }
+                                  .frame(maxWidth: .infinity, alignment: .leading)
+                                  .padding(.horizontal, 11)
+                                  .padding(.vertical, 7)
+                                  .background(
+                                      RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                          .fill(Color.white.opacity(0.08))
+                                  )
+                                  .padding(.horizontal, 4)
+                                  .padding(.bottom, 2)
+                              } else {
                                   HStack(spacing: 6) {
                                       Circle()
                                           .fill(accent)
