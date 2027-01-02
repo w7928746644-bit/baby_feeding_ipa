@@ -78,6 +78,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Delete :BGTaskSchedulerPermittedIdentifiers" "$PLIST" || true
           /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers array" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers:0 string com.tuantuan.feeding.refresh" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :NSSupportsLiveActivities true" "$PLIST" || /usr/libexec/PlistBuddy -c "Add :NSSupportsLiveActivities bool true" "$PLIST"
 
       - name: Configure iOS Background Cloud Sync
         run: |
@@ -213,6 +214,334 @@ jobs:
           }
           ''')
           p.write_text(txt, encoding="utf-8")
+          PYEOF
+
+      - name: Configure iOS Dynamic Island Live Activity
+        run: |
+          mkdir -p ios/App/FeedingLiveActivityWidget
+          cat > ios/App/App/FeedlyLiveActivityAttributes.swift << 'SWIFT'
+          import Foundation
+          #if canImport(ActivityKit)
+          import ActivityKit
+
+          @available(iOS 16.1, *)
+          public struct FeedlyBreastActivityAttributes: ActivityAttributes {
+              public struct ContentState: Codable, Hashable {
+                  public var sideLabel: String
+                  public var sideBadge: String
+                  public var detailText: String
+                  public var startDate: Date
+
+                  public init(sideLabel: String, sideBadge: String, detailText: String, startDate: Date) {
+                      self.sideLabel = sideLabel
+                      self.sideBadge = sideBadge
+                      self.detailText = detailText
+                      self.startDate = startDate
+                  }
+              }
+
+              public var title: String
+
+              public init(title: String = "母乳亲喂计时") {
+                  self.title = title
+              }
+          }
+          #endif
+          SWIFT
+
+          cat > ios/App/App/FeedlyLiveActivityPlugin.swift << 'SWIFT'
+          import Foundation
+          import Capacitor
+          import UserNotifications
+          #if canImport(ActivityKit)
+          import ActivityKit
+          #endif
+
+          @objc(FeedlyLiveActivityPlugin)
+          public class FeedlyLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
+              public let identifier = "FeedlyLiveActivityPlugin"
+              public let jsName = "FeedlyLiveActivity"
+              private static let fallbackNotifId = "feedly-active-timer-lockscreen"
+
+              public let pluginMethods: [CAPPluginMethod] = [
+                  CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+              ]
+
+              private func clearFallbackNotification() {
+                  let center = UNUserNotificationCenter.current()
+                  center.removePendingNotificationRequests(withIdentifiers: [Self.fallbackNotifId])
+                  center.removeDeliveredNotifications(withIdentifiers: [Self.fallbackNotifId])
+              }
+
+              private func postFallbackNotification(sideLabel: String, startDate: Date) {
+                  let center = UNUserNotificationCenter.current()
+                  center.getNotificationSettings { settings in
+                      guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else {
+                          return
+                      }
+                      let fmt = DateFormatter()
+                      fmt.dateFormat = "HH:mm"
+                      let content = UNMutableNotificationContent()
+                      content.title = "🤱 \(sideLabel)进行中"
+                      content.body = "\(fmt.string(from: startDate)) 开始计时 · 点击返回查看实时秒表"
+                      content.sound = nil
+                      if #available(iOS 15.0, *) {
+                          content.interruptionLevel = .active
+                      }
+                      let req = UNNotificationRequest(identifier: Self.fallbackNotifId, content: content, trigger: nil)
+                      center.add(req, withCompletionHandler: nil)
+                  }
+              }
+
+              @objc func start(_ call: CAPPluginCall) {
+                  let sideLabel = call.getString("sideLabel") ?? "母乳亲喂"
+                  let sideBadge = call.getString("sideBadge") ?? "L"
+                  let detailText = call.getString("detailText") ?? "锁屏通知栏实时计时 · 点击返回"
+                  let startMs = call.getDouble("startTimestampMs") ?? (Date().timeIntervalSince1970 * 1000.0)
+                  let startDate = Date(timeIntervalSince1970: startMs / 1000.0)
+
+                  #if canImport(ActivityKit)
+                  if #available(iOS 16.2, *) {
+                      if ActivityAuthorizationInfo().areActivitiesEnabled {
+                          clearFallbackNotification()
+                          let state = FeedlyBreastActivityAttributes.ContentState(
+                              sideLabel: sideLabel,
+                              sideBadge: sideBadge,
+                              detailText: detailText,
+                              startDate: startDate
+                          )
+                          let content = ActivityContent(state: state, staleDate: nil)
+
+                          Task {
+                              if let current = Activity<FeedlyBreastActivityAttributes>.activities.first {
+                                  await current.update(content)
+                              } else {
+                                  let attrs = FeedlyBreastActivityAttributes(title: "Feedly Baby")
+                                  _ = try? Activity.request(attributes: attrs, content: content, pushType: nil)
+                              }
+                              call.resolve(["ok": true, "mode": "live_activity"])
+                          }
+                          return
+                      }
+                  }
+                  #endif
+
+                  postFallbackNotification(sideLabel: sideLabel, startDate: startDate)
+                  call.resolve(["ok": true, "mode": "notification_fallback"])
+              }
+
+              @objc func stop(_ call: CAPPluginCall) {
+                  clearFallbackNotification()
+                  #if canImport(ActivityKit)
+                  if #available(iOS 16.2, *) {
+                      Task {
+                          for act in Activity<FeedlyBreastActivityAttributes>.activities {
+                              await act.end(nil, dismissalPolicy: .immediate)
+                          }
+                          call.resolve(["ok": true])
+                      }
+                      return
+                  }
+                  #endif
+                  call.resolve(["ok": true])
+              }
+          }
+          SWIFT
+
+          cat > ios/App/FeedingLiveActivityWidget/FeedingLiveActivityWidget.swift << 'SWIFT'
+          import WidgetKit
+          import SwiftUI
+          import ActivityKit
+
+          @available(iOS 16.2, *)
+          struct FeedlyBreastLiveActivity: Widget {
+              private func accentColor(for badge: String) -> Color {
+                  badge == "R"
+                      ? Color(red: 0.69, green: 0.45, blue: 0.98)
+                      : Color(red: 0.98, green: 0.36, blue: 0.56)
+              }
+
+              var body: some WidgetConfiguration {
+                  ActivityConfiguration(for: FeedlyBreastActivityAttributes.self) { context in
+                      let accent = accentColor(for: context.state.sideBadge)
+                      HStack(spacing: 12) {
+                          ZStack {
+                              Circle()
+                                  .fill(accent)
+                                  .frame(width: 36, height: 36)
+                              Text(context.state.sideBadge)
+                                  .font(.system(size: 16, weight: .bold))
+                                  .foregroundColor(.white)
+                          }
+                          VStack(alignment: .leading, spacing: 3) {
+                              HStack(spacing: 6) {
+                                  Text("Feedly Baby")
+                                      .font(.caption2.weight(.semibold))
+                                      .foregroundColor(.white.opacity(0.72))
+                                  Circle()
+                                      .fill(accent)
+                                      .frame(width: 5, height: 5)
+                                  Text("计时中")
+                                      .font(.caption2.weight(.medium))
+                                      .foregroundColor(accent)
+                              }
+                              Text(context.state.sideLabel)
+                                  .font(.headline)
+                                  .foregroundColor(.white)
+                              Text(context.state.detailText)
+                                  .font(.caption2)
+                                  .foregroundColor(.white.opacity(0.68))
+                          }
+                          Spacer(minLength: 8)
+                          Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
+                              .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())
+                              .foregroundColor(accent)
+                              .multilineTextAlignment(.trailing)
+                      }
+                      .padding(.horizontal, 16)
+                      .padding(.vertical, 14)
+                      .activityBackgroundTint(Color(red: 0.08, green: 0.08, blue: 0.11).opacity(0.90))
+                      .activitySystemActionForegroundColor(.white)
+                      .widgetURL(URL(string: "feedlybaby://timer"))
+                  } dynamicIsland: { context in
+                      let accent = accentColor(for: context.state.sideBadge)
+                      return DynamicIsland {
+                          DynamicIslandExpandedRegion(.leading) {
+                              ZStack {
+                                  Circle()
+                                      .fill(accent)
+                                      .frame(width: 28, height: 28)
+                                  Text(context.state.sideBadge)
+                                      .font(.caption.bold())
+                                      .foregroundColor(.white)
+                              }
+                          }
+                          DynamicIslandExpandedRegion(.center) {
+                              Text(context.state.sideLabel)
+                                  .font(.headline)
+                                  .foregroundColor(.white)
+                          }
+                          DynamicIslandExpandedRegion(.trailing) {
+                              Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
+                                  .font(.headline.monospacedDigit().bold())
+                                  .foregroundColor(accent)
+                          }
+                          DynamicIslandExpandedRegion(.bottom) {
+                              Text(context.state.detailText)
+                                  .font(.caption2)
+                                  .foregroundColor(.secondary)
+                          }
+                      } compactLeading: {
+                          Text("🤱")
+                      } compactTrailing: {
+                          Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
+                              .font(.caption.monospacedDigit().bold())
+                              .foregroundColor(accent)
+                              .frame(minWidth: 42)
+                      } minimal: {
+                          Text("🤱")
+                      }
+                      .widgetURL(URL(string: "feedlybaby://timer"))
+                  }
+              }
+          }
+
+          @main
+          struct FeedlyLiveActivityBundle: WidgetBundle {
+              var body: some Widget {
+                  if #available(iOS 16.2, *) {
+                      FeedlyBreastLiveActivity()
+                  }
+              }
+          }
+          SWIFT
+
+          cat > ios/App/FeedingLiveActivityWidget/Info.plist << 'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key>
+            <string>$(DEVELOPMENT_LANGUAGE)</string>
+            <key>CFBundleDisplayName</key>
+            <string>FeedlyTimer</string>
+            <key>CFBundleExecutable</key>
+            <string>$(EXECUTABLE_NAME)</string>
+            <key>CFBundleIdentifier</key>
+            <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+            <key>CFBundleInfoDictionaryVersion</key>
+            <string>6.0</string>
+            <key>CFBundleName</key>
+            <string>$(PRODUCT_NAME)</string>
+            <key>CFBundlePackageType</key>
+            <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>NSExtension</key>
+            <dict>
+              <key>NSExtensionPointIdentifier</key>
+              <string>com.apple.widgetkit-extension</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+
+          ruby -e '
+            require "xcodeproj"
+            proj = Xcodeproj::Project.open("ios/App/App.xcodeproj")
+            app_target = proj.targets.find { |t| t.name == "App" }
+            app_group = proj.main_group.find_subpath("App", true)
+
+            # Add plugin + attributes to main App target
+            ["FeedlyLiveActivityAttributes.swift", "FeedlyLiveActivityPlugin.swift"].each do |fname|
+              ref = app_group.files.find { |f| f.path == fname } || app_group.new_file(fname)
+              app_target.add_file_references([ref]) unless app_target.source_build_phase.files_references.include?(ref)
+            end
+
+            # Add Widget Extension target if not exists
+            ext_name = "FeedingLiveActivityWidget"
+            ext_target = proj.targets.find { |t| t.name == ext_name }
+            unless ext_target
+              ext_target = proj.new_target(:app_extension, ext_name, :ios, "16.2")
+              ext_group = proj.main_group.find_subpath(ext_name, true)
+              ext_group.set_source_tree("<group>")
+              ext_group.set_path(ext_name)
+
+              widget_ref = ext_group.new_file("FeedingLiveActivityWidget.swift")
+              attr_ref = app_group.files.find { |f| f.path == "FeedlyLiveActivityAttributes.swift" }
+              ext_target.add_file_references([widget_ref, attr_ref])
+              ext_group.new_file("Info.plist")
+
+              ext_target.build_configurations.each do |cfg|
+                cfg.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.tuantuan.feeding.FeedingLiveActivity"
+                cfg.build_settings["INFOPLIST_FILE"] = "#{ext_name}/Info.plist"
+                cfg.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "16.2"
+                cfg.build_settings["SWIFT_VERSION"] = "5.0"
+                cfg.build_settings["SKIP_INSTALL"] = "YES"
+                cfg.build_settings["CODE_SIGN_STYLE"] = "Automatic"
+                cfg.build_settings["GENERATE_INFOPLIST_FILE"] = "NO"
+              end
+
+              app_target.add_dependency(ext_target)
+              embed = app_target.new_copy_files_build_phase("Embed App Extensions")
+              embed.dst_subfolder_spec = "13"
+              bf = embed.add_file_reference(ext_target.product_reference)
+              bf.settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
+            end
+            proj.save
+          '
+
+          python3 - << 'PYEOF'
+          from pathlib import Path
+          p = Path("ios/App/App/AppDelegate.swift")
+          t = p.read_text(encoding="utf-8")
+          marker = "func applicationDidBecomeActive(_ application: UIApplication) {"
+          inject = "private static var feedlyLiveActivityRegistered = false\n\n    func applicationDidBecomeActive(_ application: UIApplication) {\n        if !Self.feedlyLiveActivityRegistered, let vc = window?.rootViewController as? CAPBridgeViewController { vc.bridge?.registerPluginInstance(FeedlyLiveActivityPlugin()); Self.feedlyLiveActivityRegistered = true }"
+          if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
+              p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
           PYEOF
 
       - name: Build unsigned iOS App
