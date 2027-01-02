@@ -224,25 +224,57 @@ jobs:
           #if canImport(ActivityKit)
           import ActivityKit
 
+          public struct FeedlyQuickSlot: Codable, Hashable {
+              public var id: String
+              public var title: String
+              public var icon: String
+              public var elapsed: String
+              public var sub: String
+              public var tint: String
+
+              public init(id: String, title: String, icon: String, elapsed: String, sub: String, tint: String) {
+                  self.id = id
+                  self.title = title
+                  self.icon = icon
+                  self.elapsed = elapsed
+                  self.sub = sub
+                  self.tint = tint
+              }
+          }
+
           @available(iOS 16.1, *)
           public struct FeedlyBreastActivityAttributes: ActivityAttributes {
               public struct ContentState: Codable, Hashable {
+                  public var mode: String
+                  public var headerTitle: String
                   public var sideLabel: String
                   public var sideBadge: String
                   public var detailText: String
                   public var startDate: Date
+                  public var slots: [FeedlyQuickSlot]
 
-                  public init(sideLabel: String, sideBadge: String, detailText: String, startDate: Date) {
+                  public init(
+                      mode: String = "timer",
+                      headerTitle: String = "Feedly Baby",
+                      sideLabel: String = "母乳亲喂",
+                      sideBadge: String = "L",
+                      detailText: String = "",
+                      startDate: Date = Date(),
+                      slots: [FeedlyQuickSlot] = []
+                  ) {
+                      self.mode = mode
+                      self.headerTitle = headerTitle
                       self.sideLabel = sideLabel
                       self.sideBadge = sideBadge
                       self.detailText = detailText
                       self.startDate = startDate
+                      self.slots = slots
                   }
               }
 
               public var title: String
 
-              public init(title: String = "母乳亲喂计时") {
+              public init(title: String = "Feedly Baby") {
                   self.title = title
               }
           }
@@ -265,7 +297,9 @@ jobs:
 
               public let pluginMethods: [CAPPluginMethod] = [
                   CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
-                  CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise)
+                  CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "updateBoard", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "stopBoard", returnType: CAPPluginReturnPromise)
               ]
 
               private func clearFallbackNotification() {
@@ -300,16 +334,30 @@ jobs:
                   let detailText = call.getString("detailText") ?? "锁屏通知栏实时计时 · 点击返回"
                   let startMs = call.getDouble("startTimestampMs") ?? (Date().timeIntervalSince1970 * 1000.0)
                   let startDate = Date(timeIntervalSince1970: startMs / 1000.0)
+                  let rawSlots = call.getArray("slots", JSObject.self) ?? []
+                  let parsedSlots: [FeedlyQuickSlot] = rawSlots.prefix(6).map { obj in
+                      FeedlyQuickSlot(
+                          id: (obj["id"] as? String) ?? "diaper",
+                          title: (obj["title"] as? String) ?? "记录",
+                          icon: (obj["icon"] as? String) ?? "sparkles",
+                          elapsed: (obj["elapsed"] as? String) ?? "待记录",
+                          sub: (obj["sub"] as? String) ?? "",
+                          tint: (obj["tint"] as? String) ?? "teal"
+                      )
+                  }
 
                   #if canImport(ActivityKit)
                   if #available(iOS 16.2, *) {
                       if ActivityAuthorizationInfo().areActivitiesEnabled {
                           clearFallbackNotification()
                           let state = FeedlyBreastActivityAttributes.ContentState(
+                              mode: "timer",
+                              headerTitle: "Feedly Baby",
                               sideLabel: sideLabel,
                               sideBadge: sideBadge,
                               detailText: detailText,
-                              startDate: startDate
+                              startDate: startDate,
+                              slots: parsedSlots
                           )
                           let content = ActivityContent(state: state, staleDate: nil)
 
@@ -341,6 +389,73 @@ jobs:
                   call.resolve(["ok": false, "mode": "notification_fallback", "reason": "系统低于 iOS 16.2"])
               }
 
+              @objc func updateBoard(_ call: CAPPluginCall) {
+                  let headerTitle = call.getString("headerTitle") ?? "Feedly Baby"
+                  let rawSlots = call.getArray("slots", JSObject.self) ?? []
+                  let slots: [FeedlyQuickSlot] = rawSlots.prefix(6).map { obj in
+                      FeedlyQuickSlot(
+                          id: (obj["id"] as? String) ?? "diaper",
+                          title: (obj["title"] as? String) ?? "记录",
+                          icon: (obj["icon"] as? String) ?? "sparkles",
+                          elapsed: (obj["elapsed"] as? String) ?? "待记录",
+                          sub: (obj["sub"] as? String) ?? "",
+                          tint: (obj["tint"] as? String) ?? "teal"
+                      )
+                  }
+
+                  #if canImport(ActivityKit)
+                  if #available(iOS 16.2, *) {
+                      guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+                          call.resolve(["ok": false, "reason": "系统未允许实时活动"])
+                          return
+                      }
+                      let state = FeedlyBreastActivityAttributes.ContentState(
+                          mode: "board",
+                          headerTitle: headerTitle,
+                          sideLabel: "快捷看板",
+                          sideBadge: "B",
+                          detailText: "点按一键记录",
+                          startDate: Date(),
+                          slots: slots
+                      )
+                      let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(8 * 3600))
+                      Task {
+                          if let current = Activity<FeedlyBreastActivityAttributes>.activities.first {
+                              await current.update(content)
+                              call.resolve(["ok": true, "mode": "board"])
+                          } else {
+                              do {
+                                  let attrs = FeedlyBreastActivityAttributes(title: "Feedly Baby")
+                                  _ = try Activity.request(attributes: attrs, content: content, pushType: nil)
+                                  call.resolve(["ok": true, "mode": "board"])
+                              } catch {
+                                  call.resolve(["ok": false, "reason": error.localizedDescription])
+                              }
+                          }
+                      }
+                      return
+                  }
+                  #endif
+                  call.resolve(["ok": false, "reason": "系统低于 iOS 16.2"])
+              }
+
+              @objc func stopBoard(_ call: CAPPluginCall) {
+                  #if canImport(ActivityKit)
+                  if #available(iOS 16.2, *) {
+                      Task {
+                          for act in Activity<FeedlyBreastActivityAttributes>.activities {
+                              if act.content.state.mode == "board" {
+                                  await act.end(nil, dismissalPolicy: .immediate)
+                              }
+                          }
+                          call.resolve(["ok": true])
+                      }
+                      return
+                  }
+                  #endif
+                  call.resolve(["ok": true])
+              }
+
               @objc func stop(_ call: CAPPluginCall) {
                   clearFallbackNotification()
                   #if canImport(ActivityKit)
@@ -370,6 +485,23 @@ jobs:
                   badge == "R"
                       ? Color(red: 0.72, green: 0.50, blue: 1.00)
                       : Color(red: 1.00, green: 0.42, blue: 0.62)
+              }
+
+              private func slotColor(for tint: String) -> Color {
+                  switch tint {
+                  case "red": return Color(red: 0.96, green: 0.42, blue: 0.44)
+                  case "amber": return Color(red: 0.97, green: 0.68, blue: 0.30)
+                  case "rose": return Color(red: 0.98, green: 0.48, blue: 0.63)
+                  case "indigo": return Color(red: 0.56, green: 0.60, blue: 0.98)
+                  case "green": return Color(red: 0.36, green: 0.80, blue: 0.56)
+                  default: return Color(red: 0.32, green: 0.78, blue: 0.82)
+                  }
+              }
+
+              private func shortDateString() -> String {
+                  let fmt = DateFormatter()
+                  fmt.dateFormat = "yyyy/M/d"
+                  return fmt.string(from: Date())
               }
 
               private func badgeGradient(for badge: String) -> LinearGradient {
@@ -410,144 +542,282 @@ jobs:
                   }
               }
 
-              var body: some WidgetConfiguration {
-                  ActivityConfiguration(for: FeedlyBreastActivityAttributes.self) { context in
-                      let badge = context.state.sideBadge
-                      let accent = accentColor(for: badge)
-
-                      ZStack {
-                          LinearGradient(
-                              colors: [
-                                  accent.opacity(0.22),
-                                  Color.clear
-                              ],
-                              startPoint: .topLeading,
-                              endPoint: .bottomTrailing
-                          )
-                          HStack(spacing: 12) {
-                              sideBadgeCircle(badge: badge, size: 42, fontSize: 18)
-
-                              VStack(alignment: .leading, spacing: 3) {
-                                  HStack(spacing: 5) {
+              private func slotColumnView(slot: FeedlyQuickSlot, circleSize: CGFloat = 46, iconSize: CGFloat = 20) -> some View {
+                  let color = slotColor(for: slot.tint)
+                  let url = URL(string: "feedlybaby://quick?action=\(slot.id)")!
+                  return Link(destination: url) {
+                      VStack(spacing: 4) {
+                          ZStack {
+                              Circle()
+                                  .fill(color.opacity(0.20))
+                                  .frame(width: circleSize, height: circleSize)
+                                  .overlay(
                                       Circle()
-                                          .fill(accent)
-                                          .frame(width: 6, height: 6)
-                                      Text("FEEDLY BABY")
-                                          .font(.system(size: 10, weight: .bold, design: .rounded))
-                                          .tracking(0.6)
-                                          .foregroundColor(.white.opacity(0.68))
-                                      Text("· 计时中")
-                                          .font(.system(size: 10, weight: .semibold))
-                                          .foregroundColor(accent)
-                                  }
-                                  Text(context.state.sideLabel)
-                                      .font(.system(size: 17, weight: .bold, design: .rounded))
-                                      .foregroundColor(.white)
-                                  Text(context.state.detailText)
-                                      .font(.system(size: 11, weight: .medium))
-                                      .foregroundColor(.white.opacity(0.66))
-                                      .lineLimit(1)
-                              }
+                                          .stroke(color.opacity(0.55), lineWidth: 1.2)
+                                  )
+                              Image(systemName: slot.icon)
+                                  .font(.system(size: iconSize, weight: .semibold))
+                                  .foregroundColor(color)
+                          }
+                          Text(slot.title)
+                              .font(.system(size: 12, weight: .bold))
+                              .foregroundColor(.white)
+                              .lineLimit(1)
+                          Text(slot.elapsed)
+                              .font(.system(size: 11, weight: .semibold, design: .rounded))
+                              .foregroundColor(color)
+                              .lineLimit(1)
+                              .minimumScaleFactor(0.72)
+                          if !slot.sub.isEmpty {
+                              Text(slot.sub)
+                                  .font(.system(size: 10, weight: .medium))
+                                  .foregroundColor(.white.opacity(0.56))
+                                  .lineLimit(1)
+                                  .minimumScaleFactor(0.72)
+                          }
+                      }
+                      .frame(maxWidth: .infinity)
+                  }
+              }
 
+              private func displayTitle(from headerTitle: String) -> String {
+                  let trimmed = headerTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                  if trimmed.isEmpty { return "Feedly Baby" }
+                  return trimmed.components(separatedBy: " ").first ?? trimmed
+              }
+
+              private func boardLockScreenView(headerTitle: String, slots: [FeedlyQuickSlot]) -> some View {
+                  ZStack {
+                      RoundedRectangle(cornerRadius: 24, style: .continuous)
+                          .fill(Color(red: 0.08, green: 0.09, blue: 0.12).opacity(0.96))
+                      VStack(spacing: 11) {
+                          HStack {
+                              Text(headerTitle)
+                                  .font(.system(size: 14, weight: .bold, design: .rounded))
+                                  .foregroundColor(.white.opacity(0.96))
+                                  .lineLimit(1)
                               Spacer(minLength: 8)
-
-                              VStack(alignment: .trailing, spacing: 3) {
-                                  Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                                      .font(.system(size: 27, weight: .bold, design: .rounded).monospacedDigit())
-                                      .foregroundColor(.white)
-                                      .multilineTextAlignment(.trailing)
-                                      .padding(.horizontal, 11)
-                                      .padding(.vertical, 6)
-                                      .background(
-                                          Capsule()
-                                              .fill(accent.opacity(0.24))
-                                              .overlay(
-                                                  Capsule()
-                                                      .stroke(accent.opacity(0.45), lineWidth: 1)
-                                              )
-                                      )
-                                  Text("轻点返回记录")
-                                      .font(.system(size: 9, weight: .medium))
-                                      .foregroundColor(.white.opacity(0.48))
+                              Text(shortDateString())
+                                  .font(.system(size: 12, weight: .medium, design: .rounded))
+                                  .foregroundColor(.white.opacity(0.58))
+                          }
+                          let cols = slots.count <= 4 ? max(1, slots.count) : 3
+                          let gridColumns = Array(repeating: GridItem(.flexible(), spacing: 8), count: cols)
+                          LazyVGrid(columns: gridColumns, spacing: 10) {
+                              ForEach(slots.prefix(6), id: \.id) { slot in
+                                  slotColumnView(slot: slot, circleSize: slots.count > 4 ? 40 : 46, iconSize: slots.count > 4 ? 18 : 20)
                               }
                           }
-                          .padding(.horizontal, 16)
-                          .padding(.vertical, 14)
                       }
-                      .activityBackgroundTint(Color(red: 0.07, green: 0.07, blue: 0.10).opacity(0.92))
-                      .activitySystemActionForegroundColor(.white)
-                      .widgetURL(URL(string: "feedlybaby://timer"))
+                      .padding(.horizontal, 14)
+                      .padding(.vertical, 13)
+                  }
+              }
+
+              var body: some WidgetConfiguration {
+                  ActivityConfiguration(for: FeedlyBreastActivityAttributes.self) { context in
+                      if context.state.mode == "board" && !context.state.slots.isEmpty {
+                          boardLockScreenView(headerTitle: context.state.headerTitle, slots: context.state.slots)
+                              .activityBackgroundTint(Color(red: 0.08, green: 0.09, blue: 0.12))
+                              .activitySystemActionForegroundColor(.white)
+                      } else {
+                          let badge = context.state.sideBadge
+                          let accent = accentColor(for: badge)
+
+                          ZStack {
+                              LinearGradient(
+                                  colors: [
+                                      Color(red: 0.09, green: 0.09, blue: 0.12),
+                                      Color(red: 0.13, green: 0.10, blue: 0.16)
+                                  ],
+                                  startPoint: .topLeading,
+                                  endPoint: .bottomTrailing
+                              )
+                              HStack(spacing: 14) {
+                                  sideBadgeCircle(badge: badge, size: 46, fontSize: 20)
+                                  VStack(alignment: .leading, spacing: 3) {
+                                      HStack(spacing: 5) {
+                                          Circle()
+                                              .fill(accent)
+                                              .frame(width: 6, height: 6)
+                                          Text("FEEDLY BABY · 计时中")
+                                              .font(.system(size: 10, weight: .bold))
+                                              .foregroundColor(accent.opacity(0.95))
+                                              .lineLimit(1)
+                                      }
+                                      Text(context.state.sideLabel)
+                                          .font(.system(size: 16, weight: .bold))
+                                          .foregroundColor(.white)
+                                          .lineLimit(1)
+                                      Text(context.state.detailText)
+                                          .font(.system(size: 11, weight: .medium))
+                                          .foregroundColor(.white.opacity(0.62))
+                                          .lineLimit(1)
+                                  }
+                                  Spacer(minLength: 8)
+                                  VStack(alignment: .trailing, spacing: 4) {
+                                      Text("已亲喂")
+                                          .font(.system(size: 10, weight: .semibold))
+                                          .foregroundColor(.white.opacity(0.55))
+                                      Text(context.state.startDate, style: .timer)
+                                          .monospacedDigit()
+                                          .font(.system(size: 20, weight: .bold, design: .rounded))
+                                          .foregroundColor(.white)
+                                          .padding(.horizontal, 10)
+                                          .padding(.vertical, 5)
+                                          .background(
+                                              Capsule()
+                                                  .fill(accent.opacity(0.22))
+                                                  .overlay(
+                                                      Capsule()
+                                                          .stroke(accent.opacity(0.45), lineWidth: 1)
+                                                  )
+                                          )
+                                          .multilineTextAlignment(.trailing)
+                                          .frame(minWidth: 74, alignment: .trailing)
+                                  }
+                              }
+                              .padding(.horizontal, 16)
+                              .padding(.vertical, 14)
+                          }
+                          .widgetURL(URL(string: "feedlybaby://quick?action=breast"))
+                          .activityBackgroundTint(Color(red: 0.09, green: 0.09, blue: 0.12))
+                          .activitySystemActionForegroundColor(.white)
+                      }
                   } dynamicIsland: { context in
+                      let isBoard = context.state.mode == "board"
                       let badge = context.state.sideBadge
-                      let accent = accentColor(for: badge)
+                      let accent = isBoard ? Color(red: 0.96, green: 0.72, blue: 0.34) : accentColor(for: badge)
+                      let slots = context.state.slots
 
                       return DynamicIsland {
                           DynamicIslandExpandedRegion(.leading) {
-                              sideBadgeCircle(badge: badge, size: 38, fontSize: 17)
-                                  .padding(.leading, 4)
-                                  .padding(.top, 2)
-                          }
-                          DynamicIslandExpandedRegion(.center) {
-                              VStack(alignment: .leading, spacing: 2) {
-                                  HStack(spacing: 4) {
-                                      Circle()
-                                          .fill(accent)
-                                          .frame(width: 5, height: 5)
-                                      Text("Feedly Baby")
-                                          .font(.system(size: 10, weight: .semibold, design: .rounded))
-                                          .foregroundColor(.white.opacity(0.65))
-                                  }
-                                  Text(context.state.sideLabel)
+                              if isBoard {
+                                  Text(displayTitle(from: context.state.headerTitle))
                                       .font(.system(size: 16, weight: .bold, design: .rounded))
                                       .foregroundColor(.white)
+                                      .lineLimit(1)
+                                      .padding(.leading, 6)
+                              } else {
+                                  HStack(spacing: 7) {
+                                      sideBadgeCircle(badge: badge, size: 28, fontSize: 13)
+                                      Text(context.state.sideLabel)
+                                          .font(.system(size: 15, weight: .bold, design: .rounded))
+                                          .foregroundColor(.white)
+                                          .lineLimit(1)
+                                  }
+                                  .padding(.leading, 4)
                               }
                           }
                           DynamicIslandExpandedRegion(.trailing) {
-                              Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                                  .font(.system(size: 21, weight: .bold, design: .rounded).monospacedDigit())
-                                  .foregroundColor(accent)
-                                  .multilineTextAlignment(.trailing)
-                                  .padding(.trailing, 4)
+                              if isBoard {
+                                  Text(shortDateString())
+                                      .font(.system(size: 13, weight: .medium, design: .rounded))
+                                      .foregroundColor(.white.opacity(0.62))
+                                      .padding(.trailing, 6)
+                              } else {
+                                  Text(context.state.startDate, style: .timer)
+                                      .monospacedDigit()
+                                      .font(.system(size: 17, weight: .bold, design: .rounded))
+                                      .foregroundColor(accent)
+                                      .padding(.horizontal, 9)
+                                      .padding(.vertical, 3)
+                                      .background(
+                                          Capsule()
+                                              .fill(accent.opacity(0.18))
+                                      )
+                                      .multilineTextAlignment(.trailing)
+                                      .padding(.trailing, 4)
+                              }
                           }
                           DynamicIslandExpandedRegion(.bottom) {
-                              HStack(spacing: 6) {
-                                  Image(systemName: "timer")
-                                      .font(.system(size: 10, weight: .semibold))
-                                      .foregroundColor(accent)
-                                  Text(context.state.detailText)
-                                      .font(.system(size: 11, weight: .medium))
-                                      .foregroundColor(.white.opacity(0.76))
-                                      .lineLimit(1)
-                                  Spacer(minLength: 6)
-                                  Text("点击返回")
-                                      .font(.system(size: 10, weight: .semibold))
-                                      .foregroundColor(accent)
+                              if !slots.isEmpty {
+                                  let diCols = slots.count <= 4 ? max(1, slots.count) : 3
+                                  let diGrid = Array(repeating: GridItem(.flexible(), spacing: 6), count: diCols)
+                                  LazyVGrid(columns: diGrid, spacing: 6) {
+                                      ForEach(slots.prefix(6), id: \.id) { slot in
+                                          slotColumnView(slot: slot, circleSize: slots.count > 4 ? 32 : 42, iconSize: slots.count > 4 ? 15 : 19)
+                                      }
+                                  }
+                                  .padding(.top, 2)
+                                  .padding(.horizontal, 4)
+                                  .padding(.bottom, 2)
+                              } else {
+                                  HStack(spacing: 6) {
+                                      Circle()
+                                          .fill(accent)
+                                          .frame(width: 5, height: 5)
+                                      Text(context.state.detailText)
+                                          .font(.system(size: 11, weight: .medium))
+                                          .foregroundColor(.white.opacity(0.75))
+                                          .lineLimit(1)
+                                      Spacer(minLength: 4)
+                                      Link(destination: URL(string: "feedlybaby://quick?action=breast")!) {
+                                          Text("打开详情")
+                                              .font(.system(size: 11, weight: .bold))
+                                              .foregroundColor(accent)
+                                      }
+                                  }
+                                  .padding(.horizontal, 12)
+                                  .padding(.vertical, 7)
+                                  .background(
+                                      Capsule()
+                                          .fill(Color.white.opacity(0.08))
+                                  )
+                                  .padding(.horizontal, 4)
+                                  .padding(.bottom, 2)
                               }
-                              .padding(.horizontal, 12)
-                              .padding(.vertical, 6)
-                              .background(
-                                  Capsule()
-                                      .fill(accent.opacity(0.16))
-                                      .overlay(
-                                          Capsule()
-                                              .stroke(accent.opacity(0.28), lineWidth: 0.8)
-                                      )
-                              )
-                              .padding(.top, 2)
                           }
                       } compactLeading: {
-                          sideBadgeCircle(badge: badge, size: 22, fontSize: 11)
+                          if isBoard {
+                              ZStack {
+                                  Circle()
+                                      .fill(Color(red: 0.14, green: 0.14, blue: 0.16))
+                                      .frame(width: 22, height: 22)
+                                      .overlay(
+                                          Circle()
+                                              .stroke(accent, lineWidth: 1.5)
+                                      )
+                                  Image(systemName: slots.first?.icon ?? "cloud.sun.fill")
+                                      .font(.system(size: 10, weight: .bold))
+                                      .foregroundColor(accent)
+                              }
+                          } else {
+                              sideBadgeCircle(badge: badge, size: 22, fontSize: 11)
+                          }
                       } compactTrailing: {
-                          Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                              .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
-                              .foregroundColor(accent)
-                              .frame(minWidth: 42, alignment: .trailing)
-                              .padding(.trailing, 2)
+                          if isBoard {
+                              let hasOverdue = slots.contains { $0.tint == "red" }
+                              Circle()
+                                  .fill(hasOverdue ? Color(red: 0.96, green: 0.30, blue: 0.32) : Color(red: 0.36, green: 0.80, blue: 0.56))
+                                  .frame(width: 9, height: 9)
+                                  .padding(.trailing, 3)
+                          } else {
+                              Text(context.state.startDate, style: .timer)
+                                  .monospacedDigit()
+                                  .font(.system(size: 12, weight: .bold, design: .rounded))
+                                  .foregroundColor(accent)
+                                  .frame(maxWidth: 50)
+                          }
                       } minimal: {
-                          sideBadgeCircle(badge: badge, size: 22, fontSize: 11)
+                          if isBoard {
+                              ZStack {
+                                  Circle()
+                                      .fill(Color(red: 0.14, green: 0.14, blue: 0.16))
+                                      .frame(width: 20, height: 20)
+                                      .overlay(
+                                          Circle()
+                                              .stroke(accent, lineWidth: 1.4)
+                                      )
+                                  Image(systemName: "cloud.sun.fill")
+                                      .font(.system(size: 9, weight: .bold))
+                                      .foregroundColor(accent)
+                              }
+                          } else {
+                              sideBadgeCircle(badge: badge, size: 20, fontSize: 10)
+                          }
                       }
                       .keylineTint(accent)
-                      .widgetURL(URL(string: "feedlybaby://timer"))
                   }
               }
           }
@@ -682,6 +952,58 @@ jobs:
               if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
                   p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
           PYEOF
+
+      - name: Configure iOS Quick-Action Deep Link Scheme
+        run: |
+          python3 - << 'PY'
+          import plistlib
+          from pathlib import Path
+
+          plist_path = Path("ios/App/App/Info.plist")
+          if plist_path.exists():
+              with open(plist_path, "rb") as f:
+                  pl = plistlib.load(f)
+              schemes = pl.get("CFBundleURLTypes", [])
+              if not any("feedlybaby" in (s.get("CFBundleURLSchemes") or []) for s in schemes):
+                  schemes.append({
+                      "CFBundleTypeRole": "Editor",
+                      "CFBundleURLName": "com.tuantuan.feeding.quickaction",
+                      "CFBundleURLSchemes": ["feedlybaby"]
+                  })
+                  pl["CFBundleURLTypes"] = schemes
+                  with open(plist_path, "wb") as f:
+                      plistlib.dump(pl, f)
+              print("Registered feedlybaby:// URL scheme")
+
+          app_del = Path("ios/App/App/AppDelegate.swift")
+          if app_del.exists():
+              s = app_del.read_text(encoding="utf-8")
+              if "dispatchFeedlyQuickAction" not in s:
+                  snippet = '''
+              func dispatchFeedlyQuickAction(_ url: URL) {
+                  guard url.scheme == "feedlybaby", url.host == "quick",
+                        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                        let action = comps.queryItems?.first(where: { $0.name == "action" })?.value else {
+                      return
+                  }
+                  let safeAction = action.filter { $0.isLetter || $0.isNumber || $0 == "_" }
+                  let js = "window.__feedlyHandleQuickAction && window.__feedlyHandleQuickAction('\(safeAction)');"
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                      if let bridgeVC = self.window?.rootViewController as? CAPBridgeViewController {
+                          bridgeVC.bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
+                      }
+                  }
+              }
+          '''
+                  marker = "return ApplicationDelegateProxy.shared.application(app, open: url, options: options)"
+                  if marker in s:
+                      s = s.replace(marker, "dispatchFeedlyQuickAction(url)\n        " + marker, 1)
+                  last_brace = s.rfind("}")
+                  if last_brace != -1:
+                      s = s[:last_brace] + snippet + "\n}"
+                  app_del.write_text(s, encoding="utf-8")
+                  print("Injected feedlybaby:// quick action handler into AppDelegate.swift")
+          PY
 
       - name: Configure iOS Native Liquid Glass TabBar
         run: |
