@@ -1835,9 +1835,9 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.13.0 · Build 20270102.29</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.14.0 · Build 20270102.30</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.13.0 升级：新增「家庭共享 AI 代理」模式，一台手机填好代理地址后自动同步全家设备，其他成员无需单独填写 API Key（密钥保存在服务端更安全）</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.14.0 修复多端同步：入睡/清醒状态（含锁屏快捷切换）实时同步到另一台手机；家庭共享 AI 代理地址改用独立时间戳同步，确保全家设备打开即用</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   启动 App 时自动检测新版本，是否升级由你决定，不升级沿用旧版
                 </div>
@@ -2498,9 +2498,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.13.0';
-      const APP_BUILD = '20270102.29';
-      const APP_VERSION_NOTE = 'v2.13.0 升级：新增「家庭共享 AI 代理」模式，一台手机填好代理地址后自动同步全家设备，其他成员无需单独填写 API Key（密钥保存在服务端更安全）';
+      const APP_VERSION = 'v2.14.0';
+      const APP_BUILD = '20270102.30';
+      const APP_VERSION_NOTE = 'v2.14.0 修复多端同步：入睡/清醒状态（含锁屏快捷切换）实时同步到另一台手机；家庭共享 AI 代理地址改用独立时间戳同步，确保全家设备打开即用';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -4000,7 +4000,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           reminderAlertMode: getActiveReminderAlertMode(),
           alarmTone: getActiveAlarmTone(),
           nextAlarmOverrides: state.settings.nextAlarmOverrides || {},
-          aiProxyUrl: state.settings.aiProxyUrl || ''
+          aiProxyUrl: state.settings.aiProxyUrl || '',
+          aiProxyUpdatedAt: Number(state.settings.aiProxyUpdatedAt || 0),
+          sleepTimerStartTs: (typeof sleepTimer !== 'undefined' && sleepTimer && sleepTimer.startTs) ? Number(sleepTimer.startTs) : null,
+          sleepTimerUpdatedAt: Number(state.settings.sleepTimerUpdatedAt || 0)
         };
       }
 
@@ -4252,14 +4255,50 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               if (cloudConfig.nextAlarmOverrides && typeof cloudConfig.nextAlarmOverrides === 'object') {
                 state.settings.nextAlarmOverrides = cloudConfig.nextAlarmOverrides;
               }
-              if (typeof cloudConfig.aiProxyUrl === 'string') {
-                state.settings.aiProxyUrl = cloudConfig.aiProxyUrl.trim();
-                if (typeof updateGuideAiModeBadge === 'function') updateGuideAiModeBadge();
-              }
+
               state.settings.configUpdatedAt = Number(cloudConfig.updatedAt);
               configUpdatedFromCloud = true;
             } else if (localCfgTs > Number(cloudConfig.updatedAt || 0)) {
               pushFamilyConfigToCloud();
+            }
+
+            // 独立时间戳同步：家庭共享 AI 代理地址（避免被其他设置的时间戳覆盖忽略）
+            if (typeof cloudConfig.aiProxyUrl === 'string') {
+              const cloudAiUrl = cloudConfig.aiProxyUrl.trim();
+              const cloudAiTs = Number(cloudConfig.aiProxyUpdatedAt || cloudConfig.updatedAt || 0);
+              const localAiUrl = (state.settings.aiProxyUrl || '').trim();
+              const localAiTs = Number(state.settings.aiProxyUpdatedAt || 0);
+              if (cloudAiTs > localAiTs || (!localAiUrl && cloudAiUrl)) {
+                if (localAiUrl !== cloudAiUrl || cloudAiTs > localAiTs) {
+                  state.settings.aiProxyUrl = cloudAiUrl;
+                  state.settings.aiProxyUpdatedAt = cloudAiTs;
+                  const proxyInputEl = document.getElementById('input-guide-ai-proxy');
+                  if (proxyInputEl) proxyInputEl.value = cloudAiUrl;
+                  if (typeof updateGuideAiModeBadge === 'function') updateGuideAiModeBadge();
+                  configUpdatedFromCloud = true;
+                }
+              }
+            }
+
+            // 独立时间戳同步：实时入睡/清醒状态按钮多端互通
+            if (typeof cloudConfig.sleepTimerUpdatedAt === 'number' || cloudConfig.sleepTimerStartTs !== undefined) {
+              const cloudSleepTs = Number(cloudConfig.sleepTimerUpdatedAt || 0);
+              const localSleepTs = Number(state.settings.sleepTimerUpdatedAt || 0);
+              const cloudStartTs = cloudConfig.sleepTimerStartTs ? Number(cloudConfig.sleepTimerStartTs) : null;
+              if (cloudSleepTs > localSleepTs) {
+                state.settings.sleepTimerUpdatedAt = cloudSleepTs;
+                state.settings.sleepTimerStartTs = cloudStartTs;
+                if (typeof sleepTimer !== 'undefined' && sleepTimer) {
+                  sleepTimer.startTs = cloudStartTs;
+                  sleepTimer.running = Boolean(cloudStartTs);
+                  if (typeof saveSleepTimer === 'function') saveSleepTimer();
+                  if (typeof updateSleepTimerUI === 'function') updateSleepTimerUI();
+                  if (typeof syncLockScreenBoard === 'function') syncLockScreenBoard();
+                }
+                configUpdatedFromCloud = true;
+              } else if (localSleepTs > cloudSleepTs && typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+                pushFamilyConfigToCloud();
+              }
             }
           } else if (isFullSync) {
             if (!state.settings.configUpdatedAt) state.settings.configUpdatedAt = Date.now();
@@ -4961,12 +5000,14 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                 sleepTimer.running = false;
                 sleepTimer.startTs = null;
                 saveSleepTimer();
+                syncSleepStateToCloud(null);
                 addRecord({ type: 'sleep', timestamp: ts, startTs: st, durationMinutes: mins, note: '锁屏快捷记录' });
                 updateSleepTimerUI();
               } else if (typeof sleepTimer !== 'undefined') {
                 sleepTimer.running = true;
                 sleepTimer.startTs = ts;
                 saveSleepTimer();
+                syncSleepStateToCloud(ts);
                 updateSleepTimerUI();
               }
             } else if (action === 'breast') {
@@ -9092,10 +9133,23 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
       }
 
+      function syncSleepStateToCloud(startTs) {
+        if (state && state.settings) {
+          state.settings.sleepTimerStartTs = startTs ? Number(startTs) : null;
+          state.settings.sleepTimerUpdatedAt = Date.now();
+          state.settings.configUpdatedAt = Date.now();
+          saveLocalState();
+          if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+            pushFamilyConfigToCloud();
+          }
+        }
+      }
+
       function markBabyAsleep() {
         sleepTimer.running = true;
         sleepTimer.startTs = Date.now();
         saveSleepTimer();
+        syncSleepStateToCloud(sleepTimer.startTs);
         updateSleepTimerUI();
         syncLockScreenBoard();
         showToast(`已记录入睡 ${formatHHMM(sleepTimer.startTs)}，醒来点「清醒」即可 🌙`, '🌙');
@@ -9112,6 +9166,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         sleepTimer.running = false;
         sleepTimer.startTs = null;
         saveSleepTimer();
+        syncSleepStateToCloud(null);
         addRecord({ type: 'sleep', timestamp: wakeTs, startTs, durationMinutes: mins, note: '' });
         updateSleepTimerUI();
         const h = Math.floor(mins / 60);
@@ -9555,6 +9610,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             });
             if (state && state.settings) {
               state.settings.aiProxyUrl = newProxyUrl;
+              state.settings.aiProxyUpdatedAt = Date.now();
               state.settings.configUpdatedAt = Date.now();
               saveLocalState();
               if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
