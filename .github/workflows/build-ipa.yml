@@ -316,19 +316,29 @@ jobs:
                           Task {
                               if let current = Activity<FeedlyBreastActivityAttributes>.activities.first {
                                   await current.update(content)
+                                  call.resolve(["ok": true, "mode": "live_activity"])
                               } else {
-                                  let attrs = FeedlyBreastActivityAttributes(title: "Feedly Baby")
-                                  _ = try? Activity.request(attributes: attrs, content: content, pushType: nil)
+                                  do {
+                                      let attrs = FeedlyBreastActivityAttributes(title: "Feedly Baby")
+                                      _ = try Activity.request(attributes: attrs, content: content, pushType: nil)
+                                      call.resolve(["ok": true, "mode": "live_activity"])
+                                  } catch {
+                                      postFallbackNotification(sideLabel: sideLabel, startDate: startDate)
+                                      call.resolve(["ok": false, "mode": "notification_fallback", "reason": error.localizedDescription])
+                                  }
                               }
-                              call.resolve(["ok": true, "mode": "live_activity"])
                           }
+                          return
+                      } else {
+                          postFallbackNotification(sideLabel: sideLabel, startDate: startDate)
+                          call.resolve(["ok": false, "mode": "notification_fallback", "reason": "系统未允许实时活动"])
                           return
                       }
                   }
                   #endif
 
                   postFallbackNotification(sideLabel: sideLabel, startDate: startDate)
-                  call.resolve(["ok": true, "mode": "notification_fallback"])
+                  call.resolve(["ok": false, "mode": "notification_fallback", "reason": "系统低于 iOS 16.2"])
               }
 
               @objc func stop(_ call: CAPPluginCall) {
@@ -551,13 +561,31 @@ jobs:
           '
 
           python3 - << 'PYEOF'
+          import json
           from pathlib import Path
+
+          # 1) Register plugin class in ios/App/App/capacitor.config.json packageClassList
+          #    so Capacitor 6 loads it BEFORE the WebView initializes JS!
+          cfg_path = Path("ios/App/App/capacitor.config.json")
+          if cfg_path.exists():
+              cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+              pkg_list = cfg.get("packageClassList", [])
+              if not isinstance(pkg_list, list):
+                  pkg_list = []
+              if "FeedlyLiveActivityPlugin" not in pkg_list:
+                  pkg_list.append("FeedlyLiveActivityPlugin")
+              cfg["packageClassList"] = pkg_list
+              cfg_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              print("Registered FeedlyLiveActivityPlugin in ios/App/App/capacitor.config.json")
+
+          # 2) Keep AppDelegate fallback registration guarded to once
           p = Path("ios/App/App/AppDelegate.swift")
-          t = p.read_text(encoding="utf-8")
-          marker = "func applicationDidBecomeActive(_ application: UIApplication) {"
-          inject = "private static var feedlyLiveActivityRegistered = false\n\n    func applicationDidBecomeActive(_ application: UIApplication) {\n        if !Self.feedlyLiveActivityRegistered, let vc = window?.rootViewController as? CAPBridgeViewController { vc.bridge?.registerPluginInstance(FeedlyLiveActivityPlugin()); Self.feedlyLiveActivityRegistered = true }"
-          if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
-              p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              marker = "func applicationDidBecomeActive(_ application: UIApplication) {"
+              inject = "private static var feedlyLiveActivityRegistered = false\n\n    func applicationDidBecomeActive(_ application: UIApplication) {\n        if !Self.feedlyLiveActivityRegistered, let vc = window?.rootViewController as? CAPBridgeViewController { vc.bridge?.registerPluginInstance(FeedlyLiveActivityPlugin()); Self.feedlyLiveActivityRegistered = true }"
+              if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
+                  p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
           PYEOF
 
       - name: Build unsigned iOS App
