@@ -1,0 +1,8 @@
+{
+  "version": "2.15.0",
+  "build": "20270103.01",
+  "notes": "v2.15.0 修复存量入睡状态多端同步：升级前已在入睡中的手机打开新版会自动补推入睡时间到云端，另一台手机 1.5 秒内自动切换为「睡眠中 / 醒来」状态",
+  "bundleUrl": "https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/feedly-ota.zip",
+  "checksum": "c6d942d808e6c8f6051b830e201916e9427dbef3652d2a18fea00db0a455f509",
+  "publishedAt": "2027-01-02T15:19:35.307556+00:00"
+}
