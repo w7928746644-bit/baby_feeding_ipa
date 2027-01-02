@@ -112,75 +112,91 @@
       background: linear-gradient(135deg, #E8C98F 0%, #D9B472 100%) !important;
       color: #4A3818 !important;
     }
-    /* 苹果液态玻璃（Apple Liquid Glass）可滑动悬浮导航栏 */
-    .liquid-glass-nav {
-      position: relative;
-      background: linear-gradient(180deg, rgba(255, 253, 249, 0.84) 0%, rgba(246, 240, 231, 0.72) 100%);
-      backdrop-filter: saturate(210%) blur(32px);
-      -webkit-backdrop-filter: saturate(210%) blur(32px);
-      border: 1px solid rgba(255, 255, 255, 0.90);
-      box-shadow:
-        0 14px 36px -10px rgba(72, 58, 40, 0.18),
-        0 2px 8px -2px rgba(72, 58, 40, 0.07),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0 rgba(215, 205, 190, 0.45);
+    /* 支付宝风格简洁通透毛玻璃悬浮底部导航栏（无光圈、无彩虹边） */
+    .liquid-glass-shell {
+      border-radius: 9999px;
       touch-action: pan-y;
     }
-    html.dark .liquid-glass-nav {
-      background: linear-gradient(180deg, rgba(44, 44, 48, 0.76) 0%, rgba(26, 26, 30, 0.66) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+    .liquid-glass-bar-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 16px 40px -10px rgba(0, 0, 0, 0.58),
-        0 2px 10px -2px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        0 10px 28px -8px rgba(15, 23, 42, 0.14),
+        0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    }
+    html.dark .liquid-glass-bar-bg {
+      background: rgba(28, 28, 32, 0.58);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 12px 30px -8px rgba(0, 0, 0, 0.56),
+        0 2px 8px -2px rgba(0, 0, 0, 0.34);
+    }
+    .liquid-glass-nav {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+      touch-action: pan-y;
     }
     #liquid-glass-thumb {
+      --thumb-tx: 0%;
       position: absolute;
-      top: 6px;
-      bottom: 6px;
+      top: 5px;
+      bottom: 5px;
       left: 6px;
       width: calc((100% - 12px) / 5);
       border-radius: 9999px;
       pointer-events: none;
-      z-index: 0;
-      transform: translate3d(0%, 0, 0);
-      transition: transform 0.38s cubic-bezier(0.26, 1.32, 0.42, 1), scale 0.22s ease;
-      background: linear-gradient(180deg, rgba(196, 224, 242, 0.78) 0%, rgba(168, 207, 232, 0.56) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.82);
-      box-shadow:
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-        0 4px 12px -4px rgba(62, 127, 168, 0.32);
+      z-index: 1;
+      transform: translate3d(var(--thumb-tx), 0, 0);
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.35, 1);
+      background: rgba(22, 119, 255, 0.11);
+      will-change: transform;
     }
     html.dark #liquid-glass-thumb {
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.42) 0%, rgba(37, 99, 235, 0.26) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 4px 14px -4px rgba(37, 99, 235, 0.45);
+      background: rgba(59, 130, 246, 0.24);
     }
     #liquid-glass-thumb.is-dragging {
       transition: none !important;
-      transform-origin: center;
     }
     .liquid-tab-btn {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       border-radius: 9999px;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+      transition: color 0.18s ease, transform 0.18s ease;
     }
     .liquid-tab-btn.is-active {
-      color: #2B6D96 !important;
+      color: #1677FF !important;
     }
     html.dark .liquid-tab-btn.is-active {
-      color: #93C5FD !important;
+      color: #60A5FA !important;
     }
     .liquid-tab-btn.is-active .tab-icon-glyph {
-      transform: translateY(-1px) scale(1.08);
+      transform: translateY(-1px) scale(1.06);
     }
     .tab-icon-glyph {
       display: inline-block;
-      transition: transform 0.26s cubic-bezier(0.26, 1.32, 0.42, 1);
+      transition: transform 0.22s ease;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #liquid-glass-thumb, .liquid-tab-btn, .tab-icon-glyph {
+        transition-duration: 0.01ms !important;
+      }
+    }
+    html.has-native-tabbar .liquid-nav-wrap {
+      display: none !important;
+    }
+    html.has-native-tabbar #main-scroll {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
     }
     .liquid-nav-wrap {
       padding-bottom: max(10px, env(safe-area-inset-bottom));
@@ -1116,10 +1132,10 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.5.2 (20270102.6)</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.6.2 (20270102.12)</span>
                 </div>
                 <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
-                  修复灵动岛/锁屏计时原生桥接注册时机（capacitor.config.json packageClassList + nativePromise 直调 + 失败自动走通知栏兜底并提示原因）
+                  取消底部彩虹玻璃光圈与流光，改用简洁通透的支付宝风格透明毛玻璃胶囊导航栏，并完成全量代码静态检查
                 </div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
@@ -1151,11 +1167,13 @@
 
     </main>
 
-    <!-- Apple Liquid Glass 悬浮液态玻璃底部导航栏 -->
+    <!-- Apple Liquid Glass 悬浮液态玻璃底部导航栏（独立兄弟图层，解决 iOS WKWebView 嵌套 backdrop-filter 失效） -->
     <div class="liquid-nav-wrap fixed inset-x-0 bottom-0 z-30 pointer-events-none flex justify-center">
-      <nav id="liquid-tab-bar" class="liquid-glass-nav pointer-events-auto w-full max-w-[390px] rounded-full p-1.5">
+      <div class="liquid-glass-shell relative w-full max-w-[390px] pointer-events-auto">
+        <div class="liquid-glass-bar-bg" aria-hidden="true"></div>
         <div id="liquid-glass-thumb" aria-hidden="true"></div>
-        <div class="grid grid-cols-5 relative z-10">
+        <nav id="liquid-tab-bar" class="liquid-glass-nav w-full rounded-full p-1.5">
+          <div class="grid grid-cols-5 relative z-10">
           <button type="button" data-tab="today" class="tab-btn liquid-tab-btn is-active flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
             <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">🍼</span>
             <span class="text-[10px] font-bold">打卡</span>
@@ -1176,8 +1194,9 @@
             <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">⚙️</span>
             <span class="text-[10px] font-semibold">设置</span>
           </button>
-        </div>
-      </nav>
+          </div>
+        </nav>
+      </div>
     </div>
 
     <!-- ==================== 模态弹窗组件 ==================== -->
@@ -1747,9 +1766,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.5.2';
-      const APP_BUILD = '20270102.6';
-      const APP_VERSION_NOTE = '修复灵动岛/锁屏计时原生桥接注册时机（capacitor.config.json packageClassList + nativePromise 直调 + 失败自动走通知栏兜底并提示原因）';
+      const APP_VERSION = 'v2.6.2';
+      const APP_BUILD = '20270102.12';
+      const APP_VERSION_NOTE = '取消底部彩虹玻璃光圈与流光，改用简洁通透的支付宝风格透明毛玻璃胶囊导航栏，并完成全量代码静态检查';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -5894,12 +5913,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const thumb = document.getElementById('liquid-glass-thumb');
         if (!thumb) return;
         const clamped = Math.max(0, Math.min(4, idx));
-        if (instant) {
-          thumb.classList.add('is-dragging');
-        } else {
-          thumb.classList.remove('is-dragging');
-        }
-        thumb.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
+        if (instant) thumb.classList.add('is-dragging');
+        else thumb.classList.remove('is-dragging');
+        thumb.style.setProperty('--thumb-tx', `${(clamped * 100).toFixed(2)}%`);
       }
 
       function bindLiquidNavSwipe() {
@@ -5948,8 +5964,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           thumb.classList.remove('is-dragging');
           if (moved) {
             moved = false;
-            const targetTab = TAB_ORDER[hoverIdx] || state.activeTab;
-            switchTab(targetTab);
+            switchTab(TAB_ORDER[hoverIdx] || state.activeTab);
           }
         }, { passive: true });
 
@@ -5961,8 +5976,56 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }, { passive: true });
       }
 
+      // ==================== iOS 原生 UITabBar 液态玻璃（iOS 26/27）桥接 ====================
+      let _nativeTabBarActive = false;
+
+      async function initNativeTabBarBridge() {
+        try {
+          const cap = window.Capacitor;
+          if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+          if (typeof cap.nativePromise !== 'function') return;
+          const isDark = document.documentElement.classList.contains('dark');
+          const res = await cap.nativePromise('FeedlyNativeTabBar', 'show', {
+            tab: state.activeTab || 'today',
+            dark: isDark
+          });
+          if (res && res.ok) {
+            _nativeTabBarActive = true;
+            document.documentElement.classList.add('has-native-tabbar');
+          }
+        } catch (err) {
+          console.warn('Native tab bar unavailable, keeping HTML fallback:', err);
+        }
+      }
+
+      function syncNativeTabBarSelection(tabName) {
+        if (!_nativeTabBarActive) return;
+        const cap = window.Capacitor;
+        if (cap && typeof cap.nativePromise === 'function') {
+          cap.nativePromise('FeedlyNativeTabBar', 'selectTab', { tab: tabName }).catch(() => {});
+        }
+      }
+
+      function syncNativeTabBarTheme() {
+        if (!_nativeTabBarActive) return;
+        const cap = window.Capacitor;
+        if (cap && typeof cap.nativePromise === 'function') {
+          const isDark = document.documentElement.classList.contains('dark');
+          cap.nativePromise('FeedlyNativeTabBar', 'setTheme', { dark: isDark }).catch(() => {});
+        }
+      }
+
+      // 暴露给原生 UITabBar 回调
+      window.__feedlySwitchTabFromNative = function(tabName) {
+        if (!TAB_ORDER.includes(tabName)) return;
+        if (state.activeTab !== tabName) {
+          switchTab(tabName);
+        }
+      };
+
       function switchTab(tabName) {
         state.activeTab = tabName;
+        syncNativeTabBarSelection(tabName);
         const idx = Math.max(0, TAB_ORDER.indexOf(tabName));
         moveLiquidGlassThumb(idx, false);
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -5998,6 +6061,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
 
         document.documentElement.classList.toggle('dark', isDark);
+        syncNativeTabBarTheme();
         document.getElementById('theme-icon').textContent = mode === 'dark' ? '🌙' : (mode === 'light' ? '☀️' : '🌓');
 
         document.querySelectorAll('.theme-opt-btn').forEach(btn => {
@@ -8133,6 +8197,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         bindAllEvents();
         bindSleepEvents();
         bindLiquidNavSwipe();
+        initNativeTabBarBridge();
         moveLiquidGlassThumb(Math.max(0, TAB_ORDER.indexOf(state.activeTab || 'today')), true);
         notifyOtaAppReady();
         renderVersionCardUI();
