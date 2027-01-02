@@ -1350,9 +1350,9 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.9.1 · Build 20270102.21</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.9.3 · Build 20270102.23</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">锁屏 3×2 卡片支持 LiveActivityIntent 原地一键记录（不跳转进 App，点击即变「刚刚 ✓」），回 App 自动同步云端；灵动岛看板态完全留空无按钮</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">长按灵动岛展开面板显示最近喂奶消息与今日奶量/尿布汇总；未长按时保持完全空白（不显示图标或文字）</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
                 </div>
@@ -1982,9 +1982,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.9.1';
-      const APP_BUILD = '20270102.21';
-      const APP_VERSION_NOTE = '锁屏 3×2 卡片支持 LiveActivityIntent 原地一键记录（不跳转进 App，点击即变「刚刚 ✓」），回 App 自动同步云端；灵动岛看板态完全留空无按钮';
+      const APP_VERSION = 'v2.9.3';
+      const APP_BUILD = '20270102.23';
+      const APP_VERSION_NOTE = '长按灵动岛展开面板显示最近喂奶消息与今日奶量/尿布汇总；未长按时保持完全空白（不显示图标或文字）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -4391,7 +4391,21 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         };
 
         const slots = getLockScreenSlotIds().map(id => catalog[id]());
-        return { headerTitle, slots };
+        const feeds = recs.filter(r => r.type === 'formula' || r.type === 'breast').sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        let feedSummary = '暂无喂奶记录';
+        if (feeds.length > 0) {
+          const lf = feeds[0];
+          const ago = formatShortElapsed(Date.now() - lf.timestamp);
+          const desc = lf.type === 'formula'
+            ? `奶粉 ${lf.amountMl || 0}ml`
+            : `母乳 ${(lf.leftMinutes || 0) + (lf.rightMinutes || 0)}分`;
+          feedSummary = `上次喂奶：${formatHHMM(lf.timestamp)} · ${desc}（${ago}前）`;
+        }
+        const todayFormulaMl = recs.filter(r => r.type === 'formula' && r.dateStr === todayStr).reduce((s, r) => s + (Number(r.amountMl) || 0), 0);
+        const todayBreastMin = recs.filter(r => r.type === 'breast' && r.dateStr === todayStr).reduce((s, r) => s + (Number(r.leftMinutes) || 0) + (Number(r.rightMinutes) || 0), 0);
+        const todayDiapers = countToday('diaper_change');
+        const todaySummary = `今日：奶粉 ${todayFormulaMl}ml · 亲喂 ${todayBreastMin}分 · 换尿布 ${todayDiapers}片`;
+        return { headerTitle, slots, feedSummary, todaySummary };
       }
 
       async function consumePendingWidgetLogs() {
