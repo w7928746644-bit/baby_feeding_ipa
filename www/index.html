@@ -439,6 +439,7 @@
               <div class="flex items-center gap-1.5">
                 <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
                 <span id="timer-active-label" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">点击左侧或右侧开始计时</span>
+                <div id="live-activity-status-hint" class="hidden"></div>
               </div>
               <div id="timer-clock" class="text-3xl font-bold font-mono tabular-nums tracking-tight mt-0.5 text-zinc-900 dark:text-white">
                 00:00
@@ -1115,10 +1116,10 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.5.1 (20270102.5)</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.5.2 (20270102.6)</span>
                 </div>
                 <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
-                  新增锁屏与通知栏实时亲喂计时横幅（灵动岛 + 锁屏高对比实时活动卡片，含通知栏静默兜底）
+                  修复灵动岛/锁屏计时原生桥接注册时机（capacitor.config.json packageClassList + nativePromise 直调 + 失败自动走通知栏兜底并提示原因）
                 </div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
@@ -1746,9 +1747,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.5.1';
-      const APP_BUILD = '20270102.5';
-      const APP_VERSION_NOTE = '新增锁屏与通知栏实时亲喂计时横幅（灵动岛 + 锁屏高对比实时活动卡片，含通知栏静默兜底）';
+      const APP_VERSION = 'v2.5.2';
+      const APP_BUILD = '20270102.6';
+      const APP_VERSION_NOTE = '修复灵动岛/锁屏计时原生桥接注册时机（capacitor.config.json packageClassList + nativePromise 直调 + 失败自动走通知栏兜底并提示原因）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -3741,18 +3742,90 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         showToast('记录已删除并同步', '🗑️');
       }
 
-      // ==================== 苹果灵动岛（Live Activity）原生桥接 ====================
+      // ==================== 苹果灵动岛 & 锁屏通知栏（Live Activity）原生桥接 ====================
+      const LIVE_ACTIVITY_FALLBACK_ID = 980001;
+
       function getLiveActivityPlugin() {
-        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FeedlyLiveActivity
-          ? window.Capacitor.Plugins.FeedlyLiveActivity
-          : null;
+        const cap = window.Capacitor;
+        if (!cap) return null;
+        if (cap.Plugins && cap.Plugins.FeedlyLiveActivity) return cap.Plugins.FeedlyLiveActivity;
+        if (typeof cap.registerPlugin === 'function') {
+          try {
+            return cap.registerPlugin('FeedlyLiveActivity');
+          } catch (_) {}
+        }
+        return null;
       }
 
-      function syncBreastLiveActivity() {
+      function setLiveActivityHint(msg, isWarn = false) {
+        const el = document.getElementById('live-activity-status-hint');
+        if (!el) return;
+        if (!msg) {
+          el.classList.add('hidden');
+          el.textContent = '';
+          return;
+        }
+        el.textContent = msg;
+        el.className = isWarn
+          ? 'mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400'
+          : 'mt-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400';
+      }
+
+      async function scheduleFallbackTimerNotification(sideLabel, startMs) {
         try {
-          const plugin = getLiveActivityPlugin();
-          if (!plugin) return;
+          const ln = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (!ln) return false;
+          const perm = await ln.checkPermissions();
+          if (perm && perm.display !== 'granted') {
+            const req = await ln.requestPermissions();
+            if (!req || req.display !== 'granted') return false;
+          }
+          const d = new Date(startMs);
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          await ln.cancel({ notifications: [{ id: LIVE_ACTIVITY_FALLBACK_ID }] });
+          await ln.schedule({
+            notifications: [{
+              id: LIVE_ACTIVITY_FALLBACK_ID,
+              title: `🤱 ${sideLabel}进行中`,
+              body: `${hh}:${mm} 开始计时 · 点击返回查看实时秒表`,
+              schedule: { at: new Date(Date.now() + 800) },
+              silent: true
+            }]
+          });
+          return true;
+        } catch (e) {
+          console.warn('Fallback timer notif skipped:', e);
+          return false;
+        }
+      }
+
+      async function cancelFallbackTimerNotification() {
+        try {
+          const ln = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+          if (ln) await ln.cancel({ notifications: [{ id: LIVE_ACTIVITY_FALLBACK_ID }] });
+        } catch (_) {}
+      }
+
+      async function invokeNativeLiveActivity(method, payload) {
+        const cap = window.Capacitor;
+        if (cap && typeof cap.nativePromise === 'function') {
+          return await cap.nativePromise('FeedlyLiveActivity', method, payload || {});
+        }
+        const plugin = getLiveActivityPlugin();
+        if (plugin && typeof plugin[method] === 'function') {
+          return await plugin[method](payload || {});
+        }
+        throw new Error('NO_NATIVE_PLUGIN');
+      }
+
+      async function syncBreastLiveActivity() {
+        try {
           const t = state.timer;
+          const cap = window.Capacitor;
+          const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+          if (!isNative) return;
+
           if (t && t.activeSide) {
             const secs = getLiveTimerSeconds();
             const startMs = Date.now() - secs.total * 1000;
@@ -3763,13 +3836,33 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             const detailText = (secs.l > 0 && secs.r > 0)
               ? `左 ${lMin}分 · 右 ${rMin}分 · 锁屏实时计时`
               : '锁屏通知栏实时计时 · 点击返回';
-            if (typeof plugin.start === 'function') {
-              plugin.start({ sideLabel, sideBadge, detailText, startTimestampMs: startMs });
+
+            try {
+              const res = await invokeNativeLiveActivity('start', { sideLabel, sideBadge, detailText, startTimestampMs: startMs });
+              if (res && res.mode === 'live_activity') {
+                await cancelFallbackTimerNotification();
+                setLiveActivityHint('灵动岛与锁屏实时计时已开启', false);
+              } else {
+                const reason = res && res.reason ? `（${res.reason}）` : '';
+                const okFallback = await scheduleFallbackTimerNotification(sideLabel, startMs);
+                setLiveActivityHint(
+                  okFallback ? `实时活动不可用${reason}，已改用通知栏提醒` : `灵动岛未启用${reason}，请检查系统通知/实时活动权限`,
+                  true
+                );
+              }
+            } catch (err) {
+              const okFallback = await scheduleFallbackTimerNotification(sideLabel, startMs);
+              setLiveActivityHint(
+                okFallback ? '未检测到原生灵动岛插件，已发送通知栏提醒' : '未检测到原生灵动岛插件，请重装新版 IPA',
+                true
+              );
             }
           } else {
-            if (typeof plugin.stop === 'function') {
-              plugin.stop();
-            }
+            await cancelFallbackTimerNotification();
+            setLiveActivityHint('');
+            try {
+              await invokeNativeLiveActivity('stop', {});
+            } catch (_) {}
           }
         } catch (err) {
           console.warn('LiveActivity bridge skipped:', err);
