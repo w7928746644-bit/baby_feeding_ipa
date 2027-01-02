@@ -368,90 +368,185 @@ jobs:
           struct FeedlyBreastLiveActivity: Widget {
               private func accentColor(for badge: String) -> Color {
                   badge == "R"
-                      ? Color(red: 0.69, green: 0.45, blue: 0.98)
-                      : Color(red: 0.98, green: 0.36, blue: 0.56)
+                      ? Color(red: 0.72, green: 0.50, blue: 1.00)
+                      : Color(red: 1.00, green: 0.42, blue: 0.62)
+              }
+
+              private func badgeGradient(for badge: String) -> LinearGradient {
+                  if badge == "R" {
+                      return LinearGradient(
+                          colors: [
+                              Color(red: 0.76, green: 0.56, blue: 1.00),
+                              Color(red: 0.52, green: 0.32, blue: 0.96)
+                          ],
+                          startPoint: .topLeading,
+                          endPoint: .bottomTrailing
+                      )
+                  }
+                  return LinearGradient(
+                      colors: [
+                          Color(red: 1.00, green: 0.52, blue: 0.68),
+                          Color(red: 0.94, green: 0.28, blue: 0.52)
+                      ],
+                      startPoint: .topLeading,
+                      endPoint: .bottomTrailing
+                  )
+              }
+
+              private func sideBadgeCircle(badge: String, size: CGFloat, fontSize: CGFloat) -> some View {
+                  let accent = accentColor(for: badge)
+                  return ZStack {
+                      Circle()
+                          .fill(badgeGradient(for: badge))
+                          .frame(width: size, height: size)
+                          .overlay(
+                              Circle()
+                                  .stroke(Color.white.opacity(0.32), lineWidth: 1)
+                          )
+                          .shadow(color: accent.opacity(0.45), radius: size * 0.22, x: 0, y: 2)
+                      Text(badge)
+                          .font(.system(size: fontSize, weight: .heavy, design: .rounded))
+                          .foregroundColor(.white)
+                  }
               }
 
               var body: some WidgetConfiguration {
                   ActivityConfiguration(for: FeedlyBreastActivityAttributes.self) { context in
-                      let accent = accentColor(for: context.state.sideBadge)
-                      HStack(spacing: 12) {
-                          ZStack {
-                              Circle()
-                                  .fill(accent)
-                                  .frame(width: 36, height: 36)
-                              Text(context.state.sideBadge)
-                                  .font(.system(size: 16, weight: .bold))
-                                  .foregroundColor(.white)
-                          }
-                          VStack(alignment: .leading, spacing: 3) {
-                              HStack(spacing: 6) {
-                                  Text("Feedly Baby")
-                                      .font(.caption2.weight(.semibold))
-                                      .foregroundColor(.white.opacity(0.72))
-                                  Circle()
-                                      .fill(accent)
-                                      .frame(width: 5, height: 5)
-                                  Text("计时中")
-                                      .font(.caption2.weight(.medium))
-                                      .foregroundColor(accent)
+                      let badge = context.state.sideBadge
+                      let accent = accentColor(for: badge)
+
+                      ZStack {
+                          LinearGradient(
+                              colors: [
+                                  accent.opacity(0.22),
+                                  Color.clear
+                              ],
+                              startPoint: .topLeading,
+                              endPoint: .bottomTrailing
+                          )
+                          HStack(spacing: 12) {
+                              sideBadgeCircle(badge: badge, size: 42, fontSize: 18)
+
+                              VStack(alignment: .leading, spacing: 3) {
+                                  HStack(spacing: 5) {
+                                      Circle()
+                                          .fill(accent)
+                                          .frame(width: 6, height: 6)
+                                      Text("FEEDLY BABY")
+                                          .font(.system(size: 10, weight: .bold, design: .rounded))
+                                          .tracking(0.6)
+                                          .foregroundColor(.white.opacity(0.68))
+                                      Text("· 计时中")
+                                          .font(.system(size: 10, weight: .semibold))
+                                          .foregroundColor(accent)
+                                  }
+                                  Text(context.state.sideLabel)
+                                      .font(.system(size: 17, weight: .bold, design: .rounded))
+                                      .foregroundColor(.white)
+                                  Text(context.state.detailText)
+                                      .font(.system(size: 11, weight: .medium))
+                                      .foregroundColor(.white.opacity(0.66))
+                                      .lineLimit(1)
                               }
-                              Text(context.state.sideLabel)
-                                  .font(.headline)
-                                  .foregroundColor(.white)
-                              Text(context.state.detailText)
-                                  .font(.caption2)
-                                  .foregroundColor(.white.opacity(0.68))
+
+                              Spacer(minLength: 8)
+
+                              VStack(alignment: .trailing, spacing: 3) {
+                                  Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
+                                      .font(.system(size: 27, weight: .bold, design: .rounded).monospacedDigit())
+                                      .foregroundColor(.white)
+                                      .multilineTextAlignment(.trailing)
+                                      .padding(.horizontal, 11)
+                                      .padding(.vertical, 6)
+                                      .background(
+                                          Capsule()
+                                              .fill(accent.opacity(0.24))
+                                              .overlay(
+                                                  Capsule()
+                                                      .stroke(accent.opacity(0.45), lineWidth: 1)
+                                              )
+                                      )
+                                  Text("轻点返回记录")
+                                      .font(.system(size: 9, weight: .medium))
+                                      .foregroundColor(.white.opacity(0.48))
+                              }
                           }
-                          Spacer(minLength: 8)
-                          Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                              .font(.system(size: 28, weight: .bold, design: .rounded).monospacedDigit())
-                              .foregroundColor(accent)
-                              .multilineTextAlignment(.trailing)
+                          .padding(.horizontal, 16)
+                          .padding(.vertical, 14)
                       }
-                      .padding(.horizontal, 16)
-                      .padding(.vertical, 14)
-                      .activityBackgroundTint(Color(red: 0.08, green: 0.08, blue: 0.11).opacity(0.90))
+                      .activityBackgroundTint(Color(red: 0.07, green: 0.07, blue: 0.10).opacity(0.92))
                       .activitySystemActionForegroundColor(.white)
                       .widgetURL(URL(string: "feedlybaby://timer"))
                   } dynamicIsland: { context in
-                      let accent = accentColor(for: context.state.sideBadge)
+                      let badge = context.state.sideBadge
+                      let accent = accentColor(for: badge)
+
                       return DynamicIsland {
                           DynamicIslandExpandedRegion(.leading) {
-                              ZStack {
-                                  Circle()
-                                      .fill(accent)
-                                      .frame(width: 28, height: 28)
-                                  Text(context.state.sideBadge)
-                                      .font(.caption.bold())
+                              sideBadgeCircle(badge: badge, size: 38, fontSize: 17)
+                                  .padding(.leading, 4)
+                                  .padding(.top, 2)
+                          }
+                          DynamicIslandExpandedRegion(.center) {
+                              VStack(alignment: .leading, spacing: 2) {
+                                  HStack(spacing: 4) {
+                                      Circle()
+                                          .fill(accent)
+                                          .frame(width: 5, height: 5)
+                                      Text("Feedly Baby")
+                                          .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                          .foregroundColor(.white.opacity(0.65))
+                                  }
+                                  Text(context.state.sideLabel)
+                                      .font(.system(size: 16, weight: .bold, design: .rounded))
                                       .foregroundColor(.white)
                               }
                           }
-                          DynamicIslandExpandedRegion(.center) {
-                              Text(context.state.sideLabel)
-                                  .font(.headline)
-                                  .foregroundColor(.white)
-                          }
                           DynamicIslandExpandedRegion(.trailing) {
                               Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                                  .font(.headline.monospacedDigit().bold())
+                                  .font(.system(size: 21, weight: .bold, design: .rounded).monospacedDigit())
                                   .foregroundColor(accent)
+                                  .multilineTextAlignment(.trailing)
+                                  .padding(.trailing, 4)
                           }
                           DynamicIslandExpandedRegion(.bottom) {
-                              Text(context.state.detailText)
-                                  .font(.caption2)
-                                  .foregroundColor(.secondary)
+                              HStack(spacing: 6) {
+                                  Image(systemName: "timer")
+                                      .font(.system(size: 10, weight: .semibold))
+                                      .foregroundColor(accent)
+                                  Text(context.state.detailText)
+                                      .font(.system(size: 11, weight: .medium))
+                                      .foregroundColor(.white.opacity(0.76))
+                                      .lineLimit(1)
+                                  Spacer(minLength: 6)
+                                  Text("点击返回")
+                                      .font(.system(size: 10, weight: .semibold))
+                                      .foregroundColor(accent)
+                              }
+                              .padding(.horizontal, 12)
+                              .padding(.vertical, 6)
+                              .background(
+                                  Capsule()
+                                      .fill(accent.opacity(0.16))
+                                      .overlay(
+                                          Capsule()
+                                              .stroke(accent.opacity(0.28), lineWidth: 0.8)
+                                      )
+                              )
+                              .padding(.top, 2)
                           }
                       } compactLeading: {
-                          Text("🤱")
+                          sideBadgeCircle(badge: badge, size: 22, fontSize: 11)
                       } compactTrailing: {
                           Text(timerInterval: context.state.startDate...Date.distantFuture, countsDown: false)
-                              .font(.caption.monospacedDigit().bold())
+                              .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
                               .foregroundColor(accent)
-                              .frame(minWidth: 42)
+                              .frame(minWidth: 42, alignment: .trailing)
+                              .padding(.trailing, 2)
                       } minimal: {
-                          Text("🤱")
+                          sideBadgeCircle(badge: badge, size: 22, fontSize: 11)
                       }
+                      .keylineTint(accent)
                       .widgetURL(URL(string: "feedlybaby://timer"))
                   }
               }
@@ -579,35 +674,4 @@ jobs:
               print("Registered FeedlyLiveActivityPlugin in ios/App/App/capacitor.config.json")
 
           # 2) Keep AppDelegate fallback registration guarded to once
-          p = Path("ios/App/App/AppDelegate.swift")
-          if p.exists():
-              t = p.read_text(encoding="utf-8")
-              marker = "func applicationDidBecomeActive(_ application: UIApplication) {"
-              inject = "private static var feedlyLiveActivityRegistered = false\n\n    func applicationDidBecomeActive(_ application: UIApplication) {\n        if !Self.feedlyLiveActivityRegistered, let vc = window?.rootViewController as? CAPBridgeViewController { vc.bridge?.registerPluginInstance(FeedlyLiveActivityPlugin()); Self.feedlyLiveActivityRegistered = true }"
-              if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
-                  p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
-          PYEOF
-
-      - name: Build unsigned iOS App
-        run: |
-          xcodebuild \
-            -workspace ios/App/App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            -derivedDataPath build
-
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -r Babyfeeding-unsigned-ipa.ipa Payload
-
-      - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Babyfeeding-unsigned-ipa
-          path: Babyfeeding-unsigned-ipa.ipa
+          p = Path("ios/App/App
