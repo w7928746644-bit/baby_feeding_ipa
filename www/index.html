@@ -1152,8 +1152,8 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-9 h-9 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 text-lg flex items-center justify-center shrink-0">🔒</span>
               <div class="min-w-0">
-                <h2 class="text-base font-bold truncate">负一屏 / 桌面快捷小组件</h2>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">免打开 App 一键打卡，不占用灵动岛（灵动岛仅在亲喂计时时显示）</p>
+                <h2 class="text-base font-bold truncate">锁屏直接打卡看板</h2>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">直接在锁屏 3×2 卡片点按记录，免跳转进 App；灵动岛仅亲喂计时显示</p>
               </div>
             </div>
             <button id="btn-toggle-lockscreen-board" type="button" class="ios-btn px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
@@ -1172,7 +1172,7 @@
               <button type="button" data-ls-slot="poop" class="ls-slot-btn ios-btn py-2 px-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-700">大便</button>
             </div>
             <div class="flex items-center justify-between gap-2 pt-1">
-              <span class="text-[10px] text-zinc-400 leading-relaxed">装好新版 IPA 后，在负一屏长按「编辑 → 添加小组件」搜索 Feedly Baby</span>
+              <span class="text-[10px] text-zinc-400 leading-relaxed">需重新打包安装新版 IPA · 回到 App 时自动导入并同步云端</span>
               <button id="btn-refresh-lockscreen-board" type="button" class="ios-btn px-3 py-1.5 rounded-xl bg-indigo-500/12 text-indigo-600 dark:text-indigo-300 text-xs font-bold shrink-0">
                 立即刷新
               </button>
@@ -1350,9 +1350,9 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.9.0 · Build 20270102.20</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.9.1 · Build 20270102.21</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">彻底释放灵动岛（仅亲喂计时显示）；升级为 iOS 17+ 交互式负一屏/桌面快捷小组件（免进 App 直接一键记录 6 项护理，回 App 自动导入同步）</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">锁屏 3×2 卡片支持 LiveActivityIntent 原地一键记录（不跳转进 App，点击即变「刚刚 ✓」），回 App 自动同步云端；灵动岛看板态完全留空无按钮</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
                 </div>
@@ -1982,9 +1982,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.9.0';
-      const APP_BUILD = '20270102.20';
-      const APP_VERSION_NOTE = '彻底释放灵动岛（仅亲喂计时显示）；升级为 iOS 17+ 交互式负一屏/桌面快捷小组件（免进 App 直接一键记录 6 项护理，回 App 自动导入同步）';
+      const APP_VERSION = 'v2.9.1';
+      const APP_BUILD = '20270102.21';
+      const APP_VERSION_NOTE = '锁屏 3×2 卡片支持 LiveActivityIntent 原地一键记录（不跳转进 App，点击即变「刚刚 ✓」），回 App 自动同步云端；灵动岛看板态完全留空无按钮';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -4443,7 +4443,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           const cap = window.Capacitor;
           const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
           if (!isNative) return;
-          // 始终清理旧版常驻看板 Live Activity，彻底释放灵动岛（仅亲喂计时占用）
+          if (state.timer && state.timer.activeSide) return; // 亲喂计时中优先显示实时秒表
           if (!isLockScreenBoardEnabled()) {
             await invokeNativeLiveActivity('stopBoard', {});
             return;
