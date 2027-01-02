@@ -350,6 +350,360 @@
         padding-bottom: max(4px, env(safe-area-inset-bottom));
       }
     }
+
+    /* === Feedly Baby v2.10.0 高级绘本柔光视觉精修层 === */
+    html:not(.dark) #app-shell {
+      background:
+        radial-gradient(circle at 85% 4%, rgba(252, 224, 198, 0.55) 0%, rgba(252, 224, 198, 0) 42%),
+        radial-gradient(circle at 12% 18%, rgba(214, 232, 248, 0.48) 0%, rgba(214, 232, 248, 0) 44%),
+        linear-gradient(180deg, #FBF8F3 0%, #F7F3EC 55%, #F4EFE7 100%) !important;
+    }
+    html.dark #app-shell {
+      background:
+        radial-gradient(circle at 82% 2%, rgba(92, 68, 118, 0.24) 0%, rgba(0, 0, 0, 0) 40%),
+        radial-gradient(circle at 14% 16%, rgba(44, 78, 118, 0.22) 0%, rgba(0, 0, 0, 0) 42%),
+        linear-gradient(180deg, #0B0E15 0%, #0D1018 100%) !important;
+    }
+    /* 全局柔和卡片圆角与层次阴影 */
+    #main-scroll section > div.rounded-2xl {
+      border-radius: 24px !important;
+    }
+    html:not(.dark) #app-shell main .bg-white {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-color: rgba(145, 114, 90, 0.09) !important;
+      box-shadow:
+        0 12px 30px -18px rgba(88, 62, 42, 0.16),
+        0 2px 6px -2px rgba(88, 62, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    html.dark #app-shell main .bg-white {
+      background: rgba(22, 25, 34, 0.92) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    }
+    /* 主卡片晨光柔晕加强 */
+    .meadow-hero-card {
+      background:
+        radial-gradient(circle at 74% 38%, rgba(255, 218, 178, 0.62) 0%, rgba(255, 218, 178, 0) 48%),
+        radial-gradient(circle at 18% 20%, rgba(206, 228, 250, 0.68) 0%, rgba(206, 228, 250, 0) 52%),
+        linear-gradient(162deg, #E3EFFA 0%, #F2EEF8 45%, #FDEEE1 100%) !important;
+    }
+    html.dark .meadow-hero-card {
+      background:
+        radial-gradient(circle at 72% 35%, rgba(217, 119, 69, 0.18) 0%, rgba(0, 0, 0, 0) 46%),
+        radial-gradient(circle at 22% 18%, rgba(92, 128, 186, 0.22) 0%, rgba(0, 0, 0, 0) 48%),
+        linear-gradient(162deg, #141B2D 0%, #1E1A30 56%, #261C28 100%) !important;
+    }
+    /* 顶部磨砂小胶囊内高光 */
+    .meadow-hero-card .backdrop-blur-sm {
+      box-shadow: 0 4px 14px -8px rgba(58, 66, 92, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    }
+    html.dark .meadow-hero-card .backdrop-blur-sm {
+      box-shadow: 0 4px 14px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    /* 4 宫格今日统计：柔和粉彩四色协调（告别冷灰块） */
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(1) {
+      background: linear-gradient(180deg, #FEF5EB 0%, #FBEADB 100%) !important;
+      border: 1px solid rgba(217, 107, 67, 0.12);
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(2) {
+      background: linear-gradient(180deg, #FFF2F5 0%, #FBE6EC 100%) !important;
+      border: 1px solid rgba(209, 80, 118, 0.12);
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(3) {
+      background: linear-gradient(180deg, #EEF7F8 0%, #E1F0F2 100%) !important;
+      border: 1px solid rgba(47, 127, 135, 0.12);
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(4) {
+      background: linear-gradient(180deg, #F3F0FA 0%, #EAE5F6 100%) !important;
+      border: 1px solid rgba(102, 88, 168, 0.12);
+    }
+    html.dark #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(1) {
+      background: rgba(217, 107, 67, 0.13) !important;
+      border: 1px solid rgba(245, 158, 107, 0.18);
+    }
+    html.dark #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(2) {
+      background: rgba(244, 114, 148, 0.13) !important;
+      border: 1px solid rgba(244, 114, 148, 0.18);
+    }
+    html.dark #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(3) {
+      background: rgba(56, 189, 200, 0.12) !important;
+      border: 1px solid rgba(56, 189, 200, 0.18);
+    }
+    html.dark #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(4) {
+      background: rgba(139, 124, 246, 0.14) !important;
+      border: 1px solid rgba(167, 139, 250, 0.20);
+    }
+    #stat-formula-ml { color: #C85E36 !important; }
+    html.dark #stat-formula-ml { color: #FBBF8A !important; }
+    #stat-breast-min { color: #C84D72 !important; }
+    html.dark #stat-breast-min { color: #FDA4B8 !important; }
+    #stat-pee-poop-combo { color: #2B7E88 !important; }
+    html.dark #stat-pee-poop-combo { color: #7DD3DC !important; }
+    #stat-diaper-change-cnt { color: #5F549B !important; }
+    html.dark #stat-diaper-change-cnt { color: #C4B5FD !important; }
+
+    /* 母乳亲喂卡：与灵动岛玫瑰/薰衣草配色呼应 */
+    #btn-left-breast {
+      background: linear-gradient(135deg, #FFF1F4 0%, #FCE2E9 100%) !important;
+      border-color: rgba(220, 82, 122, 0.24) !important;
+      color: #B4385D !important;
+    }
+    #btn-right-breast {
+      background: linear-gradient(135deg, #F5F1FD 0%, #EAE2FA 100%) !important;
+      border-color: rgba(132, 92, 224, 0.24) !important;
+      color: #6241B4 !important;
+    }
+    html.dark #btn-left-breast {
+      background: rgba(244, 63, 118, 0.16) !important;
+      border-color: rgba(244, 114, 152, 0.30) !important;
+      color: #FDA4BE !important;
+    }
+    html.dark #btn-right-breast {
+      background: rgba(139, 92, 246, 0.18) !important;
+      border-color: rgba(167, 139, 250, 0.32) !important;
+      color: #DDD6FE !important;
+    }
+    /* 奶粉主按钮：柔暖杏桃渐变 */
+    #btn-add-formula {
+      background: linear-gradient(135deg, #E88B53 0%, #D96B43 100%) !important;
+      box-shadow: 0 8px 18px -10px rgba(217, 107, 67, 0.55) !important;
+      border-radius: 16px !important;
+      padding-top: 11px !important;
+      padding-bottom: 11px !important;
+    }
+    /* 小便 & 大便按钮：低饱和治愈青与暖焦糖 */
+    #btn-add-pee {
+      background: linear-gradient(135deg, #4BA3AE 0%, #347F8A 100%) !important;
+      box-shadow: 0 8px 16px -10px rgba(52, 127, 138, 0.45) !important;
+      border-radius: 14px !important;
+    }
+    #btn-open-poop-sheet {
+      background: linear-gradient(135deg, #B58E69 0%, #946F4E 100%) !important;
+      box-shadow: 0 8px 16px -10px rgba(148, 111, 78, 0.42) !important;
+      border-radius: 14px !important;
+    }
+    #btn-add-diaper-change {
+      border-radius: 14px !important;
+      box-shadow: 0 8px 16px -10px rgba(43, 109, 116, 0.45) !important;
+    }
+    /* 睡眠卡片柔雾渐变 */
+    html:not(.dark) .sleep-card-glow {
+      background: linear-gradient(135deg, #EFF4F9 0%, #FBF5EE 100%) !important;
+      border-color: rgba(74, 106, 138, 0.14) !important;
+    }
+    html.dark .sleep-card-glow {
+      background: linear-gradient(135deg, rgba(64, 88, 138, 0.22) 0%, rgba(112, 74, 128, 0.14) 100%) !important;
+      border-color: rgba(148, 163, 214, 0.18) !important;
+    }
+    #btn-sleep-start {
+      border-radius: 14px !important;
+    }
+    #btn-sleep-wake {
+      border-radius: 14px !important;
+    }
+    /* 细微按压弹性 */
+    .ios-btn:active {
+      transform: scale(0.965) !important;
+    }
+
+
+    /* === Feedly Baby v2.11.0 原创「软糯奶糖绘本」萌系视觉升级层 === */
+    :root {
+      --feedly-cute-font: "SF Pro Rounded", "ui-rounded", "Hiragino Maru Gothic ProN", "PingFang SC", "MiSans", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html, body, #app-shell, button, input, select, textarea {
+      font-family: var(--feedly-cute-font) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    #since-last-feed, #timer-clock, #header-app-title {
+      font-family: var(--feedly-cute-font) !important;
+      letter-spacing: -0.02em;
+    }
+    /* 暖奶油牛奶底色 + 淡淡蜜桃与晴空柔光 */
+    html:not(.dark) #app-shell {
+      background:
+        radial-gradient(circle at 86% 6%, rgba(255, 224, 186, 0.56) 0%, rgba(255, 224, 186, 0) 40%),
+        radial-gradient(circle at 10% 24%, rgba(206, 232, 246, 0.52) 0%, rgba(206, 232, 246, 0) 42%),
+        radial-gradient(circle at 50% 92%, rgba(246, 226, 234, 0.42) 0%, rgba(246, 226, 234, 0) 45%),
+        linear-gradient(180deg, #FCF8F1 0%, #F7F2E8 58%, #F4EEE3 100%) !important;
+    }
+    html.dark #app-shell {
+      background:
+        radial-gradient(circle at 84% 4%, rgba(124, 88, 138, 0.22) 0%, rgba(0, 0, 0, 0) 42%),
+        radial-gradient(circle at 12% 20%, rgba(56, 92, 132, 0.24) 0%, rgba(0, 0, 0, 0) 44%),
+        linear-gradient(180deg, #100F17 0%, #14121D 100%) !important;
+    }
+    /* 顶部毛玻璃导航栏与背景更融合 */
+    html:not(.dark) header.ios-blur {
+      background: rgba(252, 248, 241, 0.78) !important;
+      border-bottom-color: rgba(182, 152, 122, 0.14) !important;
+    }
+    /* 顶部胶囊按钮圆润奶白质感 */
+    html:not(.dark) #role-toggle-btn,
+    html:not(.dark) #header-sync-pill,
+    html:not(.dark) #theme-toggle-btn {
+      background: rgba(255, 253, 249, 0.92) !important;
+      border-color: rgba(182, 152, 122, 0.18) !important;
+      box-shadow: 0 4px 12px -6px rgba(108, 82, 58, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    /* 全局奶白手账卡片 */
+    #main-scroll section > div.rounded-2xl {
+      border-radius: 26px !important;
+    }
+    html:not(.dark) #app-shell main .bg-white {
+      background: rgba(255, 253, 249, 0.96) !important;
+      border: 1.5px solid rgba(182, 152, 122, 0.13) !important;
+      box-shadow:
+        0 14px 32px -20px rgba(108, 82, 58, 0.18),
+        0 3px 8px -3px rgba(108, 82, 58, 0.05),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+    }
+    html.dark #app-shell main .bg-white {
+      background: rgba(26, 24, 36, 0.92) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    /* 4 宫格可爱马卡龙卡片（奶杏 / 蜜桃粉 / 晴空蓝 / 淡薄荷） */
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(1) {
+      background: linear-gradient(180deg, #FFF7EC 0%, #FDECD7 100%) !important;
+      border: 1.2px solid rgba(232, 162, 98, 0.22) !important;
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(2) {
+      background: linear-gradient(180deg, #FFF2F5 0%, #FCE4EB 100%) !important;
+      border: 1.2px solid rgba(232, 132, 162, 0.22) !important;
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(3) {
+      background: linear-gradient(180deg, #EFF8FB 0%, #E0F1F6 100%) !important;
+      border: 1.2px solid rgba(94, 174, 188, 0.22) !important;
+    }
+    html:not(.dark) #view-today > div:has(#stat-formula-ml) .grid > div:nth-child(4) {
+      background: linear-gradient(180deg, #F0F9F2 0%, #E1F2E5 100%) !important;
+      border: 1.2px solid rgba(114, 178, 134, 0.22) !important;
+    }
+    html:not(.dark) #stat-diaper-change-cnt { color: #3D8059 !important; }
+    html.dark #stat-diaper-change-cnt { color: #86EFAC !important; }
+    .kawaii-stat-tile {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .kawaii-stat-tile:active {
+      transform: scale(0.95);
+    }
+    /* 距上次喂奶指示灯柔和呼吸 */
+    #view-today .meadow-hero-card span.bg-\[\#D96B43\] {
+      animation: kawaiiPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes kawaiiPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.68; }
+    }
+    /* 主卡片快捷小胶囊更软萌 */
+    html:not(.dark) .story-chip {
+      background: #FCF7F0 !important;
+      border: 1.2px solid rgba(182, 152, 122, 0.2) !important;
+      color: #53443A !important;
+      border-radius: 16px !important;
+    }
+    /* 底部液态玻璃导航栏激活态软萌高亮 */
+    .liquid-tab-btn.is-active {
+      color: #C96A42 !important;
+    }
+    html.dark .liquid-tab-btn.is-active {
+      color: #FBD3A2 !important;
+    }
+    .liquid-tab-btn.is-active .tab-icon-glyph {
+      transform: translateY(-1px) scale(1.08);
+    }
+    /* Q 弹按压反馈 */
+    .ios-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease !important;
+    }
+    .ios-btn:active {
+      transform: scale(0.945) !important;
+    }
+    /* 更换尿不湿按钮改为温暖鼠尾草绿，与尿布图标统一 */
+    #btn-add-diaper-change {
+      background: linear-gradient(135deg, #6EB087 0%, #52916A 100%) !important;
+      box-shadow: 0 8px 16px -10px rgba(82, 145, 106, 0.48) !important;
+    }
+
+
+    /* === Feedly Baby v2.12.0 各模块专属柔和背景色体系（浅色 & 深色） === */
+    html:not(.dark) #card-breast-timer {
+      background: linear-gradient(155deg, #FFF7F9 0%, #FDEEF2 100%) !important;
+      border-color: rgba(226, 136, 164, 0.22) !important;
+    }
+    html.dark #card-breast-timer {
+      background: linear-gradient(155deg, #251722 0%, #1B1520 100%) !important;
+      border-color: rgba(244, 114, 152, 0.20) !important;
+    }
+    html:not(.dark) #card-formula-quick {
+      background: linear-gradient(155deg, #FFF9F1 0%, #FCEFE0 100%) !important;
+      border-color: rgba(232, 162, 98, 0.24) !important;
+    }
+    html.dark #card-formula-quick {
+      background: linear-gradient(155deg, #261D16 0%, #1B1618 100%) !important;
+      border-color: rgba(245, 164, 102, 0.20) !important;
+    }
+    html:not(.dark) .sleep-card-glow {
+      background: linear-gradient(148deg, #F0F3FC 0%, #F6EFFA 56%, #FBF5F2 100%) !important;
+      border-color: rgba(126, 134, 198, 0.24) !important;
+    }
+    html.dark .sleep-card-glow {
+      background: linear-gradient(148deg, #191D33 0%, #211A30 62%, #1C1924 100%) !important;
+      border-color: rgba(148, 156, 228, 0.24) !important;
+    }
+    #btn-sleep-start {
+      background: linear-gradient(135deg, #6E76C8 0%, #836EB8 100%) !important;
+      box-shadow: 0 8px 18px -10px rgba(110, 118, 200, 0.50) !important;
+    }
+    html.dark #btn-sleep-start {
+      background: linear-gradient(135deg, #6870BE 0%, #7C68AE 100%) !important;
+      box-shadow: 0 8px 20px -10px rgba(124, 104, 174, 0.52) !important;
+    }
+    html:not(.dark) .card-diaper-theme {
+      background: linear-gradient(155deg, #F2FAF4 0%, #E6F4EA 100%) !important;
+      border-color: rgba(108, 174, 130, 0.22) !important;
+    }
+    html.dark .card-diaper-theme {
+      background: linear-gradient(155deg, #14231D 0%, #151C1E 100%) !important;
+      border-color: rgba(110, 190, 140, 0.20) !important;
+    }
+    html:not(.dark) .card-pee-theme {
+      background: linear-gradient(155deg, #EFF8FA 0%, #E3F2F6 100%) !important;
+      border-color: rgba(88, 168, 182, 0.22) !important;
+    }
+    html.dark .card-pee-theme {
+      background: linear-gradient(155deg, #132229 0%, #151B22 100%) !important;
+      border-color: rgba(86, 192, 206, 0.20) !important;
+    }
+    html:not(.dark) .card-poop-theme {
+      background: linear-gradient(155deg, #FAF4ED 0%, #F2E7DA 100%) !important;
+      border-color: rgba(182, 138, 102, 0.24) !important;
+    }
+    html.dark .card-poop-theme {
+      background: linear-gradient(155deg, #241C16 0%, #1B1618 100%) !important;
+      border-color: rgba(196, 148, 108, 0.20) !important;
+    }
+    html:not(.dark) #card-custom-care {
+      background: linear-gradient(155deg, #F6F3FD 0%, #ECE6F9 100%) !important;
+      border-color: rgba(148, 126, 208, 0.22) !important;
+    }
+    html.dark #card-custom-care {
+      background: linear-gradient(155deg, #1E192B 0%, #171622 100%) !important;
+      border-color: rgba(167, 139, 250, 0.20) !important;
+    }
+    html:not(.dark) #card-guide-ai {
+      background: linear-gradient(148deg, #EEF6FC 0%, #F7F2FA 52%, #FFF4EA 100%) !important;
+      border: 1.5px solid rgba(132, 168, 212, 0.24) !important;
+    }
+    html.dark #card-guide-ai {
+      background: linear-gradient(148deg, #152130 0%, #201A2C 56%, #241B1A 100%) !important;
+      border: 1.5px solid rgba(148, 182, 224, 0.22) !important;
+    }
+    html.dark #btn-edit-header-title > span:first-child {
+      box-shadow: 0 0 0 2px rgba(251, 211, 162, 0.22) !important;
+    }
+
   </style>
 </head>
 <body class="desktop-shell-bg bg-[#F2F2F7] dark:bg-black text-zinc-900 dark:text-zinc-50 w-full h-full flex items-center justify-center transition-colors duration-300">
@@ -391,14 +745,20 @@
       <div class="flex items-center justify-between gap-2">
         <button id="btn-edit-header-title" type="button" title="点击修改标题或添加宝宝名字" class="ios-btn flex items-center gap-2 text-left min-w-0">
           <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#E7F1FA] to-[#FCEEE3] dark:from-[#1D2840] dark:to-[#2D2234] border border-white/90 dark:border-white/15 flex items-center justify-center shrink-0 shadow-2xs" aria-hidden="true">
-            <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none">
-              <path d="M11 26.5C8.5 26.5 6.8 24.7 6.8 22.3C6.8 20.1 8.4 18.3 10.6 18.1C11.3 14.3 14.6 11.5 18.7 11.5C22.4 11.5 25.5 13.9 26.6 17.2C27.1 17 27.7 16.9 28.4 16.9C31 16.9 33.2 19 33.2 21.7C33.2 24.3 31 26.5 28.4 26.5H11Z" fill="#FFFFFF" stroke="#6E7A94" stroke-width="1.4" stroke-linejoin="round"/>
-              <path d="M15.8 20.8Q17 19.6 18.2 20.8" stroke="#53495E" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M22.2 20.8Q23.4 19.6 24.6 20.8" stroke="#53495E" stroke-width="1.4" stroke-linecap="round"/>
-              <circle cx="14.2" cy="22.8" r="1.6" fill="#F8A89D" opacity="0.72"/>
-              <circle cx="26.2" cy="22.8" r="1.6" fill="#F8A89D" opacity="0.72"/>
-              <path d="M19 23.2Q20.2 24.4 21.4 23.2" stroke="#D96B43" stroke-width="1.35" stroke-linecap="round"/>
-              <path d="M29.5 9.5L30.3 11.7L32.5 12.5L30.3 13.3L29.5 15.5L28.7 13.3L26.5 12.5L28.7 11.7L29.5 9.5Z" fill="#F4B266"/>
+            <svg viewBox="0 0 40 40" class="w-8 h-8" fill="none">
+              <circle cx="20" cy="20" r="17" fill="#FFF1DC"/>
+              <ellipse cx="13" cy="11.5" rx="4.2" ry="4" fill="#FFE1B8" stroke="#5A463B" stroke-width="1.4"/>
+              <ellipse cx="27" cy="11.5" rx="4.2" ry="4" fill="#FFE1B8" stroke="#5A463B" stroke-width="1.4"/>
+              <circle cx="13" cy="11.5" r="2" fill="#F7C2B2"/>
+              <circle cx="27" cy="11.5" r="2" fill="#F7C2B2"/>
+              <circle cx="20" cy="21.5" r="11" fill="#FFF8EE" stroke="#5A463B" stroke-width="1.5"/>
+              <path d="M14.2 20.6Q15.8 18.8 17.4 20.6" stroke="#5A463B" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M22.6 20.6Q24.2 18.8 25.8 20.6" stroke="#5A463B" stroke-width="1.5" stroke-linecap="round"/>
+              <ellipse cx="13" cy="23.4" rx="2.1" ry="1.3" fill="#F9A8A8" opacity="0.72"/>
+              <ellipse cx="27" cy="23.4" rx="2.1" ry="1.3" fill="#F9A8A8" opacity="0.72"/>
+              <path d="M18 24Q20 26 22 24" stroke="#D96B43" stroke-width="1.45" stroke-linecap="round"/>
+              <path d="M19.2 10.6C19.2 9.4 20.8 8.8 21.6 10.2" stroke="#5A463B" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="32.5" cy="9.5" r="1.4" fill="#F4B266"/>
             </svg>
           </span>
           <div class="min-w-0">
@@ -593,25 +953,51 @@
         <!-- 今日统计概览 4 宫格 -->
         <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
           <div class="grid grid-cols-4 gap-2 text-center">
-            <div class="p-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">今日奶量</div>
-              <div id="stat-formula-ml" class="text-base font-bold text-ios-orange tabular-nums mt-0.5">0ml</div>
-              <div id="stat-formula-cnt" class="text-[10px] text-zinc-400 tabular-nums">0次</div>
+            <div class="kawaii-stat-tile p-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center">
+              <svg viewBox="0 0 28 28" class="w-6 h-6 mb-1" fill="none" aria-hidden="true">
+                <rect x="11" y="3" width="6" height="3.2" rx="1.6" fill="#F2B880" stroke="#5A463B" stroke-width="1.3"/>
+                <rect x="7.5" y="7" width="13" height="17" rx="4.5" fill="#FFFDF8" stroke="#5A463B" stroke-width="1.4"/>
+                <path d="M8.5 16.5C11 15.2 17 15.2 19.5 16.5V19.5C19.5 21.5 17.8 23 15.8 23H12.2C10.2 23 8.5 21.5 8.5 19.5V16.5Z" fill="#FCE2C2"/>
+                <circle cx="12" cy="13" r="1" fill="#5A463B"/>
+                <circle cx="16" cy="13" r="1" fill="#5A463B"/>
+                <path d="M13 14.5Q14 15.5 15 14.5" stroke="#D96B43" stroke-width="1.1" stroke-linecap="round"/>
+              </svg>
+              <div class="text-[10.5px] font-semibold text-zinc-500 dark:text-zinc-400">今日奶量</div>
+              <div id="stat-formula-ml" class="text-[15px] font-extrabold text-ios-orange tabular-nums mt-0.5 leading-tight">0ml</div>
+              <div id="stat-formula-cnt" class="text-[9.5px] font-medium text-zinc-400 tabular-nums mt-0.5">0次</div>
             </div>
-            <div class="p-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">母乳时长</div>
-              <div id="stat-breast-min" class="text-base font-bold text-ios-pink tabular-nums mt-0.5">0分</div>
-              <div id="stat-breast-lr" class="text-[10px] text-zinc-400 tabular-nums">L0 · R0</div>
+            <div class="kawaii-stat-tile p-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center">
+              <svg viewBox="0 0 28 28" class="w-6 h-6 mb-1" fill="none" aria-hidden="true">
+                <path d="M14 23S5 17.2 5 11.2C5 8.2 7.3 6 10.1 6C11.8 6 13.2 6.9 14 8.2C14.8 6.9 16.2 6 17.9 6C20.7 6 23 8.2 23 11.2C23 17.2 14 23 14 23Z" fill="#FFD9E2" stroke="#5A463B" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="11.2" cy="12.6" r="1" fill="#5A463B"/>
+                <circle cx="16.8" cy="12.6" r="1" fill="#5A463B"/>
+                <path d="M12.8 14.4Q14 15.6 15.2 14.4" stroke="#C84D72" stroke-width="1.1" stroke-linecap="round"/>
+              </svg>
+              <div class="text-[10.5px] font-semibold text-zinc-500 dark:text-zinc-400">母乳时长</div>
+              <div id="stat-breast-min" class="text-[15px] font-extrabold text-ios-pink tabular-nums mt-0.5 leading-tight">0分</div>
+              <div id="stat-breast-lr" class="text-[9.5px] font-medium text-zinc-400 tabular-nums mt-0.5">L0 · R0</div>
             </div>
-            <div class="p-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">大小便</div>
-              <div id="stat-pee-poop-combo" class="text-base font-bold text-ios-teal tabular-nums mt-0.5">0 · 0</div>
-              <div class="text-[10px] text-zinc-400">小便 · 大便</div>
+            <div class="kawaii-stat-tile p-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center">
+              <svg viewBox="0 0 28 28" class="w-6 h-6 mb-1" fill="none" aria-hidden="true">
+                <path d="M14 4.5C14 4.5 7 12.2 7 17.2C7 21 10.1 24 14 24C17.9 24 21 21 21 17.2C21 12.2 14 4.5 14 4.5Z" fill="#D4EEF4" stroke="#5A463B" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="11.8" cy="16.6" r="0.95" fill="#5A463B"/>
+                <circle cx="16.2" cy="16.6" r="0.95" fill="#5A463B"/>
+                <path d="M13 18.2Q14 19.2 15 18.2" stroke="#2B7E88" stroke-width="1.1" stroke-linecap="round"/>
+                <circle cx="10.8" cy="11.8" r="1" fill="#FFFFFF" opacity="0.9"/>
+              </svg>
+              <div class="text-[10.5px] font-semibold text-zinc-500 dark:text-zinc-400">大小便</div>
+              <div id="stat-pee-poop-combo" class="text-[15px] font-extrabold text-ios-teal tabular-nums mt-0.5 leading-tight">0 · 0</div>
+              <div class="text-[9.5px] font-medium text-zinc-400 mt-0.5">小便 · 大便</div>
             </div>
-            <div class="p-2 rounded-xl bg-[#F2F2F7] dark:bg-[#2C2C2E]">
-              <div class="text-[11px] text-zinc-500 dark:text-zinc-400">换尿不湿</div>
-              <div id="stat-diaper-change-cnt" class="text-base font-bold text-ios-indigo tabular-nums mt-0.5">0片</div>
-              <div id="stat-diaper-since" class="text-[10px] text-zinc-400 truncate">今日累计</div>
+            <div class="kawaii-stat-tile p-2.5 rounded-2xl bg-[#F2F2F7] dark:bg-[#2C2C2E] flex flex-col items-center">
+              <svg viewBox="0 0 28 28" class="w-6 h-6 mb-1" fill="none" aria-hidden="true">
+                <path d="M5 9.5H23V13.5C23 18.5 19 22.5 14 22.5C9 22.5 5 18.5 5 13.5V9.5Z" fill="#FFFDF8" stroke="#5A463B" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M5 12.2H23" stroke="#5A463B" stroke-width="1.2"/>
+                <path d="M14 19.2S11 17.3 11 15.6C11 14.7 11.7 14 12.5 14C13.2 14 13.7 14.4 14 14.9C14.3 14.4 14.8 14 15.5 14C16.3 14 17 14.7 17 15.6C17 17.3 14 19.2 14 19.2Z" fill="#F69BB0"/>
+              </svg>
+              <div class="text-[10.5px] font-semibold text-zinc-500 dark:text-zinc-400">换尿不湿</div>
+              <div id="stat-diaper-change-cnt" class="text-[15px] font-extrabold text-ios-indigo tabular-nums mt-0.5 leading-tight">0片</div>
+              <div id="stat-diaper-since" class="text-[9.5px] font-medium text-zinc-400 truncate mt-0.5">今日累计</div>
             </div>
           </div>
         </div>
@@ -620,7 +1006,13 @@
         <div id="card-breast-timer" class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-pink-500/15 text-ios-pink flex items-center justify-center text-base">🤱</span>
+              <span class="w-8 h-8 rounded-xl bg-[#FFE9EF] dark:bg-pink-500/18 border border-[#F5BACB]/50 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                  <path d="M12 19.5S4.5 14.8 4.5 9.8C4.5 7.3 6.4 5.5 8.7 5.5C10.1 5.5 11.3 6.2 12 7.3C12.7 6.2 13.9 5.5 15.3 5.5C17.6 5.5 19.5 7.3 19.5 9.8C19.5 14.8 12 19.5 12 19.5Z" fill="#FFCAD8" stroke="#5A463B" stroke-width="1.35" stroke-linejoin="round"/>
+                  <circle cx="9.6" cy="10.8" r="0.9" fill="#5A463B"/><circle cx="14.4" cy="10.8" r="0.9" fill="#5A463B"/>
+                  <path d="M11 12.4Q12 13.4 13 12.4" stroke="#C84D72" stroke-width="1.15" stroke-linecap="round"/>
+                </svg>
+              </span>
               <div>
                 <h2 class="text-[15px] font-bold">母乳亲喂计时</h2>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400">左右独立秒表 · 切换自动暂停另一侧</p>
@@ -683,7 +1075,15 @@
         <div id="card-formula-quick" class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-orange-500/15 text-ios-orange flex items-center justify-center text-base shrink-0">🍼</span>
+              <span class="w-8 h-8 rounded-xl bg-[#FFF0DD] dark:bg-amber-500/18 border border-[#F3CAA0]/50 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                  <rect x="9.5" y="2.5" width="5" height="2.8" rx="1.4" fill="#F2B880" stroke="#5A463B" stroke-width="1.2"/>
+                  <rect x="6.8" y="6" width="10.4" height="14.5" rx="3.8" fill="#FFFDF8" stroke="#5A463B" stroke-width="1.3"/>
+                  <path d="M7.6 13.8H16.4V17C16.4 18.6 15.1 19.8 13.6 19.8H10.4C8.9 19.8 7.6 18.6 7.6 17V13.8Z" fill="#FCE2C2"/>
+                  <circle cx="10.4" cy="11.2" r="0.85" fill="#5A463B"/><circle cx="13.6" cy="11.2" r="0.85" fill="#5A463B"/>
+                  <path d="M11.1 12.5Q12 13.3 12.9 12.5" stroke="#D96B43" stroke-width="1.05" stroke-linecap="round"/>
+                </svg>
+              </span>
               <h2 class="text-[15px] font-bold truncate">奶粉快捷记录</h2>
             </div>
             <div class="flex items-center gap-1.5 bg-[#F2F2F7] dark:bg-[#2C2C2E] rounded-xl px-2 py-1">
@@ -737,9 +1137,15 @@
         <!-- 🩲 更换尿不湿 & 💧 小便 / 💩 大便一键打卡 -->
         <div class="space-y-3">
           <!-- 新增：更换尿不湿独立卡片 -->
-          <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+          <div class="card-diaper-theme bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-ios-indigo flex items-center justify-center text-lg shrink-0">🩲</span>
+              <span class="w-9 h-9 rounded-xl bg-[#EAF4EC] dark:bg-emerald-500/15 border border-[#B8DEC0]/55 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                  <path d="M4.5 7.5H19.5V11C19.5 15.2 16.1 18.6 12 18.6C7.9 18.6 4.5 15.2 4.5 11V7.5Z" fill="#FFFDF8" stroke="#5A463B" stroke-width="1.35" stroke-linejoin="round"/>
+                  <path d="M4.5 9.8H19.5" stroke="#5A463B" stroke-width="1.15"/>
+                  <path d="M12 15.8S9.4 14.2 9.4 12.8C9.4 12 10 11.4 10.7 11.4C11.3 11.4 11.7 11.7 12 12.2C12.3 11.7 12.7 11.4 13.3 11.4C14 11.4 14.6 12 14.6 12.8C14.6 14.2 12 15.8 12 15.8Z" fill="#F29DB0"/>
+                </svg>
+              </span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="text-sm font-bold">更换尿不湿</span>
@@ -757,10 +1163,14 @@
 
           <div class="grid grid-cols-2 gap-3">
             <!-- 小便 -->
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex flex-col justify-between">
+            <div class="card-pee-theme bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between mb-2.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-lg">💧</span>
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" aria-hidden="true">
+                    <path d="M12 3.8C12 3.8 6 10.5 6 14.8C6 18.1 8.7 20.8 12 20.8C15.3 20.8 18 18.1 18 14.8C18 10.5 12 3.8 12 3.8Z" fill="#CFEAF1" stroke="#5A463B" stroke-width="1.35" stroke-linejoin="round"/>
+                    <circle cx="10.2" cy="14.5" r="0.85" fill="#5A463B"/><circle cx="13.8" cy="14.5" r="0.85" fill="#5A463B"/>
+                    <path d="M11.1 16Q12 16.8 12.9 16" stroke="#2B7E88" stroke-width="1.05" stroke-linecap="round"/>
+                  </svg>
                   <span class="text-sm font-bold">小便</span>
                 </div>
                 <div class="flex items-center gap-1">
@@ -773,10 +1183,14 @@
             </div>
 
             <!-- 大便（支持性状备注） -->
-            <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex flex-col justify-between">
+            <div class="card-poop-theme bg-white dark:bg-[#1C1C1E] rounded-2xl p-3.5 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between mb-2.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-lg">💩</span>
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" aria-hidden="true">
+                    <path d="M12 4.5C13.8 6 14 7.8 13.2 8.8C15.4 8.8 17 10.2 16.8 12C18.6 12.5 19.6 14.2 19 16.2C18.4 18.2 16.4 19.5 12 19.5C7.6 19.5 5.6 18.2 5 16.2C4.4 14.2 5.4 12.5 7.2 12C7 10.2 8.6 8.8 10.8 8.8C10.5 7 11 5.5 12 4.5Z" fill="#E6C9AC" stroke="#5A463B" stroke-width="1.3" stroke-linejoin="round"/>
+                    <circle cx="9.8" cy="14.8" r="0.9" fill="#5A463B"/><circle cx="14.2" cy="14.8" r="0.9" fill="#5A463B"/>
+                    <path d="M11 16.4Q12 17.3 13 16.4" stroke="#8C623E" stroke-width="1.05" stroke-linecap="round"/>
+                  </svg>
                   <span class="text-sm font-bold">大便</span>
                 </div>
                 <div class="flex items-center gap-1">
@@ -794,7 +1208,12 @@
         <div id="card-custom-care" class="bg-white dark:bg-[#1C1C1E] rounded-2xl p-4 shadow-2xs border border-zinc-200/60 dark:border-zinc-800/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-purple-500/15 text-ios-purple flex items-center justify-center text-base shrink-0">✨</span>
+              <span class="w-8 h-8 rounded-xl bg-[#F2EDFB] dark:bg-violet-500/18 border border-[#D4C6F2]/55 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                  <path d="M12 3.5L14.2 9.4L20.1 11.6L14.2 13.8L12 19.7L9.8 13.8L3.9 11.6L9.8 9.4L12 3.5Z" fill="#FDE6A8" stroke="#5A463B" stroke-width="1.25" stroke-linejoin="round"/>
+                  <circle cx="18.2" cy="6.2" r="1.4" fill="#F7B3C2"/>
+                </svg>
+              </span>
               <div class="min-w-0">
                 <h2 class="text-[15px] font-bold truncate">自定义喂养与护理</h2>
                 <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">一键打卡 · 👨‍👩‍👧 爸妈云端互通 · 可设闹钟</p>
@@ -1006,6 +1425,69 @@
           <p id="guide-baby-age-desc" class="text-xs text-white/90 leading-relaxed">
             已为您自动匹配当前月龄的科学喂养参考标准与护理要点。
           </p>
+        </div>
+
+        <!-- 🤖 问问 AI 育儿助手（内置智能知识库 + 可选自定义 OpenAI 兼容 API） -->
+        <div id="card-guide-ai" class="rounded-[26px] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-2xl bg-white/85 dark:bg-white/10 border border-white/90 dark:border-white/15 flex items-center justify-center shrink-0 shadow-2xs" aria-hidden="true">
+                <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none">
+                  <rect x="5" y="7" width="18" height="14" rx="6" fill="#E3F0FA" stroke="#5A463B" stroke-width="1.4"/>
+                  <path d="M14 4.5V7" stroke="#5A463B" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="14" cy="3.8" r="1.4" fill="#F6B26B"/>
+                  <circle cx="10.8" cy="13.5" r="1.2" fill="#5A463B"/>
+                  <circle cx="17.2" cy="13.5" r="1.2" fill="#5A463B"/>
+                  <path d="M12.2 16.5Q14 18 15.8 16.5" stroke="#D96B43" stroke-width="1.25" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-[15px] font-bold text-[#2E2A36] dark:text-white truncate">问问 AI 育儿助手</h3>
+                  <span id="guide-ai-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 dark:bg-white/10 text-[#4B6F94] dark:text-sky-300 shrink-0">智能本地</span>
+                </div>
+                <p class="text-[11px] text-[#6B6475] dark:text-zinc-300/80 truncate">结合宝宝月龄与今日记录解答护理疑问</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-guide-ai-clear" type="button" title="清空对话" class="ios-btn px-2 py-1 rounded-xl bg-white/75 dark:bg-white/10 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">清空</button>
+              <button id="btn-guide-ai-config-toggle" type="button" title="AI 接口设置" class="ios-btn w-7 h-7 rounded-xl bg-white/75 dark:bg-white/10 text-xs flex items-center justify-center">⚙️</button>
+            </div>
+          </div>
+
+          <div id="guide-ai-config-panel" class="hidden rounded-2xl bg-white/80 dark:bg-black/25 border border-white/80 dark:border-white/10 p-3 space-y-2 text-xs">
+            <div class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">可选：接入你自己的 AI API（兼容 OpenAI 格式）</div>
+            <input id="input-guide-ai-base" type="url" placeholder="Base URL（例如 https://api.deepseek.com/v1）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+            <input id="input-guide-ai-key" type="password" placeholder="API Key（仅保存在你的设备本地，不上传）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+            <div class="flex items-center gap-2">
+              <input id="input-guide-ai-model" type="text" placeholder="模型名（如 deepseek-chat / gpt-4o-mini）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+              <button id="btn-guide-ai-save-config" type="button" class="ios-btn shrink-0 px-3 py-2 rounded-xl bg-[#5B85B0] text-white text-[11px] font-bold">保存</button>
+            </div>
+            <div class="text-[10px] text-zinc-400">留空 API Key 时自动使用内置智能育儿知识库解答。</div>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-ai-q="宝宝今天奶量够不够？间隔多久喂合适？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">奶量够吗</button>
+            <button type="button" data-ai-q="宝宝睡觉总惊醒、哄睡难怎么办？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">睡眠建议</button>
+            <button type="button" data-ai-q="宝宝拉绿便、奶瓣或次数变多正常吗？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">大便异常</button>
+            <button type="button" data-ai-q="宝宝肠胀气、扭来扭去哭闹怎么拍嗝？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">胀气拍嗝</button>
+            <button type="button" data-ai-q="宝宝红屁股怎么护理？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">红屁股护理</button>
+            <button type="button" data-ai-q="哪些情况需要立即带宝宝去医院？" class="guide-ai-chip ios-btn shrink-0 px-2.5 py-1 rounded-full bg-white/85 dark:bg-white/10 text-[11px] font-semibold text-[#4A4454] dark:text-zinc-200 border border-white/90 dark:border-white/10">何时就医</button>
+          </div>
+
+          <div id="guide-ai-messages" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar pr-0.5">
+            <div class="flex items-start gap-2">
+              <div class="max-w-[90%] rounded-2xl rounded-tl-md bg-white/90 dark:bg-white/10 px-3 py-2 text-xs text-[#3A3542] dark:text-zinc-100 leading-relaxed shadow-2xs">
+                你好呀！我是 Feedly AI 育儿小助手。你可以点上方快捷问题，或者直接输入想问的喂奶、睡眠、大小便、拍嗝、皮肤护理问题，我会结合宝宝月龄和今天的记录帮你分析～
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="guide-ai-input" type="text" placeholder="输入育儿问题，例如：吃完奶多久拍嗝？" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/92 dark:bg-[#191824] border border-white dark:border-white/10 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40" />
+            <button id="btn-guide-ai-send" type="button" class="ios-btn shrink-0 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#5B85B0] to-[#7C73B8] text-white text-xs font-bold shadow-xs">发送</button>
+          </div>
+          <div class="text-[10px] text-[#7A7385] dark:text-zinc-400 text-center">内容仅供日常育儿参考，不替代医生诊断；如遇高热或异常请及时就医。</div>
         </div>
 
         <!-- 🔍 科学喂养与育儿常识搜索引擎 -->
@@ -1350,11 +1832,11 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.9.5 · Build 20270102.25</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.12.0 · Build 20270102.28</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">锁屏 6 格按钮改为稳定可靠的 feedlybaby:// 跳转自动记录（支持冷/热启动零丢单），灵动岛不长按留空、长按显示喂奶消息摘要</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.12.0 升级：全模块专属柔和背景配色（深浅双模式）、启动自动检测新版本提醒（不升级沿用旧版）、指南页新增「问问 AI 育儿助手」（内置本地智能引擎并支持自定义 AI API）</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
-                  仅在手动点击时检查或更新，不会自动替换界面
+                  启动 App 时自动检测新版本，是否升级由你决定，不升级沿用旧版
                 </div>
               </div>
             </div>
@@ -1391,23 +1873,54 @@
         <nav id="liquid-tab-bar" class="liquid-glass-nav w-full rounded-full p-1.5">
           <div class="grid grid-cols-5 relative z-10">
           <button type="button" data-tab="today" class="tab-btn liquid-tab-btn is-active flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
-            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">🍼</span>
+            <span class="tab-icon-glyph leading-none mb-0.5 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                <rect x="9.5" y="2.8" width="5" height="2.6" rx="1.3" fill="#F6C892" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="6.5" y="6.2" width="11" height="14.2" rx="4" fill="#FFF7EA" fill-opacity="0.7" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M7.5 14H16.5" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+                <circle cx="10.4" cy="11.5" r="0.8" fill="currentColor"/><circle cx="13.6" cy="11.5" r="0.8" fill="currentColor"/>
+              </svg>
+            </span>
             <span class="text-[10px] font-bold">打卡</span>
           </button>
           <button type="button" data-tab="growth" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
-            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📈</span>
+            <span class="tab-icon-glyph leading-none mb-0.5 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                <rect x="4" y="4.5" width="16" height="15" rx="4.5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M7.5 15L10.8 11.5L13.5 13.8L16.8 9.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="16.8" cy="9.2" r="1.4" fill="currentColor"/>
+              </svg>
+            </span>
             <span class="text-[10px] font-semibold">报告</span>
           </button>
           <button type="button" data-tab="archive" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
-            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📅</span>
+            <span class="tab-icon-glyph leading-none mb-0.5 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                <rect x="4.2" y="5.5" width="15.6" height="14" rx="4" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M4.5 9.8H19.5" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M8.5 3.6V6.4M15.5 3.6V6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="12" cy="14.6" r="1.6" fill="#F29DB0"/>
+              </svg>
+            </span>
             <span class="text-[10px] font-semibold">归档</span>
           </button>
           <button type="button" data-tab="guide" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
-            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">📖</span>
+            <span class="tab-icon-glyph leading-none mb-0.5 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                <rect x="5" y="4" width="14" height="16" rx="3.2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 4V20" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M14.2 12.8S12.3 11.5 12.3 10.2C12.3 9.5 12.8 9 13.4 9C13.8 9 14.1 9.3 14.2 9.6C14.3 9.3 14.6 9 15 9C15.6 9 16.1 9.5 16.1 10.2C16.1 11.5 14.2 12.8 14.2 12.8Z" fill="#F29DB0"/>
+              </svg>
+            </span>
             <span class="text-[10px] font-semibold">指南</span>
           </button>
           <button type="button" data-tab="settings" class="tab-btn liquid-tab-btn flex flex-col items-center justify-center py-1.5 text-[#7E766B] dark:text-zinc-400">
-            <span class="tab-icon-glyph text-[18px] leading-none mb-0.5">⚙️</span>
+            <span class="tab-icon-glyph leading-none mb-0.5 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 4.2V6.2M12 17.8V19.8M4.2 12H6.2M17.8 12H19.8M6.5 6.5L7.9 7.9M16.1 16.1L17.5 17.5M17.5 6.5L16.1 7.9M7.9 16.1L6.5 17.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+              </svg>
+            </span>
             <span class="text-[10px] font-semibold">设置</span>
           </button>
           </div>
@@ -1583,13 +2096,13 @@
         <div id="ota-progress-text" class="hidden text-[11px] text-ios-blue font-semibold text-center mb-3">正在下载更新包…</div>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="btn-ota-later" type="button" class="ios-btn py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-            稍后再说
+            暂不升级
           </button>
           <button id="btn-ota-apply" type="button" class="ios-btn py-2.5 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-2xs">
             立即更新
           </button>
         </div>
-        <div class="text-[10px] text-zinc-400 text-center mt-2.5">不点击“立即更新”将继续沿用当前界面</div>
+        <div class="text-[10px] text-zinc-400 text-center mt-2.5">不点击“立即更新”将继续沿用当前旧版本</div>
       </div>
     </div>
 
@@ -1982,9 +2495,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.9.5';
-      const APP_BUILD = '20270102.25';
-      const APP_VERSION_NOTE = '锁屏 6 格按钮改为稳定可靠的 feedlybaby:// 跳转自动记录（支持冷/热启动零丢单），灵动岛不长按留空、长按显示喂奶消息摘要';
+      const APP_VERSION = 'v2.12.0';
+      const APP_BUILD = '20270102.28';
+      const APP_VERSION_NOTE = 'v2.12.0 升级：全模块专属柔和背景配色（深浅双模式）、启动自动检测新版本提醒（不升级沿用旧版）、指南页新增「问问 AI 育儿助手」（内置本地智能引擎并支持自定义 AI API）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -8330,14 +8843,16 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         if (urlEl) urlEl.value = (state.settings && state.settings.otaVersionUrl) || '';
       }
 
-      async function checkForOtaUpdate(autoApplyIfNewer = false) {
+      async function checkForOtaUpdate(autoApplyIfNewer = false, silent = false) {
         const btn = document.getElementById('btn-check-update');
         const statusEl = document.getElementById('ota-status-text');
-        if (!btn) return;
-        const origText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '检查中…';
-        if (statusEl) statusEl.textContent = '正在连接更新服务器…';
+        if (!silent && !btn) return;
+        const origText = btn ? btn.textContent : '检查更新';
+        if (!silent && btn) {
+          btn.disabled = true;
+          btn.textContent = '检查中…';
+        }
+        if (!silent && statusEl) statusEl.textContent = '正在连接更新服务器…';
 
         try {
           const baseUrl = getOtaVersionUrl();
@@ -8393,17 +8908,21 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
             if (statusEl) {
               statusEl.textContent = `当前已是最新版本（${APP_VERSION}），暂无更新`;
             }
-            showToast('当前已是最新版本，暂无更新 ✅', '✅');
+            if (!silent) showToast('当前已是最新版本，暂无更新 ✅', '✅');
           }
         } catch (err) {
           console.warn('OTA check failed:', err);
-          if (statusEl) {
-            statusEl.textContent = `检查失败：${err.message || '网络异常'}（请稍后再试）`;
+          if (!silent) {
+            if (statusEl) {
+              statusEl.textContent = `检查失败：${err.message || '网络异常'}（请稍后再试）`;
+            }
+            showToast('检查更新失败，请检查网络或更新源地址', '⚠️');
           }
-          showToast('检查更新失败，请检查网络或更新源地址', '⚠️');
         } finally {
-          btn.disabled = false;
-          btn.textContent = origText;
+          if (!silent && btn) {
+            btn.disabled = false;
+            btn.textContent = origText;
+          }
         }
       }
 
@@ -8803,6 +9322,198 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
       }
 
+
+      // ==================== 指南页：问问 AI 育儿助手 ====================
+      const GUIDE_AI_CONFIG_KEY = 'feedly_guide_ai_config_v1';
+      let guideAiHistory = [];
+      let guideAiBusy = false;
+
+      function loadGuideAiConfig() {
+        try {
+          const raw = localStorage.getItem(GUIDE_AI_CONFIG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { baseUrl: '', apiKey: '', model: 'deepseek-chat' };
+      }
+
+      function saveGuideAiConfig(cfg) {
+        try {
+          localStorage.setItem(GUIDE_AI_CONFIG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      function updateGuideAiModeBadge() {
+        const cfg = loadGuideAiConfig();
+        const badge = document.getElementById('guide-ai-mode-badge');
+        if (!badge) return;
+        badge.textContent = (cfg.baseUrl && cfg.apiKey) ? 'AI 在线' : '智能本地';
+      }
+
+      function getBabyAiContextSummary() {
+        const ageTitleEl = document.getElementById('guide-baby-age-title');
+        const ageStr = ageTitleEl ? ageTitleEl.textContent.trim() : '未知月龄';
+        const mlEl = document.getElementById('stat-formula-ml');
+        const cntEl = document.getElementById('stat-formula-cnt');
+        const brEl = document.getElementById('stat-breast-min');
+        const ppEl = document.getElementById('stat-pee-poop-combo');
+        const dpEl = document.getElementById('stat-diaper-change-cnt');
+        const slEl = document.getElementById('today-sleep-badge');
+        return `宝宝阶段：${ageStr}；今日奶粉：${mlEl ? mlEl.textContent : '0ml'}（${cntEl ? cntEl.textContent : '0次'}）；今日亲喂：${brEl ? brEl.textContent : '0分'}；今日睡眠：${slEl ? slEl.textContent : '0小时0分'}；今日大小便：${ppEl ? ppEl.textContent : '0 · 0'}；今日换尿布：${dpEl ? dpEl.textContent : '0片'}`;
+      }
+
+      function escapeAiHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function appendGuideAiMessage(role, text) {
+        const box = document.getElementById('guide-ai-messages');
+        if (!box) return;
+        const wrap = document.createElement('div');
+        const safe = escapeAiHtml(text).replace(/\n/g, '<br/>');
+        if (role === 'user') {
+          wrap.className = 'flex items-start justify-end';
+          wrap.innerHTML = `<div class="max-w-[85%] rounded-2xl rounded-tr-md bg-[#5B85B0] text-white px-3 py-2 text-xs leading-relaxed shadow-2xs">${safe}</div>`;
+        } else {
+          wrap.className = 'flex items-start gap-2';
+          wrap.innerHTML = `<div class="max-w-[92%] rounded-2xl rounded-tl-md bg-white/92 dark:bg-white/10 px-3 py-2 text-xs text-[#3A3542] dark:text-zinc-100 leading-relaxed shadow-2xs">${safe}</div>`;
+        }
+        box.appendChild(wrap);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function buildLocalBabyAiReply(question) {
+        const q = String(question || '').toLowerCase();
+        const ctx = getBabyAiContextSummary();
+        const header = `根据当前记录（${ctx}），给你一些参考建议：\n\n`;
+        if (/奶量|够不够|喝多少|间隔|厌奶|饿/.test(q)) {
+          return header + '1. 判断奶量是否充足，最稳妥的是看「小便次数 + 体重增长」：通常每天湿尿布 6 片以上、生长曲线稳定上升就说明够吃。\n2. 0–3 个月按需喂养，一般 2–3 小时一次；3–6 个月常见间隔为 3–4 小时。\n3. 如果宝宝扭头吐奶嘴，可能是饱了或短暂厌奶，不要强灌，换个安静环境再试。';
+        }
+        if (/睡|哄睡|惊醒|夜醒|落地醒|接觉/.test(q)) {
+          return header + '1. 睡前做固定安抚流程（调暗灯光、换尿布、轻拍或白噪音），帮宝宝建立睡眠联想。\n2. 惊醒/落地醒常与浅睡眠周期或胀气有关，可先轻拍胸口 1–2 分钟观察，不必一动就抱起。\n3. 坚持仰卧睡眠，床面保持简洁清爽，室温约 20–24℃ 最舒服。';
+        }
+        if (/大便|绿便|奶瓣|拉稀|便秘|攒肚|黄便/.test(q)) {
+          return header + '1. 金黄色糊状、偶见少量奶瓣或偏绿（铁剂/前奶多/受凉）且宝宝精神好、吃睡正常，多属于生理变化。\n2. 母乳宝宝满月后可能出现「攒肚」（几天不拉但拉出来是软便），无需过度焦虑。\n3. 若出现水样便、明显血丝、灰白色大便、剧烈哭闹或持续发热，请及时就医化验。';
+        }
+        if (/胀气|拍嗝|吐奶|溢奶|打嗝|二月闹|排气/.test(q)) {
+          return header + '1. 喂奶后竖抱轻拍背部 5–15 分钟，也可以尝试飞机抱或顺时针轻揉肚脐周围。\n2. 醒着时多做清醒俯趴（Tummy Time）和蹬自行车排气操，能明显缓解肠胀气。\n3. 溢奶（嘴角顺流）多为生理性，若呈喷射状呕吐或伴精神差、体重不增需看医生。';
+        }
+        if (/红屁股|尿布|疹|皮肤|湿疹|淹脖子/.test(q)) {
+          return header + '1. 每 2–3 小时或拉完大便后及时更换尿布，用温水轻洗后蘸干（不要用力擦）。\n2. 每次换尿布可薄涂一层含氧化锌的护臀膏做隔离，皮肤透气干爽最关键。\n3. 若已破皮、渗液或出现成片红疹持续不退，建议儿科/皮肤科面诊。';
+        }
+        if (/医院|就医|发烧|发热|体温|急诊|疫苗/.test(q)) {
+          return header + '出现以下情况建议尽快就医：\n• 3 个月以下宝宝体温 ≥ 38.0℃，或精神萎靡、拒奶、嗜睡叫不醒。\n• 呼吸急促、口唇发紫、明显喘鸣或剧烈咳嗽。\n• 频繁喷射性呕吐、严重水样腹泻伴尿量明显减少、大便带血。\n• 持续高声尖哭无法安抚，或出现抽搐、皮疹按压不褪色。';
+        }
+        if (/d3|维生素|辅食|转奶|冲奶|温度/.test(q)) {
+          return header + '1. 常规建议宝宝出生后每天补充维生素 D3 400 IU（以儿保医生指导为准）。\n2. 冲调配方奶请按罐身比例「先放水再放奶粉」，水温按品牌说明，手腕内侧试温不烫即可。\n3. 满 6 月龄且能稳坐、挺舌反射消失后再逐步添加辅食，先从高铁米粉开始。';
+        }
+        return header + `针对你的问题「${question}」：\n• 可以先观察宝宝的精神状态、吃奶意愿、体温和小便情况，这 4 项是判断状态的核心指标。\n• 你也可以点卡片右上角 ⚙️ 配置自己的 AI API Key，获得更自由的多轮对话解答。\n• 试试点快捷提问「奶量够吗」「睡眠建议」「大便异常」「胀气拍嗝」或「红屁股护理」。`;
+      }
+
+      async function askGuideAi(question) {
+        const text = String(question || '').trim();
+        if (!text || guideAiBusy) return;
+        guideAiBusy = true;
+        const sendBtn = document.getElementById('btn-guide-ai-send');
+        const inputEl = document.getElementById('guide-ai-input');
+        if (inputEl) inputEl.value = '';
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '思考中…'; }
+
+        appendGuideAiMessage('user', text);
+        guideAiHistory.push({ role: 'user', content: text });
+
+        const cfg = loadGuideAiConfig();
+        let reply = '';
+
+        if (cfg.baseUrl && cfg.apiKey) {
+          try {
+            const endpoint = cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions';
+            const sysPrompt = `你是 Feedly Baby App 内置的温柔专业中文育儿助手。回答简洁、分点、实用，不恐吓家长，必要时提醒就医。当前宝宝记录：${getBabyAiContextSummary()}。`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${cfg.apiKey}`
+              },
+              body: JSON.stringify({
+                model: cfg.model || 'deepseek-chat',
+                messages: [{ role: 'system', content: sysPrompt }, ...guideAiHistory.slice(-8)],
+                temperature: 0.6
+              })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+            if (!reply) throw new Error('返回内容为空');
+          } catch (err) {
+            reply = `（在线 AI 暂不可用：${err.message || '网络异常'}，已为你切换内置智能解答）\n\n` + buildLocalBabyAiReply(text);
+          }
+        } else {
+          await new Promise(r => setTimeout(r, 220));
+          reply = buildLocalBabyAiReply(text);
+        }
+
+        guideAiHistory.push({ role: 'assistant', content: reply });
+        appendGuideAiMessage('assistant', reply);
+
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '发送'; }
+        guideAiBusy = false;
+      }
+
+      function bindGuideAiEvents() {
+        const inputEl = document.getElementById('guide-ai-input');
+        const sendBtn = document.getElementById('btn-guide-ai-send');
+        const clearBtn = document.getElementById('btn-guide-ai-clear');
+        const toggleBtn = document.getElementById('btn-guide-ai-config-toggle');
+        const panel = document.getElementById('guide-ai-config-panel');
+        const saveBtn = document.getElementById('btn-guide-ai-save-config');
+        const baseEl = document.getElementById('input-guide-ai-base');
+        const keyEl = document.getElementById('input-guide-ai-key');
+        const modelEl = document.getElementById('input-guide-ai-model');
+
+        const cfg = loadGuideAiConfig();
+        if (baseEl) baseEl.value = cfg.baseUrl || '';
+        if (keyEl) keyEl.value = cfg.apiKey || '';
+        if (modelEl) modelEl.value = cfg.model || 'deepseek-chat';
+        updateGuideAiModeBadge();
+
+        if (sendBtn) sendBtn.addEventListener('click', () => askGuideAi(inputEl ? inputEl.value : ''));
+        if (inputEl) {
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault();
+              askGuideAi(inputEl.value);
+            }
+          });
+        }
+        document.querySelectorAll('.guide-ai-chip').forEach(btn => {
+          btn.addEventListener('click', () => askGuideAi(btn.getAttribute('data-ai-q') || ''));
+        });
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            guideAiHistory = [];
+            const box = document.getElementById('guide-ai-messages');
+            if (box) {
+              box.innerHTML = `<div class="flex items-start gap-2"><div class="max-w-[90%] rounded-2xl rounded-tl-md bg-white/90 dark:bg-white/10 px-3 py-2 text-xs text-[#3A3542] dark:text-zinc-100 leading-relaxed shadow-2xs">对话已清空，有新的育儿问题随时问我呀～</div></div>`;
+            }
+          });
+        }
+        if (toggleBtn && panel) {
+          toggleBtn.addEventListener('click', () => panel.classList.toggle('hidden'));
+        }
+        if (saveBtn) {
+          saveBtn.addEventListener('click', () => {
+            saveGuideAiConfig({
+              baseUrl: baseEl ? baseEl.value.trim() : '',
+              apiKey: keyEl ? keyEl.value.trim() : '',
+              model: (modelEl && modelEl.value.trim()) || 'deepseek-chat'
+            });
+            updateGuideAiModeBadge();
+            if (panel) panel.classList.add('hidden');
+            showToast('AI 接口设置已保存到本机 ✅', '✅');
+          });
+        }
+      }
+
       // ==================== 应用初始化入口 ====================
       document.addEventListener('DOMContentLoaded', () => {
         loadLocalState();
@@ -8822,7 +9533,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         notifyOtaAppReady();
         renderVersionCardUI();
         bindOtaEvents();
+        bindGuideAiEvents();
         renderAll();
+        // 每次启动 App 后自动静默检测是否有新版本；仅在有新版时弹窗提示是否升级，不升级沿用旧版
+        setTimeout(() => { checkForOtaUpdate(false, true); }, 1800);
 
         // 首屏立即静默拉取并同步家庭云数据
         syncWithFamilyCloud(false);
