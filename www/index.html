@@ -1456,14 +1456,17 @@
           </div>
 
           <div id="guide-ai-config-panel" class="hidden rounded-2xl bg-white/80 dark:bg-black/25 border border-white/80 dark:border-white/10 p-3 space-y-2 text-xs">
-            <div class="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">可选：接入你自己的 AI API（兼容 OpenAI 格式）</div>
-            <input id="input-guide-ai-base" type="url" placeholder="Base URL（例如 https://api.deepseek.com/v1）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
-            <input id="input-guide-ai-key" type="password" placeholder="API Key（仅保存在你的设备本地，不上传）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+            <div class="text-[11px] font-bold text-[#3B6188] dark:text-sky-300">推荐：家庭共享 AI 代理（填一次全家免填 Key）</div>
+            <input id="input-guide-ai-proxy" type="url" placeholder="代理 URL（如 https://feedly-ai.xxx.workers.dev）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-sky-200/80 dark:border-sky-700/50 text-[11px] focus:outline-none" />
+            <div class="text-[10px] text-zinc-400 leading-relaxed">保存后通过家庭云同步地址（不含密钥），家里其他手机打开即用；API Key 保存在服务端更安全。</div>
+            <div class="pt-1.5 border-t border-zinc-200/60 dark:border-zinc-700/60 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">或：本机直连 OpenAI 兼容 API</div>
+            <input id="input-guide-ai-base" type="url" placeholder="Base URL（例如 https://open.bigmodel.cn/api/paas/v4）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+            <input id="input-guide-ai-key" type="password" placeholder="API Key（仅保存在本机，不会上传到云端）" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
             <div class="flex items-center gap-2">
-              <input id="input-guide-ai-model" type="text" placeholder="模型名（如 deepseek-chat / gpt-4o-mini）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
+              <input id="input-guide-ai-model" type="text" placeholder="模型名（如 glm-4-flash-250414 / deepseek-chat）" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-[#1E1D28] border border-zinc-200/70 dark:border-zinc-700/70 text-[11px] focus:outline-none" />
               <button id="btn-guide-ai-save-config" type="button" class="ios-btn shrink-0 px-3 py-2 rounded-xl bg-[#5B85B0] text-white text-[11px] font-bold">保存</button>
             </div>
-            <div class="text-[10px] text-zinc-400">留空 API Key 时自动使用内置智能育儿知识库解答。</div>
+            <div class="text-[10px] text-zinc-400">代理与 API Key 均留空时，自动使用内置智能育儿知识库解答。</div>
           </div>
 
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -1832,9 +1835,9 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.12.0 · Build 20270102.28</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.13.0 · Build 20270102.29</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.12.0 升级：全模块专属柔和背景配色（深浅双模式）、启动自动检测新版本提醒（不升级沿用旧版）、指南页新增「问问 AI 育儿助手」（内置本地智能引擎并支持自定义 AI API）</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.13.0 升级：新增「家庭共享 AI 代理」模式，一台手机填好代理地址后自动同步全家设备，其他成员无需单独填写 API Key（密钥保存在服务端更安全）</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   启动 App 时自动检测新版本，是否升级由你决定，不升级沿用旧版
                 </div>
@@ -2495,9 +2498,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.12.0';
-      const APP_BUILD = '20270102.28';
-      const APP_VERSION_NOTE = 'v2.12.0 升级：全模块专属柔和背景配色（深浅双模式）、启动自动检测新版本提醒（不升级沿用旧版）、指南页新增「问问 AI 育儿助手」（内置本地智能引擎并支持自定义 AI API）';
+      const APP_VERSION = 'v2.13.0';
+      const APP_BUILD = '20270102.29';
+      const APP_VERSION_NOTE = 'v2.13.0 升级：新增「家庭共享 AI 代理」模式，一台手机填好代理地址后自动同步全家设备，其他成员无需单独填写 API Key（密钥保存在服务端更安全）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -3996,7 +3999,8 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           autoSetAlarmOnLog: state.settings.autoSetAlarmOnLog !== false,
           reminderAlertMode: getActiveReminderAlertMode(),
           alarmTone: getActiveAlarmTone(),
-          nextAlarmOverrides: state.settings.nextAlarmOverrides || {}
+          nextAlarmOverrides: state.settings.nextAlarmOverrides || {},
+          aiProxyUrl: state.settings.aiProxyUrl || ''
         };
       }
 
@@ -4247,6 +4251,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               }
               if (cloudConfig.nextAlarmOverrides && typeof cloudConfig.nextAlarmOverrides === 'object') {
                 state.settings.nextAlarmOverrides = cloudConfig.nextAlarmOverrides;
+              }
+              if (typeof cloudConfig.aiProxyUrl === 'string') {
+                state.settings.aiProxyUrl = cloudConfig.aiProxyUrl.trim();
+                if (typeof updateGuideAiModeBadge === 'function') updateGuideAiModeBadge();
               }
               state.settings.configUpdatedAt = Number(cloudConfig.updatedAt);
               configUpdatedFromCloud = true;
@@ -9342,11 +9350,23 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         } catch (e) {}
       }
 
+      function getActiveGuideAiProxyUrl() {
+        const cfg = loadGuideAiConfig();
+        return ((state && state.settings && state.settings.aiProxyUrl) || cfg.proxyUrl || '').trim();
+      }
+
       function updateGuideAiModeBadge() {
         const cfg = loadGuideAiConfig();
+        const proxyUrl = getActiveGuideAiProxyUrl();
         const badge = document.getElementById('guide-ai-mode-badge');
         if (!badge) return;
-        badge.textContent = (cfg.baseUrl && cfg.apiKey) ? 'AI 在线' : '智能本地';
+        if (proxyUrl) {
+          badge.textContent = '家庭 AI';
+        } else if (cfg.baseUrl && cfg.apiKey) {
+          badge.textContent = 'AI 在线';
+        } else {
+          badge.textContent = '智能本地';
+        }
       }
 
       function getBabyAiContextSummary() {
@@ -9422,9 +9442,28 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         guideAiHistory.push({ role: 'user', content: text });
 
         const cfg = loadGuideAiConfig();
+        const proxyUrl = getActiveGuideAiProxyUrl();
         let reply = '';
 
-        if (cfg.baseUrl && cfg.apiKey) {
+        if (proxyUrl) {
+          try {
+            const res = await fetch(proxyUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: guideAiHistory.slice(-8),
+                context: getBabyAiContextSummary(),
+                familyCode: (state && state.settings && state.settings.familyCode) || ''
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+            reply = String(data.reply || '').trim();
+            if (!reply) throw new Error('返回内容为空');
+          } catch (err) {
+            reply = `（家庭 AI 代理暂不可用：${err.message || '网络异常'}，已为你切换内置智能解答）\n\n` + buildLocalBabyAiReply(text);
+          }
+        } else if (cfg.baseUrl && cfg.apiKey) {
           try {
             const endpoint = cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions';
             const sysPrompt = `你是 Feedly Baby App 内置的温柔专业中文育儿助手。回答简洁、分点、实用，不恐吓家长，必要时提醒就医。当前宝宝记录：${getBabyAiContextSummary()}。`;
@@ -9466,11 +9505,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         const toggleBtn = document.getElementById('btn-guide-ai-config-toggle');
         const panel = document.getElementById('guide-ai-config-panel');
         const saveBtn = document.getElementById('btn-guide-ai-save-config');
+        const proxyEl = document.getElementById('input-guide-ai-proxy');
         const baseEl = document.getElementById('input-guide-ai-base');
         const keyEl = document.getElementById('input-guide-ai-key');
         const modelEl = document.getElementById('input-guide-ai-model');
 
         const cfg = loadGuideAiConfig();
+        if (proxyEl) proxyEl.value = getActiveGuideAiProxyUrl();
         if (baseEl) baseEl.value = cfg.baseUrl || '';
         if (keyEl) keyEl.value = cfg.apiKey || '';
         if (modelEl) modelEl.value = cfg.model || 'deepseek-chat';
@@ -9498,18 +9539,31 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           });
         }
         if (toggleBtn && panel) {
-          toggleBtn.addEventListener('click', () => panel.classList.toggle('hidden'));
+          toggleBtn.addEventListener('click', () => {
+            if (proxyEl) proxyEl.value = getActiveGuideAiProxyUrl();
+            panel.classList.toggle('hidden');
+          });
         }
         if (saveBtn) {
           saveBtn.addEventListener('click', () => {
+            const newProxyUrl = proxyEl ? proxyEl.value.trim() : '';
             saveGuideAiConfig({
+              proxyUrl: newProxyUrl,
               baseUrl: baseEl ? baseEl.value.trim() : '',
               apiKey: keyEl ? keyEl.value.trim() : '',
-              model: (modelEl && modelEl.value.trim()) || 'deepseek-chat'
+              model: (modelEl && modelEl.value.trim()) || 'glm-4-flash-250414'
             });
+            if (state && state.settings) {
+              state.settings.aiProxyUrl = newProxyUrl;
+              state.settings.configUpdatedAt = Date.now();
+              saveLocalState();
+              if (typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+                pushFamilyConfigToCloud();
+              }
+            }
             updateGuideAiModeBadge();
             if (panel) panel.classList.add('hidden');
-            showToast('AI 接口设置已保存到本机 ✅', '✅');
+            showToast(newProxyUrl ? '家庭 AI 代理已保存并同步全家 ✅' : 'AI 接口设置已保存到本机 ✅', '✅');
           });
         }
       }
