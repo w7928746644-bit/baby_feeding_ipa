@@ -674,4 +674,207 @@ jobs:
               print("Registered FeedlyLiveActivityPlugin in ios/App/App/capacitor.config.json")
 
           # 2) Keep AppDelegate fallback registration guarded to once
-          p = Path("ios/App/App
+          p = Path("ios/App/App/AppDelegate.swift")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              marker = "func applicationDidBecomeActive(_ application: UIApplication) {"
+              inject = "private static var feedlyLiveActivityRegistered = false\n\n    func applicationDidBecomeActive(_ application: UIApplication) {\n        if !Self.feedlyLiveActivityRegistered, let vc = window?.rootViewController as? CAPBridgeViewController { vc.bridge?.registerPluginInstance(FeedlyLiveActivityPlugin()); Self.feedlyLiveActivityRegistered = true }"
+              if "registerPluginInstance(FeedlyLiveActivityPlugin())" not in t and marker in t:
+                  p.write_text(t.replace(marker, inject, 1), encoding="utf-8")
+          PYEOF
+
+      - name: Configure iOS Native Liquid Glass TabBar
+        run: |
+          cat > ios/App/App/FeedlyNativeTabBarPlugin.swift << 'SWIFT'
+          import UIKit
+          import Capacitor
+
+          @objc(FeedlyNativeTabBarPlugin)
+          public class FeedlyNativeTabBarPlugin: CAPPlugin, CAPBridgedPlugin, UITabBarDelegate {
+              public let identifier = "FeedlyNativeTabBarPlugin"
+              public let jsName = "FeedlyNativeTabBar"
+              public let pluginMethods: [CAPPluginMethod] = [
+                  CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "selectTab", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "setTheme", returnType: CAPPluginReturnPromise),
+                  CAPPluginMethod(name: "hide", returnType: CAPPluginReturnPromise)
+              ]
+
+              private let tabIds = ["today", "growth", "archive", "guide", "settings"]
+              private var nativeTabBar: UITabBar?
+
+              public override func load() {
+                  DispatchQueue.main.async {
+                      self.ensureTabBar()
+                  }
+              }
+
+              private func makeTabItems() -> [UITabBarItem] {
+                  let specs: [(String, String, String, Int)] = [
+                      ("打卡", "house", "house.fill", 0),
+                      ("报告", "chart.xyaxis.line", "chart.xyaxis.line", 1),
+                      ("归档", "calendar", "calendar", 2),
+                      ("指南", "book", "book.fill", 3),
+                      ("设置", "gearshape", "gearshape.fill", 4)
+                  ]
+                  return specs.map { (title, icon, selectedIcon, tag) in
+                      let item = UITabBarItem(
+                          title: title,
+                          image: UIImage(systemName: icon),
+                          selectedImage: UIImage(systemName: selectedIcon)
+                      )
+                      item.tag = tag
+                      return item
+                  }
+              }
+
+              @discardableResult
+              private func ensureTabBar() -> UITabBar? {
+                  if let existing = nativeTabBar {
+                      return existing
+                  }
+                  guard let vc = self.bridge?.viewController, let hostView = vc.view else {
+                      return nil
+                  }
+
+                  let bar = UITabBar()
+                  bar.translatesAutoresizingMaskIntoConstraints = false
+                  bar.delegate = self
+                  let items = makeTabItems()
+                  bar.items = items
+                  bar.selectedItem = items.first
+
+                  // 关键：在 iOS 26 / iOS 27 上不覆写 standardAppearance / backgroundColor，
+                  // 直接保留系统原生 Liquid Glass 浮岛胶囊 + 拖动放大色散折射透镜！
+                  if #available(iOS 26.0, *) {
+                      bar.isTranslucent = true
+                  } else {
+                      let appearance = UITabBarAppearance()
+                      appearance.configureWithDefaultBackground()
+                      bar.standardAppearance = appearance
+                      if #available(iOS 15.0, *) {
+                          bar.scrollEdgeAppearance = appearance
+                      }
+                  }
+
+                  hostView.addSubview(bar)
+                  NSLayoutConstraint.activate([
+                      bar.leadingAnchor.constraint(equalTo: hostView.leadingAnchor),
+                      bar.trailingAnchor.constraint(equalTo: hostView.trailingAnchor),
+                      bar.bottomAnchor.constraint(equalTo: hostView.safeAreaLayoutGuide.bottomAnchor)
+                  ])
+
+                  self.nativeTabBar = bar
+                  return bar
+              }
+
+              public func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+                  let idx = item.tag
+                  guard idx >= 0, idx < tabIds.count else { return }
+                  let tabId = tabIds[idx]
+                  DispatchQueue.main.async {
+                      self.bridge?.webView?.evaluateJavaScript(
+                          "window.__feedlySwitchTabFromNative && window.__feedlySwitchTabFromNative('\(tabId)');",
+                          completionHandler: nil
+                      )
+                  }
+              }
+
+              @objc func show(_ call: CAPPluginCall) {
+                  let targetTab = call.getString("tab") ?? "today"
+                  let isDark = call.getBool("dark") ?? false
+                  DispatchQueue.main.async {
+                      guard let bar = self.ensureTabBar() else {
+                          call.resolve(["ok": false])
+                          return
+                      }
+                      bar.isHidden = false
+                      bar.overrideUserInterfaceStyle = isDark ? .dark : .light
+                      if let idx = self.tabIds.firstIndex(of: targetTab),
+                         let items = bar.items, idx < items.count {
+                          bar.selectedItem = items[idx]
+                      }
+                      bar.superview?.bringSubviewToFront(bar)
+                      call.resolve(["ok": true])
+                  }
+              }
+
+              @objc func selectTab(_ call: CAPPluginCall) {
+                  let targetTab = call.getString("tab") ?? "today"
+                  DispatchQueue.main.async {
+                      if let bar = self.nativeTabBar,
+                         let idx = self.tabIds.firstIndex(of: targetTab),
+                         let items = bar.items, idx < items.count {
+                          bar.selectedItem = items[idx]
+                      }
+                      call.resolve(["ok": true])
+                  }
+              }
+
+              @objc func setTheme(_ call: CAPPluginCall) {
+                  let isDark = call.getBool("dark") ?? false
+                  DispatchQueue.main.async {
+                      self.nativeTabBar?.overrideUserInterfaceStyle = isDark ? .dark : .light
+                      call.resolve(["ok": true])
+                  }
+              }
+
+              @objc func hide(_ call: CAPPluginCall) {
+                  DispatchQueue.main.async {
+                      self.nativeTabBar?.isHidden = true
+                      call.resolve(["ok": true])
+                  }
+              }
+          }
+          SWIFT
+
+          ruby -e '
+            require "xcodeproj"
+            proj = Xcodeproj::Project.open("ios/App/App.xcodeproj")
+            app_target = proj.targets.find { |t| t.name == "App" }
+            app_group = proj.main_group.find_subpath("App", true)
+            fname = "FeedlyNativeTabBarPlugin.swift"
+            ref = app_group.files.find { |f| f.path == fname } || app_group.new_file(fname)
+            app_target.add_file_references([ref]) unless app_target.source_build_phase.files_references.include?(ref)
+            proj.save
+          '
+
+          python3 - << 'PYEOF'
+          import json
+          from pathlib import Path
+          cfg_path = Path("ios/App/App/capacitor.config.json")
+          if cfg_path.exists():
+              cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+              pkg_list = cfg.get("packageClassList", [])
+              if not isinstance(pkg_list, list):
+                  pkg_list = []
+              if "FeedlyNativeTabBarPlugin" not in pkg_list:
+                  pkg_list.append("FeedlyNativeTabBarPlugin")
+              cfg["packageClassList"] = pkg_list
+              cfg_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+              print("Registered FeedlyNativeTabBarPlugin in ios/App/App/capacitor.config.json")
+          PYEOF
+
+      - name: Build unsigned iOS App
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r Babyfeeding-unsigned-ipa.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Babyfeeding-unsigned-ipa
+          path: Babyfeeding-unsigned-ipa.ipa
