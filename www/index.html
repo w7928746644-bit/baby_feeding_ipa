@@ -506,7 +506,7 @@
           </button>
         </div>
 
-        <!-- 🌙 宝宝睡眠计时与一键打卡 -->
+        <!-- 🌙 宝宝睡眠（入睡 / 清醒 自动计算时长） -->
         <div class="bg-white dark:bg-[#1C1C1E] sleep-card-glow rounded-2xl p-3.5 shadow-2xs border border-indigo-200/60 dark:border-indigo-500/25">
           <div class="flex items-center justify-between gap-2.5 mb-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -515,19 +515,20 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-bold">宝宝睡眠</span>
                   <span id="today-sleep-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 tabular-nums">0小时0分</span>
-                  <span id="sleep-running-dot" class="hidden w-2 h-2 rounded-full bg-emerald-500 sleep-pulse-dot"></span>
                 </div>
-                <div id="sleep-status-sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">今日 0 段 · 点击开始记录睡眠</div>
+                <div id="sleep-status-sub" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5 tabular-nums">今日 0 段 · 点击「入睡」开始记录</div>
               </div>
             </div>
-            <div id="sleep-live-clock" class="hidden text-base font-extrabold text-violet-600 dark:text-violet-300 tabular-nums shrink-0">00:00</div>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button id="btn-sleep-toggle" type="button" class="ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs">
-              🌙 开始睡眠计时
-            </button>
-            <button id="btn-sleep-manual" type="button" class="ios-btn py-2.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-[#2C2C2E] text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70">
+            <button id="btn-sleep-manual" type="button" class="ios-btn shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/85 dark:bg-[#2C2C2E] text-zinc-700 dark:text-zinc-200 border border-zinc-200/70 dark:border-zinc-700/70">
               补录
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-sleep-start" type="button" class="ios-btn py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs">
+              🌙 入睡
+            </button>
+            <button id="btn-sleep-wake" type="button" class="ios-btn py-2.5 rounded-xl text-xs font-bold bg-white/90 dark:bg-[#2C2C2E] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80">
+              ☀️ 清醒
             </button>
           </div>
         </div>
@@ -1114,10 +1115,10 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.4.1 (20270102.3)</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.5.1 (20270102.5)</span>
                 </div>
                 <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">
-                  修复深色模式顶部栏背景发灰问题，优化深色半透明毛玻璃对比度
+                  新增锁屏与通知栏实时亲喂计时横幅（灵动岛 + 锁屏高对比实时活动卡片，含通知栏静默兜底）
                 </div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   仅在手动点击时检查或更新，不会自动替换界面
@@ -1745,9 +1746,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.4.1';
-      const APP_BUILD = '20270102.3';
-      const APP_VERSION_NOTE = '修复深色模式顶部栏背景发灰问题，优化深色半透明毛玻璃对比度';
+      const APP_VERSION = 'v2.5.1';
+      const APP_BUILD = '20270102.5';
+      const APP_VERSION_NOTE = '新增锁屏与通知栏实时亲喂计时横幅（灵动岛 + 锁屏高对比实时活动卡片，含通知栏静默兜底）';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -3740,6 +3741,41 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         showToast('记录已删除并同步', '🗑️');
       }
 
+      // ==================== 苹果灵动岛（Live Activity）原生桥接 ====================
+      function getLiveActivityPlugin() {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FeedlyLiveActivity
+          ? window.Capacitor.Plugins.FeedlyLiveActivity
+          : null;
+      }
+
+      function syncBreastLiveActivity() {
+        try {
+          const plugin = getLiveActivityPlugin();
+          if (!plugin) return;
+          const t = state.timer;
+          if (t && t.activeSide) {
+            const secs = getLiveTimerSeconds();
+            const startMs = Date.now() - secs.total * 1000;
+            const sideLabel = t.activeSide === 'right' ? '右侧亲喂' : '左侧亲喂';
+            const sideBadge = t.activeSide === 'right' ? 'R' : 'L';
+            const lMin = Math.floor(secs.l / 60);
+            const rMin = Math.floor(secs.r / 60);
+            const detailText = (secs.l > 0 && secs.r > 0)
+              ? `左 ${lMin}分 · 右 ${rMin}分 · 锁屏实时计时`
+              : '锁屏通知栏实时计时 · 点击返回';
+            if (typeof plugin.start === 'function') {
+              plugin.start({ sideLabel, sideBadge, detailText, startTimestampMs: startMs });
+            }
+          } else {
+            if (typeof plugin.stop === 'function') {
+              plugin.stop();
+            }
+          }
+        } catch (err) {
+          console.warn('LiveActivity bridge skipped:', err);
+        }
+      }
+
       // ==================== 母乳左右独立计时器 ====================
       function toggleBreastSide(side) {
         const t = state.timer;
@@ -3759,6 +3795,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
         saveTimerState();
         updateTimerDisplay();
+        syncBreastLiveActivity();
       }
 
       function pauseBreastTimer() {
@@ -3776,6 +3813,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
         saveTimerState();
         updateTimerDisplay();
+        syncBreastLiveActivity();
       }
 
       function getLiveTimerSeconds() {
@@ -3840,6 +3878,7 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
 
       function resetBreastTimer() {
         pauseBreastTimer();
+        syncBreastLiveActivity();
         state.timer.leftSeconds = 0;
         state.timer.rightSeconds = 0;
         saveTimerState();
@@ -7794,16 +7833,16 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         }
       }
 
-      // ==================== 宝宝睡眠计时与 AI 每日睡眠质量评估 ====================
+      // ==================== 宝宝睡眠（入睡 / 清醒 自动算时长）与 AI 睡眠评估 ====================
       function loadSleepTimer() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_SLEEP_TIMER_KEY));
-          if (saved && saved.running && saved.startTs) {
+          if (saved && saved.startTs) {
             sleepTimer.running = true;
             sleepTimer.startTs = Number(saved.startTs);
-            if (!sleepTimer.intervalId) {
-              sleepTimer.intervalId = setInterval(updateSleepTimerUI, 1000);
-            }
+          } else {
+            sleepTimer.running = false;
+            sleepTimer.startTs = null;
           }
         } catch (e) {}
       }
@@ -7811,67 +7850,60 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       function saveSleepTimer() {
         try {
           localStorage.setItem(STORAGE_SLEEP_TIMER_KEY, JSON.stringify({
-            running: sleepTimer.running,
-            startTs: sleepTimer.startTs
+            running: Boolean(sleepTimer.startTs),
+            startTs: sleepTimer.startTs || null
           }));
         } catch (e) {}
       }
 
       function updateSleepTimerUI() {
-        const toggleBtn = document.getElementById('btn-sleep-toggle');
+        const startBtn = document.getElementById('btn-sleep-start');
+        const wakeBtn = document.getElementById('btn-sleep-wake');
         const subEl = document.getElementById('sleep-status-sub');
-        const clockEl = document.getElementById('sleep-live-clock');
-        const dotEl = document.getElementById('sleep-running-dot');
-        if (!toggleBtn) return;
+        if (!startBtn || !wakeBtn) return;
 
         const todayStats = computeDailySummary(getTodayStr());
-        if (sleepTimer.running && sleepTimer.startTs) {
-          const elapsedSec = Math.max(0, Math.floor((Date.now() - sleepTimer.startTs) / 1000));
-          const hh = Math.floor(elapsedSec / 3600);
-          const mm = Math.floor((elapsedSec % 3600) / 60);
-          const ss = elapsedSec % 60;
-          const clockStr = hh > 0
-            ? `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
-            : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-          if (clockEl) { clockEl.classList.remove('hidden'); clockEl.textContent = clockStr; }
-          if (dotEl) dotEl.classList.remove('hidden');
-          toggleBtn.textContent = '☀️ 醒来并结束睡眠';
-          toggleBtn.className = 'ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs';
-          if (subEl) subEl.textContent = `入睡于 ${formatHHMM(sleepTimer.startTs)} · 计时中`;
+        if (sleepTimer.startTs) {
+          startBtn.textContent = `🌙 已入睡 ${formatHHMM(sleepTimer.startTs)}`;
+          startBtn.className = 'ios-btn py-2.5 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-400/40';
+          wakeBtn.textContent = '☀️ 清醒（自动算时长）';
+          wakeBtn.className = 'ios-btn py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs';
+          if (subEl) subEl.textContent = `已于 ${formatHHMM(sleepTimer.startTs)} 入睡 · 点击「清醒」自动计算中间时长`;
         } else {
-          if (clockEl) clockEl.classList.add('hidden');
-          if (dotEl) dotEl.classList.add('hidden');
-          toggleBtn.textContent = '🌙 开始睡眠计时';
-          toggleBtn.className = 'ios-btn col-span-2 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs';
+          startBtn.textContent = '🌙 入睡';
+          startBtn.className = 'ios-btn py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-xs';
+          wakeBtn.textContent = '☀️ 清醒';
+          wakeBtn.className = 'ios-btn py-2.5 rounded-xl text-xs font-bold bg-white/90 dark:bg-[#2C2C2E] text-zinc-600 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700/80';
           if (subEl) subEl.textContent = todayStats.sleepCnt > 0
             ? `今日 ${todayStats.sleepCnt} 段 · 最长单次 ${todayStats.longestSleepMin} 分钟`
-            : '今日 0 段 · 点击开始记录睡眠';
+            : '今日 0 段 · 点击「入睡」开始记录';
         }
       }
 
-      function toggleSleepTimer() {
-        if (!sleepTimer.running) {
-          sleepTimer.running = true;
-          sleepTimer.startTs = Date.now();
-          if (sleepTimer.intervalId) clearInterval(sleepTimer.intervalId);
-          sleepTimer.intervalId = setInterval(updateSleepTimerUI, 1000);
-          saveSleepTimer();
-          updateSleepTimerUI();
-          showToast('已开始睡眠计时，祝宝宝睡个好觉 🌙', '🌙');
-        } else {
-          const endTs = Date.now();
-          const startTs = sleepTimer.startTs || (endTs - 60000);
-          const mins = Math.max(1, Math.round((endTs - startTs) / 60000));
-          sleepTimer.running = false;
-          sleepTimer.startTs = null;
-          if (sleepTimer.intervalId) { clearInterval(sleepTimer.intervalId); sleepTimer.intervalId = null; }
-          saveSleepTimer();
-          addRecord({ type: 'sleep', timestamp: endTs, startTs, durationMinutes: mins, note: '' });
-          updateSleepTimerUI();
-          const h = Math.floor(mins / 60);
-          const m = mins % 60;
-          showToast(`已记录睡眠 ${h > 0 ? h + '小时' : ''}${m}分钟`, '🌙');
+      function markBabyAsleep() {
+        sleepTimer.running = true;
+        sleepTimer.startTs = Date.now();
+        saveSleepTimer();
+        updateSleepTimerUI();
+        showToast(`已记录入睡 ${formatHHMM(sleepTimer.startTs)}，醒来点「清醒」即可 🌙`, '🌙');
+      }
+
+      function markBabyAwake() {
+        if (!sleepTimer.startTs) {
+          showToast('请先点击「入睡」，或点右上角「补录」填写时间', 'ℹ️');
+          return;
         }
+        const wakeTs = Date.now();
+        const startTs = sleepTimer.startTs;
+        const mins = Math.max(1, Math.round((wakeTs - startTs) / 60000));
+        sleepTimer.running = false;
+        sleepTimer.startTs = null;
+        saveSleepTimer();
+        addRecord({ type: 'sleep', timestamp: wakeTs, startTs, durationMinutes: mins, note: '' });
+        updateSleepTimerUI();
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        showToast(`已记录睡眠 ${h > 0 ? h + '小时' : ''}${m}分钟（${formatHHMM(startTs)}–${formatHHMM(wakeTs)}）`, '☀️');
       }
 
       function getBabyAgeMonthsForSleep() {
@@ -7951,10 +7983,12 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
       }
 
       function bindSleepEvents() {
-        const toggleBtn = document.getElementById('btn-sleep-toggle');
+        const startSleepBtn = document.getElementById('btn-sleep-start');
+        const wakeSleepBtn = document.getElementById('btn-sleep-wake');
         const manualBtn = document.getElementById('btn-sleep-manual');
         const submitBtn = document.getElementById('btn-submit-manual-sleep');
-        if (toggleBtn) toggleBtn.addEventListener('click', toggleSleepTimer);
+        if (startSleepBtn) startSleepBtn.addEventListener('click', markBabyAsleep);
+        if (wakeSleepBtn) wakeSleepBtn.addEventListener('click', markBabyAwake);
         if (manualBtn) {
           manualBtn.addEventListener('click', () => {
             const now = new Date();
