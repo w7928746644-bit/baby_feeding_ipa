@@ -1835,9 +1835,9 @@
               <div class="min-w-0">
                 <div class="text-sm font-bold flex items-center flex-wrap gap-1.5">
                   <span>🚀 版本与热更新</span>
-                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.14.0 · Build 20270102.30</span>
+                  <span id="app-version-label" class="text-[11px] font-mono font-semibold text-ios-blue bg-blue-500/10 px-2 py-0.5 rounded-full">v2.15.0 · Build 20270103.01</span>
                 </div>
-                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.14.0 修复多端同步：入睡/清醒状态（含锁屏快捷切换）实时同步到另一台手机；家庭共享 AI 代理地址改用独立时间戳同步，确保全家设备打开即用</div>
+                <div id="app-build-note" class="text-xs text-zinc-500 mt-1 leading-relaxed">v2.15.0 修复存量入睡状态多端同步：升级前已在入睡中的手机打开新版会自动补推入睡时间到云端，另一台手机 1.5 秒内自动切换为「睡眠中 / 醒来」状态</div>
                 <div id="ota-status-text" class="text-[11px] text-zinc-400 dark:text-zinc-500 mt-1">
                   启动 App 时自动检测新版本，是否升级由你决定，不升级沿用旧版
                 </div>
@@ -2498,9 +2498,9 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
         return Boolean(getSupabaseUrl() && getSupabaseAnonKey() && (state && state.settings && state.settings.familyCode || '').trim());
       }
 
-      const APP_VERSION = 'v2.14.0';
-      const APP_BUILD = '20270102.30';
-      const APP_VERSION_NOTE = 'v2.14.0 修复多端同步：入睡/清醒状态（含锁屏快捷切换）实时同步到另一台手机；家庭共享 AI 代理地址改用独立时间戳同步，确保全家设备打开即用';
+      const APP_VERSION = 'v2.15.0';
+      const APP_BUILD = '20270103.01';
+      const APP_VERSION_NOTE = 'v2.15.0 修复存量入睡状态多端同步：升级前已在入睡中的手机打开新版会自动补推入睡时间到云端，另一台手机 1.5 秒内自动切换为「睡眠中 / 醒来」状态';
       const DEFAULT_OTA_VERSION_URL = 'https://raw.githubusercontent.com/w7928746644-bit/baby_feeding_ipa/ota/version.json';
       let pendingOtaInfo = null;
       let otaUpdating = false;
@@ -4280,10 +4280,11 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
               }
             }
 
-            // 独立时间戳同步：实时入睡/清醒状态按钮多端互通
-            if (typeof cloudConfig.sleepTimerUpdatedAt === 'number' || cloudConfig.sleepTimerStartTs !== undefined) {
+            // 独立时间戳同步：实时入睡/清醒状态按钮多端互通（兼容升级前已在睡眠中的旧状态）
+            {
+              const localStartTs = (typeof sleepTimer !== 'undefined' && sleepTimer && sleepTimer.startTs) ? Number(sleepTimer.startTs) : null;
               const cloudSleepTs = Number(cloudConfig.sleepTimerUpdatedAt || 0);
-              const localSleepTs = Number(state.settings.sleepTimerUpdatedAt || 0);
+              const localSleepTs = Number(state.settings.sleepTimerUpdatedAt || (localStartTs ? localStartTs : 0));
               const cloudStartTs = cloudConfig.sleepTimerStartTs ? Number(cloudConfig.sleepTimerStartTs) : null;
               if (cloudSleepTs > localSleepTs) {
                 state.settings.sleepTimerUpdatedAt = cloudSleepTs;
@@ -4296,7 +4297,13 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
                   if (typeof syncLockScreenBoard === 'function') syncLockScreenBoard();
                 }
                 configUpdatedFromCloud = true;
-              } else if (localSleepTs > cloudSleepTs && typeof isCloudConfigured === 'function' && isCloudConfigured()) {
+              } else if (
+                (localSleepTs > cloudSleepTs || (localStartTs && !cloudStartTs && cloudSleepTs === 0)) &&
+                typeof isCloudConfigured === 'function' &&
+                isCloudConfigured()
+              ) {
+                state.settings.sleepTimerStartTs = localStartTs;
+                state.settings.sleepTimerUpdatedAt = localSleepTs || Date.now();
                 pushFamilyConfigToCloud();
               }
             }
@@ -9058,6 +9065,10 @@ GRANT ALL ON TABLE public.baby_records TO anon, authenticated;`;
           if (saved && saved.startTs) {
             sleepTimer.running = true;
             sleepTimer.startTs = Number(saved.startTs);
+            if (state && state.settings && !Number(state.settings.sleepTimerUpdatedAt || 0)) {
+              state.settings.sleepTimerStartTs = sleepTimer.startTs;
+              state.settings.sleepTimerUpdatedAt = sleepTimer.startTs;
+            }
           } else {
             sleepTimer.running = false;
             sleepTimer.startTs = null;
