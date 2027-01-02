@@ -229,6 +229,7 @@ jobs:
           #endif
 
           public let feedlyPendingLogsKey = "feedly_lockscreen_pending_logs_v1"
+          public let feedlyLastIntentDebugKey = "feedly_last_intent_debug_v1"
 
           public struct FeedlyQuickSlot: Codable, Hashable {
               public var id: String
@@ -301,6 +302,7 @@ jobs:
               public static var title: LocalizedStringResource = "锁屏一键记录宝宝护理"
               public static var openAppWhenRun: Bool = false
               public static var isDiscoverable: Bool = false
+              public static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
               @Parameter(title: "动作")
               public var action: String
@@ -315,6 +317,9 @@ jobs:
 
               public func perform() async throws -> some IntentResult {
                   let nowMs = Date().timeIntervalSince1970 * 1000.0
+                  let fmt = DateFormatter()
+                  fmt.dateFormat = "HH:mm:ss"
+                  let dbg = "\(fmt.string(from: Date())) · \(action)"
                   let defs = UserDefaults.standard
                   var pending = (defs.array(forKey: feedlyPendingLogsKey) as? [[String: Any]]) ?? []
                   pending.append([
@@ -322,6 +327,7 @@ jobs:
                       "timestamp": nowMs
                   ])
                   defs.set(pending, forKey: feedlyPendingLogsKey)
+                  defs.set(dbg, forKey: feedlyLastIntentDebugKey)
                   defs.synchronize()
 
                   #if canImport(ActivityKit)
@@ -369,6 +375,30 @@ jobs:
               public let jsName = "FeedlyLiveActivity"
               private static let fallbackNotifId = "feedly-active-timer-lockscreen"
               private static let pendingLogsKey = feedlyPendingLogsKey
+
+              public override func load() {
+                  NotificationCenter.default.addObserver(
+                      forName: NSNotification.Name("FeedlyQuickLogAdded"),
+                      object: nil,
+                      queue: .main
+                  ) { [weak self] _ in
+                      self?.notifyWebViewConsumeLogs()
+                  }
+                  NotificationCenter.default.addObserver(
+                      forName: UIApplication.didBecomeActiveNotification,
+                      object: nil,
+                      queue: .main
+                  ) { [weak self] _ in
+                      self?.notifyWebViewConsumeLogs()
+                  }
+              }
+
+              private func notifyWebViewConsumeLogs() {
+                  let js = "window.__feedlyConsumeWidgetLogs && window.__feedlyConsumeWidgetLogs();"
+                  DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                      self?.bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
+                  }
+              }
 
               public let pluginMethods: [CAPPluginMethod] = [
                   CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
@@ -485,7 +515,7 @@ jobs:
                           headerTitle: headerTitle,
                           sideLabel: "锁屏快捷",
                           sideBadge: "B",
-                          detailText: "直接点击记录",
+                          detailText: "点击跳转自动记录",
                           feedSummary: feedSummary,
                           todaySummary: todaySummary,
                           startDate: Date(),
@@ -514,12 +544,13 @@ jobs:
 
               @objc func consumePendingLogs(_ call: CAPPluginCall) {
                   let defs = sharedDefaults()
+                  let lastDbg = defs.string(forKey: feedlyLastIntentDebugKey) ?? ""
                   guard let arr = defs.array(forKey: Self.pendingLogsKey) as? [[String: Any]], !arr.isEmpty else {
-                      call.resolve(["logs": []])
+                      call.resolve(["logs": [], "lastDebug": lastDbg])
                       return
                   }
                   defs.removeObject(forKey: Self.pendingLogsKey)
-                  call.resolve(["logs": arr])
+                  call.resolve(["logs": arr, "lastDebug": lastDbg])
               }
 
               @objc func stopBoard(_ call: CAPPluginCall) {
@@ -686,22 +717,10 @@ jobs:
 
                       LazyVGrid(columns: gridColumns, spacing: 7) {
                           ForEach(slots.prefix(6), id: \.id) { slot in
-                              #if canImport(AppIntents)
-                              if #available(iOS 17.0, *) {
-                                  Button(intent: FeedlyLockScreenLogIntent(action: slot.id)) {
-                                      compactTileBody(slot: slot)
-                                  }
-                                  .buttonStyle(.plain)
-                              } else {
-                                  Link(destination: URL(string: "feedlybaby://quick?action=\(slot.id)")!) {
-                                      compactTileBody(slot: slot)
-                                  }
-                              }
-                              #else
                               Link(destination: URL(string: "feedlybaby://quick?action=\(slot.id)")!) {
                                   compactTileBody(slot: slot)
+                                      .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                               }
-                              #endif
                           }
                       }
                   }
@@ -1075,7 +1094,15 @@ jobs:
                       return
                   }
                   let safeAction = action.filter { $0.isLetter || $0.isNumber || $0 == "_" }
-                  let js = "window.__feedlyHandleQuickAction && window.__feedlyHandleQuickAction('\(safeAction)');"
+                  let defs = UserDefaults.standard
+                  var pending = (defs.array(forKey: "feedly_lockscreen_pending_logs_v1") as? [[String: Any]]) ?? []
+                  pending.append(["action": safeAction, "timestamp": Date().timeIntervalSince1970 * 1000.0])
+                  defs.set(pending, forKey: "feedly_lockscreen_pending_logs_v1")
+                  let fmt = DateFormatter()
+                  fmt.dateFormat = "HH:mm:ss"
+                  defs.set("\(fmt.string(from: Date())) · \(safeAction)", forKey: "feedly_last_intent_debug_v1")
+                  defs.synchronize()
+                  let js = "window.__feedlyConsumeWidgetLogs && window.__feedlyConsumeWidgetLogs();"
                   DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                       if let bridgeVC = self.window?.rootViewController as? CAPBridgeViewController {
                           bridgeVC.bridge?.webView?.evaluateJavaScript(js, completionHandler: nil)
